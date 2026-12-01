@@ -1,0 +1,17 @@
+test_that("stratified RQMC integrates a normalized mixture without bias in mass", {
+  skip_if_not_installed("qrng")
+  p <- binary_t_mixture(rbind(c(-2,1),c(2,0)),list(diag(2),diag(c(2,1))),
+                        c(.2,.8),df=7)
+  ans <- binary_joint_rqmc(p$logq,p,binary_identity_warp(2),n=2048L,reps=4L,seed=42L)
+  expect_equal(ans$logZ,0,tolerance=1e-12)
+  expect_equal(sum(ans$w),1,tolerance=1e-12)
+  expect_true(all(ans$w>0))
+  expect_equal(ans$nodes,sum(ans$allocation)*4L)
+  expect_lt(max(abs(ans$mean-c(1.2,.2))),.12)
+  expect_true(all(is.finite(ans$mcse)))
+  expect_true(all(is.finite(ans$sd_mcse)))
+  b <- binary_joint_rqmc(p$logq,p,binary_identity_warp(2),2048L,4L,42L)
+  expect_identical(ans$x,b$x)
+  expect_identical(ans$w,b$w)
+  expect_false(identical(ans$replicates[[1]]$x,ans$replicates[[2]]$x))
+})
