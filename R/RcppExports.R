@@ -125,3 +125,7 @@ cpp_binary_rectangle_likelihood <- function(L, threshold, patterns, counts, node
 cpp_binary_factor_laplace <- function(B, threshold, log_psi, patterns, counts, max_iter = 100L, tol = 1e-9) {
     .Call(`_INLAvaan_cpp_binary_factor_laplace`, B, threshold, log_psi, patterns, counts, max_iter, tol)
 }
+
+cpp_binary_cfa_value <- function(a, threshold, L, factor, patterns, counts, z, weights) {
+    .Call(`_INLAvaan_cpp_binary_cfa_value`, a, threshold, L, factor, patterns, counts, z, weights)
+}

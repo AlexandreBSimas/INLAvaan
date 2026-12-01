@@ -447,6 +447,25 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// cpp_binary_cfa_value
+double cpp_binary_cfa_value(NumericVector a, NumericVector threshold, NumericMatrix L, IntegerVector factor, IntegerMatrix patterns, NumericVector counts, NumericVector z, NumericVector weights);
+RcppExport SEXP _INLAvaan_cpp_binary_cfa_value(SEXP aSEXP, SEXP thresholdSEXP, SEXP LSEXP, SEXP factorSEXP, SEXP patternsSEXP, SEXP countsSEXP, SEXP zSEXP, SEXP weightsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type a(aSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type threshold(thresholdSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type L(LSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type factor(factorSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type patterns(patternsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type z(zSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type weights(weightsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_binary_cfa_value(a, threshold, L, factor, patterns, counts, z, weights));
+    return rcpp_result_gen;
+END_RCPP
+}
+
 // cpp_binary_factor_likelihood
 List cpp_binary_factor_likelihood(NumericMatrix B, NumericVector threshold, NumericVector log_psi, IntegerMatrix patterns, NumericVector counts, NumericMatrix nodes, NumericVector weights);
 RcppExport SEXP _INLAvaan_cpp_binary_factor_likelihood(SEXP BSEXP, SEXP thresholdSEXP, SEXP log_psiSEXP, SEXP patternsSEXP, SEXP countsSEXP, SEXP nodesSEXP, SEXP weightsSEXP) {
@@ -532,6 +551,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_INLAvaan_cpp_prior_logdens_scan", (DL_FUNC) &_INLAvaan_cpp_prior_logdens_scan, 11},
     {"_INLAvaan_cpp_prior_logdens_vec", (DL_FUNC) &_INLAvaan_cpp_prior_logdens_vec, 9},
     {"_INLAvaan_cpp_vb_fg", (DL_FUNC) &_INLAvaan_cpp_vb_fg, 17},
+    {"_INLAvaan_cpp_binary_cfa_value", (DL_FUNC) &_INLAvaan_cpp_binary_cfa_value, 8},
     {NULL, NULL, 0}
 };
 

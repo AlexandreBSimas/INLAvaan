@@ -5,7 +5,7 @@
 # Priors are normalized on their declared scientific or raw coordinates.
 binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
                               loading_sd=1.5, threshold_sd=2,
-                              correlation_sd=1) {
+                              correlation_sd=1, value_only=TRUE) {
   compressed <- binary_response_patterns(y)
   p <- ncol(compressed$patterns)
   if (!is.numeric(factor) || length(factor)!=p || anyNA(factor) ||
@@ -25,6 +25,8 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
   ci <- which(lower.tri(matrix(0,q,q)))
   nc <- length(ci); d <- 2L*p+nc
   rule <- binary_normal_rule(q,order,max_nodes)
+  rule1 <- if(q<=2L && isTRUE(value_only)) binary_normal_rule(1L,order,max_nodes) else NULL
+  fast_stats <- new.env(parent=emptyenv()); fast_stats$calls <- 0L; fast_stats$fallbacks <- 0L
   names_theta <- c(paste0("loading_raw_",seq_len(p)),
                    paste0("threshold_",seq_len(p)),
                    paste0("factor_chol_raw_",seq_len(nc)))
@@ -76,12 +78,37 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
     }
     cache$v
   }
+  # Value-only path for posterior integration; optimization uses the
+  # original fused log-domain objective and score.
+  log_posterior <- function(z) {
+    if(is.null(rule1)) return(evaluate(z)$value)
+    z <- as.numeric(z)
+    if(identical(z,cache$x)) return(cache$v$value)
+    fast_stats$calls <- fast_stats$calls+1L
+    ans <- tryCatch({
+      u <- unpack(z)
+      ll <- cpp_binary_cfa_value(u$loadings,u$threshold,u$L,factor,
+        compressed$patterns,as.numeric(compressed$counts),
+        as.numeric(rule1$nodes),rule1$weights)
+      lp <- sum(dnorm(u$loadings,0,loading_sd,log=TRUE))+
+        length(marker)*log(2)+sum(z[marker])+
+        sum(dnorm(u$threshold,0,threshold_sd,log=TRUE))
+      if(nc) lp <- lp+sum(dnorm(z[2L*p+seq_len(nc)],0,correlation_sd,log=TRUE))
+      ll+lp
+    },error=function(e) NA_real_)
+    if(!is.finite(ans)) {
+      fast_stats$fallbacks <- fast_stats$fallbacks+1L
+      return(evaluate(z)$value)
+    }
+    ans
+  }
   prob <- (colSums(as.matrix(y))+.5)/(nrow(y)+1)
   start <- c(rep(.6,p),-qnorm(prob)*sqrt(1+.6^2),rep(0,nc))
   start[marker] <- log(.6)
   names(start) <- names_theta
   list(evaluate=evaluate,unpack=unpack,start=start,
-       log_posterior=function(z) evaluate(z)$value,
+       log_posterior=log_posterior,
+       value_diagnostics=function() list(calls=fast_stats$calls,fallbacks=fast_stats$fallbacks),
        log_grad=function(z) evaluate(z)$grad,
        names=names_theta,marker=marker,factor=factor,
        order=order,nodes=nrow(rule$nodes),compressed=compressed,
@@ -100,7 +127,7 @@ binary_cfa_fit <- function(y,factor,order=31L,refine_order=2L*order-1L,
                                  loading_sd,threshold_sd,correlation_sd)
   t1 <- make(order); t2 <- make(refine_order)
   optimize_target <- function(t,starts) {
-    fn <- function(z) -t$log_posterior(z)
+    fn <- function(z) -t$evaluate(z)$value
     gr <- function(z) -t$log_grad(z)
     candidates <- lapply(starts,function(z)
       tryCatch(stats::optim(z,fn,gr,method="BFGS",
