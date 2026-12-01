@@ -44,3 +44,7 @@ v10 archive SHA256 4ea9450f31abae9746ec09b73240e388d8e3cd3f178d1bc30246033963dcd
 - Controlled timing runs (single-core fairness, no sleep/concurrent load), documentation, independent final review and explicit user approval before PR.
 
 Update this ledger and NEWS.md with every substantive checkpoint. Preserve original upstream NEWS history and distinguish internal experimental functionality from released API.
+
+## Mandatory pre-release showcase (2026-12-01)
+
+User requested one QMD/Rmd covering model examples, posterior density agreement in the style of Haziq's pkgdown homepage, and speedups against upstream for existing models and against independent MCMC for genuinely new models. Registered `docs/native-audit/INLAvaan-native-showcase.qmd` as the living report scaffold. Preserve scientific target equivalence, full binary vs PML distinction, all marginal estimands, joint/predictive diagnostics, reference gates, controlled end-to-end timings and exact provenance. Complete the runner/model adapters, populate audited results, render HTML, and independently reproduce before final PR approval. No numerical claims from the scaffold alone.

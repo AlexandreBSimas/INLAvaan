@@ -1,0 +1,204 @@
+---
+title: "INLAvaan: native computation and full binary likelihood"
+subtitle: "Reproducible pre-release showcase and independent validation"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    self-contained: true
+execute:
+  echo: true
+  warning: true
+params:
+  results: "showcase-results.rds"
+  strict: false
+---
+
+## Purpose and status
+
+This is a living pre-release showcase, not a release claim. All reported numerical results must come from version-pinned, archived experiments. The original C++ PR branch is preserved. The report uses the visual convention of the [INLAvaan homepage](https://inlavaan.haziqj.ml/): gray reference posterior densities, colored approximation curves, and normalized Jensen–Shannon similarity percentages. For weighted positive integration, densities are computed directly with weights, without resampling. The similarity is a smoothed marginal diagnostic, not a proof of joint posterior agreement.
+
+## Experimental contract
+
+For established models compare (i) upstream INLAvaan at an explicitly pinned commit, (ii) the original C++ PR where compatible, (iii) the revised native implementation, and (iv) an independent MCMC reference (e.g. blavaan/Stan when priors and likelihood match). If the upstream version implements a different prior or likelihood, report that comparison separately, not as a speedup on the same target. For new full binary likelihood models, compare the revised method against independent full-likelihood MCMC, not upstream PML as if it were the same target. PML may be illustrated separately as a different statistical approximation.
+
+Use identical frozen data, syntax, identification, scientific priors, parameter transformations and estimands. Archive chain draws and diagnostics, weighted posterior draws or deterministic marginal grids, compiler and package versions, commit IDs, seeds, time and memory logs, failures and SHA256 manifests. For binary cases include loadings, thresholds, factor correlations, predictive pattern probabilities and any structural/derived quantities. Compare joint dependence and predictive distributions in addition to marginal densities. Do not accept same-kernel MCMC as the sole independent oracle. Check quadrature independently at modes and dispersed posterior states. Reference REVIEW must remain visible.
+
+Time single-core end-to-end inference (warmup and sampling included for MCMC, initialization, proposal construction, corrections and posterior extraction included for approximate inference). Use separate fresh R processes/libraries for each version, identical hardware and thread controls, randomized repeated timing order, no system sleep, record wall/CPU time and peak RSS. Separate install/compile, cold start, warm runtime, and oracle-only costs. Report all repetitions, median and IQR. Also give parallel timings separately with declared core counts. Do not claim speedup at equal accuracy unless accuracy gates and target equivalence pass.
+
+## Model registry
+
+```{r}
+registry <- data.frame(
+  id = c("cfa","sem_poldem","composites","growth","equality","multigroup",
+         "multilevel","mediation_fixed_x","missing_fiml","gcp_sparse",
+         "binary_1_balanced","binary_1_rare","binary_2_balanced","binary_2_rare",
+         "binary_crossloading","binary_correlated_residual","binary_sem","binary_missing"),
+  model = c("Continuous CFA","Political Democracy SEM","Composites","Growth curve",
+    "Equality constraints","Multigroup","Multilevel SEM","Mediation / fixed-x",
+    "Missing-data FIML","Sparse GCP correlation structure",
+    "One-factor binary CFA, balanced","One-factor binary CFA, rare",
+    "Two-factor binary CFA, balanced","Two-factor binary CFA, rare",
+    "Binary CFA with cross-loadings","Binary CFA with correlated residuals",
+    "Structural binary SEM","Binary missing-data patterns"),
+  baseline = c(rep("Upstream + independent MCMC",10),rep("Independent full-likelihood MCMC",8)),
+  stringsAsFactors = FALSE)
+knitr::kable(registry)
+```
+
+The first ten entries are a planned audit inventory; actual upstream compatibility and target equivalence must be verified case by case. The four simple binary cases are existing research carriers. The last four are required scope extensions, not claims of implementation. Expand the registry with additional supported model classes and adverse configurations before final review.
+
+## Result schema and validation
+
+The final runner must export one RDS bundle with `provenance` and named `cases` entries keyed by the registry IDs. Each case includes `model_code` (actual executable model/data generation code), `estimands` (unique scientific names of all nonconstant quantities), `methods` (named list including `MCMC` and `Native`; each has named numeric matrix `draws`, optional nonnegative `weights`, `target_id` identifying a frozen scientific target, and `status`), `reference_status`, `reference_diagnostics` (table of Rhat, ESS, MCSE, independent likelihood and convergence checks), `joint_predictive_diagnostics` (table), `accuracy_gate` (PASS/REVIEW/FAIL), `timings` (data frame: method, repetition, protocol, target_id, phase, cores, elapsed_s, cpu_s, peak_rss_mb, valid), and `notes`. Preserve chain identities and source artifacts separately in the manifest. Timing protocol IDs certify the same machine/settings and matched requested outputs, not identical algorithms. Missing records are shown as pending; strict rendering fails on incomplete coverage, non-PASS gates, missing provenance or invalid data. Rendering never runs benchmarks implicitly.
+
+```{r}
+results <- if (file.exists(params$results)) readRDS(params$results) else
+  list(provenance = NULL, cases = list())
+if (!is.list(results$cases)) stop("Malformed cases")
+if (length(setdiff(names(results$cases), registry$id)))
+  stop("Unregistered model IDs: update the registry explicitly")
+status <- vapply(registry$id, function(id) {
+  a <- results$cases[[id]]
+  if (is.null(a)) "PENDING" else paste(a$reference_status, a$accuracy_gate, sep=" / ")
+}, character(1))
+knitr::kable(data.frame(model=registry$model,status=status))
+if (is.null(results$provenance)) cat("Provenance bundle not supplied.") else
+  print(results$provenance)
+if (isTRUE(params$strict)) {
+  stopifnot(!is.null(results$provenance),all(status=="PASS / PASS"))
+}
+```
+
+## Common posterior comparison functions
+
+```{r}
+get_draws <- function(a, estimands) {
+  x <- as.matrix(a$draws)
+  if (!is.numeric(x) || nrow(x)<2L || anyDuplicated(colnames(x)) ||
+      !setequal(colnames(x),estimands)) stop("Scientific estimands do not align")
+  x <- x[,estimands,drop=FALSE]
+  w <- if(is.null(a$weights)) rep(1/nrow(x),nrow(x)) else a$weights
+  stopifnot(length(w)==nrow(x),all(is.finite(w)),all(w>=0),sum(w)>0,
+            all(is.finite(x[w>0,,drop=FALSE])))
+  list(x=x[w>0,,drop=FALSE],w=w[w>0]/sum(w))
+}
+cdf <- function(x,w,g) {
+  i <- order(x); c(0,cumsum(w[i]))[findInterval(g,x[i])+1L]
+}
+wquant <- function(x,w,p) {
+  i <- order(x); x[i][vapply(p,function(a) which(cumsum(w[i])>=a)[1L],integer(1))]
+}
+trap <- function(x,y) sum(diff(x)*(head(y,-1)+tail(y,-1))/2)
+compare_one <- function(ref,a,j) {
+  x<-ref$x[,j]; y<-a$x[,j]; w<-ref$w; v<-a$w
+  mx<-sum(w*x); my<-sum(v*y)
+  sx<-sqrt(sum(w*(x-mx)^2)); sy<-sqrt(sum(v*(y-my)^2))
+  if(!is.finite(sx)||sx<=0||!is.finite(sy)||sy<=0) stop("Degenerate estimand")
+  # Common explicit bandwidth; KDE smoothing is for visual/JS comparison only.
+  bw<-max(stats::bw.nrd0(x),sx*1e-4)
+  lim<-range(c(x,y))+c(-5,5)*bw
+  dx<-stats::density(x,weights=w,bw=bw,from=lim[1],to=lim[2],n=4096)
+  dy<-stats::density(y,weights=v,bw=bw,from=lim[1],to=lim[2],n=4096)
+  g<-dx$x; p<-pmax(dx$y,0); q<-pmax(dy$y,0)
+  p<-p/trap(g,p); q<-q/trap(g,q); m<-(p+q)/2
+  js<-trap(g,(p*log(pmax(p,1e-300)/pmax(m,1e-300))+
+              q*log(pmax(q,1e-300)/pmax(m,1e-300)))/2)
+  grid<-sort(unique(c(x,y)))
+  metrics<-data.frame(parameter=j,JS_similarity=100*(1-js/log(2)),
+     TV=trap(g,abs(p-q))/2,CDF=max(abs(cdf(x,w,grid)-cdf(y,v,grid))),
+     mean_error_SD=abs(my-mx)/sx,relative_SD_error=abs(sy/sx-1),
+     q025_error_SD=abs(wquant(x,w,.025)-wquant(y,v,.025))/sx,
+     q975_error_SD=abs(wquant(x,w,.975)-wquant(y,v,.975))/sx)
+  list(metrics=metrics,reference=data.frame(parameter=j,x=g,y=p),
+       approx=data.frame(parameter=j,x=g,y=q))
+}
+```
+
+## Posterior agreement and performance by model
+
+```{r}
+#| results: asis
+#| fig-width: 10
+#| fig-height: 7
+for(id in registry$id) {
+  cat("\n\n### ",registry$model[match(id,registry$id)],"\n\n",sep="")
+  a<-results$cases[[id]]
+  if(is.null(a)) {cat("Pending validated model output.\n\n");next}
+  cat("**Reference:** ",a$reference_status,"; **accuracy gate:** ",a$accuracy_gate,"\n\n",sep="")
+  cat("```r\n",a$model_code,"\n```\n\n",sep="")
+  cat(a$notes,"\n\n")
+  stopifnot(is.character(a$estimands),length(a$estimands)>0L,!anyDuplicated(a$estimands),
+            all(c("MCMC","Native") %in% names(a$methods)))
+  ref<-get_draws(a$methods$MCMC,a$estimands)
+  target<-a$methods$MCMC$target_id
+  meth<-setdiff(names(a$methods),"MCMC")
+  same<-vapply(meth,function(k) identical(a$methods[[k]]$target_id,target),logical(1))
+  if(!all(same)) cat("Different targets (excluded from matched comparisons): ",
+                     paste(meth[!same],collapse=", "),"\n\n",sep="")
+  meth<-meth[same]
+  if(!length(meth)) {cat("No matched scientific targets.\n\n");next}
+  if(isTRUE(params$strict)) stopifnot("Native" %in% meth,
+       all(vapply(a$methods[meth],function(x) identical(x$status,"PASS"),logical(1))))
+  out<-lapply(meth,function(k) {
+    d<-get_draws(a$methods[[k]],a$estimands)
+    lapply(a$estimands,function(j) {
+      b<-compare_one(ref,d,j);b$approx$method<-k;b$metrics$method<-k;b
+    })
+  })
+  flat<-unlist(out,recursive=FALSE)
+  den<-do.call(rbind,lapply(flat,`[[`,"approx"))
+  # Each method can have a different grid; display the same reference once per panel.
+  rd<-do.call(rbind,lapply(out[[1]],`[[`,"reference"))
+  mt<-do.call(rbind,lapply(flat,`[[`,"metrics"))
+  mt$label<-sprintf("%s %.1f%%",mt$method,mt$JS_similarity)
+  mt$rank<-match(mt$method,meth)
+  mt$y<-vapply(mt$parameter,function(j) max(c(rd$y[rd$parameter==j],den$y[den$parameter==j])),numeric(1))*
+    (0.95-0.14*(mt$rank-1))
+  mt$x<-vapply(mt$parameter,function(j) max(den$x[den$parameter==j]),numeric(1))
+  cols<-setNames(rep(c("#00A6AA","#F18F00","#adbf04","#9C6FAE"),length.out=length(meth)),meth)
+  if("Native" %in% meth) {i<-match("Native",meth);cols<-setNames(rep(c("#00A6AA","#F18F00","#adbf04","#9C6FAE"),length.out=length(meth)),c("Native",meth[-i]))}
+  for (page in split(a$estimands,ceiling(seq_along(a$estimands)/12))) {
+    p<-ggplot2::ggplot()+
+      ggplot2::geom_area(data=rd[rd$parameter %in% page,],ggplot2::aes(x,y,fill="MCMC"),alpha=.38)+
+      ggplot2::geom_line(data=den[den$parameter %in% page,],ggplot2::aes(x,y,colour=method),linewidth=.75)+
+      ggplot2::geom_text(data=mt[mt$parameter %in% page,],ggplot2::aes(x,y,label=label,colour=method),
+                        hjust=1,size=2.7,show.legend=FALSE)+
+      ggplot2::facet_wrap(~parameter,scales="free",ncol=3)+
+      ggplot2::scale_colour_manual(values=cols)+ggplot2::scale_fill_manual(values=c(MCMC="#131516"))+
+      ggplot2::theme_minimal()+ggplot2::theme(legend.position="top")+
+      ggplot2::labs(x=NULL,y=NULL,fill=NULL,colour=NULL)
+    print(p);cat("\n\n")
+  }
+  print(knitr::kable(mt[,setdiff(names(mt),c("label","rank","x","y"))],digits=4));cat("\n\n")
+  for(nm in c("reference_diagnostics","joint_predictive_diagnostics")) {
+    cat("**",nm,"**\n\n",sep="")
+    if(is.null(a[[nm]])) {cat("Pending.\n\n");if(isTRUE(params$strict)) stop(nm)} else
+      print(knitr::kable(a[[nm]]));cat("\n\n")
+  }
+  t<-a$timings
+  if(is.null(t)||!nrow(t)) {cat("Controlled timings pending.\n\n");if(isTRUE(params$strict)) stop("No timings");next}
+  print(knitr::kable(t,digits=4));cat("\n\n")
+  ok<-t[t$valid %in% TRUE & t$target_id==target & t$phase=="end_to_end" &
+          t$cores==1L & is.finite(t$elapsed_s) & t$elapsed_s>0,,drop=FALSE]
+  for(pr in unique(ok$protocol)) {
+    z<-ok[ok$protocol==pr,,drop=FALSE]
+    stats<-do.call(rbind,lapply(split(z$elapsed_s,z$method),function(x)
+      c(reps=length(x),median=median(x),IQR=IQR(x))))
+    cat("**Protocol:** ",pr,"\n\n",sep="");print(knitr::kable(stats,digits=4));cat("\n\n")
+    if("Native" %in% rownames(stats) && all(c(a$reference_status,a$accuracy_gate)=="PASS")) {
+      good<-intersect(rownames(stats)[stats[,"reps"]>=3],names(a$methods))
+      good<-good[vapply(a$methods[good],function(x) identical(x$status,"PASS") && identical(x$target_id,target),logical(1))]
+      if("Native" %in% good) {
+        ratio<-stats[setdiff(good,"Native"),"median"]/stats["Native","median"]
+        print(knitr::kable(data.frame(baseline=names(ratio),speedup=as.numeric(ratio)),digits=2));cat("\n\n")
+      }
+    } else cat("Speedup claims withheld until reference and accuracy gates pass.\n\n")
+  }
+}
+```
+
+## Release assessment
+
+The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.
