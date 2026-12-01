@@ -286,7 +286,7 @@ prior_logdens_vectorized <- function(theta, cache, debug = FALSE) {
       J_blk <- gcp_J_cache[[blk_i]]
 
       # The Jacobian J_blk is now always m_blk x m_blk
-      log_abs_det_J <- log(abs(det(J_blk)))
+      log_abs_det_J <- as.numeric(determinant(J_blk, logarithm = TRUE)$modulus)
 
       # Zero out the placeholder ljcb entries and add block correction
       for (k in seq_along(blk$pt_cor_idx)) {
@@ -296,11 +296,8 @@ prior_logdens_vectorized <- function(theta, cache, debug = FALSE) {
       }
       # Add the block log-Jacobian once (distributed is wrong; it's a joint correction)
       # We add it to the first GCP param in this block
-      first_ci <- blk$pt_cor_idx[1]
-      first_cache_pos <- which(cache$idx_in_pt == first_ci)
-      if (length(first_cache_pos) == 1L) {
-        ljcb[first_cache_pos] <- log_abs_det_J
-      }
+      first_cache_pos <- which(cache$idx_in_pt %in% blk$pt_cor_idx)
+      if (length(first_cache_pos)) ljcb[first_cache_pos[1L]] <- log_abs_det_J
     }
   }
 
@@ -320,7 +317,7 @@ prior_logdens_vectorized <- function(theta, cache, debug = FALSE) {
   return(total_log_dens)
 }
 
-prior_grad_vectorized <- function(theta, cache) {
+prior_grad_vectorized <- function(theta, cache, full_coordinates = FALSE) {
   # 'cache' is the object returned by prepare_priors_for_optim()
 
   # 1. Map theta to relevant parameters
@@ -475,90 +472,51 @@ prior_grad_vectorized <- function(theta, cache) {
   # 4. Chain Rule Assembly
   grad <- dlp_dx * dx_dth + ddx_dth2 / dx_dth + jac_extra
 
-  # Override GCP parameter gradients.
-  # We use a hybrid approach: analytical for the rho-prior part,
-  # and numerical for the log|det J| part.
-  # The log|det J| gradient is expensive (2k calls to gcp_with_jac_dense per
-  # block) but varies slowly with theta.  We cache it and reuse when the GCP
-  # parameters haven't changed by more than a tolerance.  This is safe because:
-  #   (a) during optimization, theta changes enough to invalidate the cache;
-  #   (b) during gamma1 FD, the ~64 evaluations per parameter differ by O(1e-5)
-  #       in theta, so the cache hits and the constant shift cancels in the
-  #       central difference.
+  # Work in the full unrestricted coordinate space before slicing back to
+  # the historical cache-indexed return contract. GCP blocks can contain
+  # coordinates with no explicit marginal prior, but the block Jacobian
+  # still depends on every coordinate.
+  full <- numeric(length(theta))
+  ordinary <- which(cache$trans_type != 3L)
+  for (i in ordinary) full[cache$free_id[i]] <- full[cache$free_id[i]] + grad[i]
   idx_gcp <- which(cache$trans_type == 3L)
-  if (length(idx_gcp) > 0 && !is.null(cache$gcp_blocks)) {
-    h <- 1e-5
-    cache_env <- cache$.logdetJ_cache
-
-    for (blk_idx in seq_along(cache$gcp_blocks)) {
-      blk <- cache$gcp_blocks[[blk_idx]]
-
-      # 1. Identify cache positions for this block, then map back to the full
-      # theta vector using the stored free_id indices.
-      blk_theta_idx <- which(cache$idx_in_pt %in% blk$pt_cor_idx)
-      blk_theta <- theta[cache$free_id[blk_theta_idx]]
-      blk_iLtheta <- if (!blk$is_dense) blk$iLtheta
-
-      # 2. Check cache for the expensive log|det J| gradient
-      ck <- paste0("b", blk_idx)
-      cached <- cache_env[[ck]]
-      if (!is.null(cached) &&
-          length(cached$theta) == length(blk_theta) &&
-          max(abs(cached$theta - blk_theta)) < 1e-4) {
-        # Cache hit: reuse J, C, and grad_logdetJ
-        J_blk <- cached$J
-        C_blk <- cached$C
-        grad_logdetJ <- cached$grad_logdetJ
-      } else {
-        # Cache miss: full recompute
-        res <- gcp_with_jac_dense(blk_theta, blk$p, blk$d0,
-                                  iLtheta = blk_iLtheta)
-        C_blk <- res$C
-        J_blk <- res$J
-
-        get_logdetJ <- function(th) {
-          J <- gcp_with_jac_dense(th, blk$p, blk$d0,
-                                  iLtheta = blk_iLtheta)$J
-          log(abs(det(J)))
-        }
-
-        grad_logdetJ <- numeric(length(blk_theta))
-        for (k in seq_along(blk_theta)) {
-          th_p <- th_m <- blk_theta
-          th_p[k] <- blk_theta[k] + h
-          th_m[k] <- blk_theta[k] - h
-          grad_logdetJ[k] <- (get_logdetJ(th_p) - get_logdetJ(th_m)) / (2 * h)
-        }
-
-        cache_env[[ck]] <- list(
-          theta = blk_theta,
-          J = J_blk,
-          C = C_blk,
-          grad_logdetJ = grad_logdetJ
-        )
+  if (length(idx_gcp) && length(cache$gcp_blocks)) {
+    for (blk in cache$gcp_blocks) {
+      positions <- match(blk$pt_cor_idx, cache$idx_in_pt)
+      if (all(is.na(positions))) next
+      ids <- cache$pt$free[blk$pt_cor_idx]
+      th <- theta[ids]
+      iL <- if (!blk$is_dense) blk$iLtheta
+      eval <- function(z) gcp_with_jac_dense(z, blk$p, blk$d0, iLtheta=iL)
+      res <- eval(th)
+      logdet <- function(z) as.numeric(determinant(eval(z)$J, logarithm=TRUE)$modulus)
+      h <- 1e-5
+      ddet <- vapply(seq_along(th), function(k) {
+        a <- b <- th; a[k] <- a[k]+h; b[k] <- b[k]-h
+        (logdet(a)-logdet(b))/(2*h)
+      }, numeric(1))
+      rg <- numeric(length(ids))
+      for (k in which(!is.na(positions))) {
+        i <- positions[k]; ci <- blk$pt_cor_idx[k]
+        a <- match(cache$pt$lhs[ci],blk$var_names)
+        b <- match(cache$pt$rhs[ci],blk$var_names)
+        rho <- res$C[a,b]
+        rg[k] <- switch(as.character(cache$prior_type[i]),
+          "1" = -(rho-cache$p1[i])/cache$p2[i]^2,
+          "2" = (cache$p1[i]-1)/rho-cache$p2[i],
+          "3" = (cache$p1[i]-1)/(1+rho)-(cache$p2[i]-1)/(1-rho),
+          0)
       }
-
-      # 3. Analytical gradient of the rho-prior: J^T %*% rho_grad
-      rho_grad <- numeric(length(blk$pt_cor_idx))
-      for (k in seq_along(blk$pt_cor_idx)) {
-        ci <- blk$pt_cor_idx[k]
-        i_pos <- match(cache$pt$lhs[ci], blk$var_names)
-        j_pos <- match(cache$pt$rhs[ci], blk$var_names)
-        if (i_pos < j_pos) { tmp <- i_pos; i_pos <- j_pos; j_pos <- tmp }
-        rho <- C_blk[i_pos, j_pos]
-
-        p_idx <- which(cache$idx_in_pt == ci)
-        a <- cache$p1[p_idx]
-        b <- cache$p2[p_idx]
-        rho_grad[k] <- (a - 1) / (rho + 1) - (b - 1) / (1 - rho)
-      }
-      grad_rho_part <- as.numeric(t(J_blk) %*% rho_grad)
-
-      # Update global gradient
-      grad[blk_theta_idx] <- grad_rho_part + grad_logdetJ
+      gg <- as.numeric(crossprod(res$J, rg))+ddet
+      for (k in seq_along(ids)) full[ids[k]] <- full[ids[k]]+gg[k]
     }
   }
+  if (isTRUE(full_coordinates)) return(full)
+  ans <- full[cache$free_id]
+  names(ans) <- cache$prior_names
+  ans
+}
 
-  names(grad) <- cache$prior_names
-  return(grad)
+prior_grad_full <- function(theta, cache) {
+  prior_grad_vectorized(theta, cache, full_coordinates=TRUE)
 }

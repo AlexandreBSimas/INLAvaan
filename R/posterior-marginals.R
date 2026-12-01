@@ -20,6 +20,97 @@ safe_sd_from_var <- function(vx) {
   sqrt(max(vx, 0))
 }
 
+# Selectively reconciled from upstream main 8daf2da: panelled
+# skew-normal quadrature and stable lognormal moments; no API migration.
+.gauss_legendre <- function(n) {
+  i <- seq_len(n - 1)
+  b <- i / sqrt(4 * i^2 - 1)
+  cm <- diag(0, n)
+  cm[cbind(i, i + 1)] <- b
+  cm[cbind(i + 1, i)] <- b
+  ev <- eigen(cm, symmetric = TRUE)
+  ord <- order(ev$values)
+  list(nodes = ev$values[ord], weights = 2 * ev$vectors[1, ord]^2)
+}
+
+# log(2 * pnorm(t)). For |t| < 1 it is log1p() of the error function, whose
+# absolute error shrinks with |t|. A difference of these values that cancels to
+# the order t^2 then keeps its accuracy, which pnorm(log.p = TRUE) loses.
+log_2pnorm <- function(t) {
+  out <- log(2) + pnorm(t, log.p = TRUE)
+  small <- which(abs(t) < 1)
+  out[small] <- log1p(sign(t[small]) * stats::pchisq(t[small]^2, df = 1))
+  out
+}
+
+# Nodes z and weights w with E[f(Z)] = sum(w * f(z)) for Z ~ SN(0, 1, alpha): a
+# Gauss-Legendre rule in panels on |z| <= 10. pnorm(alpha * z) is close to a
+# step at zero when |alpha| is large, and one rule over the whole line converges
+# slowly there. The panels follow that layer instead. With a = 8.5 / |alpha|,
+# they cover [-a, 0], [0, a] and the rest of the heavy side. The light side
+# beyond a is left out, where pnorm(alpha * z) is below 1e-17. A panel is at
+# most 2.5 wide and holds 24 nodes, which gives 144 to 216 nodes.
+sn_quadrature <- function(alpha, n = 24L, zmax = 10, layer = 8.5, width = 2.5) {
+  a <- min(zmax, layer / abs(alpha))
+  k_layer <- max(2, ceiling(a / width))
+  k_outer <- ceiling((zmax - a) / width)
+  breaks <- unique(c(
+    seq(-a, a, length.out = 2 * k_layer + 1),
+    seq(a, zmax, length.out = k_outer + 1)[-1]
+  ))
+  gl <- .gauss_legendre(n)
+  half <- diff(breaks) / 2
+  mid <- breaks[-length(breaks)] + half
+  z <- rep(mid, each = n) + rep(half, each = n) * gl$nodes
+  w <- rep(half, each = n) * gl$weights * 2 * dnorm(z) * pnorm(abs(alpha) * z)
+  list(z = if (alpha < 0) -z else z, w = w)
+}
+
+# Mean and SD of x = ginv(theta) for theta ~ SN(xi, omega, alpha). `transform`
+# names the map from x to theta. "identity" and "log" (where ginv is exp) have
+# closed forms, and any other map is integrated by sn_quadrature().
+sn_moments_ginv <- function(
+  xi,
+  omega,
+  alpha,
+  transform = "other",
+  ginv = identity
+) {
+  if (!all(is.finite(c(xi, omega, alpha)))) {
+    return(list(mean = NA_real_, sd = NA_real_))
+  }
+  if (transform == "identity") {
+    return(sn_moments(xi, omega, alpha))
+  }
+  if (transform == "log") {
+    # The moment generating function of theta gives the moments of exp(theta):
+    # E[exp(t * theta)] = 2 * exp(xi * t + omega^2 * t^2 / 2) * pnorm(delta *
+    # omega * t). The SD is the mean times sqrt(E[x^2] / E[x]^2 - 1), with the
+    # ratio on the log scale, since E[x^2] - E[x]^2 cancels for a small omega.
+    # delta is alpha / sqrt(1 + alpha^2), in a form where alpha^2 cannot
+    # overflow.
+    delta <- sign(alpha) / sqrt(1 + 1 / alpha^2)
+    s <- delta * omega
+    x_mean <- exp(xi + omega^2 / 2 + log_2pnorm(s))
+    log_ratio <- omega^2 + log_2pnorm(2 * s) - 2 * log_2pnorm(s)
+    return(list(mean = x_mean, sd = x_mean * sqrt(expm1(max(log_ratio, 0)))))
+  }
+
+  # The moments are taken about ginv() at the mean of theta, so that the
+  # variance does not cancel for a small omega.
+  quad <- sn_quadrature(alpha)
+  centre <- ginv(sn_moments(xi, omega, alpha)$mean)
+  dev <- ginv(xi + omega * quad$z) - centre
+  dev_mean <- sum(quad$w * dev)
+  list(
+    mean = centre + dev_mean,
+    sd = sqrt(max(sum(quad$w * dev^2) - dev_mean^2, 0))
+  )
+}
+native_marginal_transform <- function(ginv) {
+  if (identical(ginv,identity)) "identity" else if (identical(ginv,exp)) "log" else "other"
+}
+
 ## ----- Two-piece asymmetric Gaussian -----------------------------------------
 # Product factor log-pdf
 prodfac_lp <- function(z, sigma_asym) {
@@ -167,15 +258,9 @@ post_marg_skewnorm <- function(
   C <- sum(fmid * dx)
   fx <- fx / C
 
-  # Compute mean and variance using GH quadrature (nodes cached)
-  quad <- .gh61_cache()
-  nodes <- quad$nodes * sqrt(2)
-  weights <- quad$weights / sqrt(pi)
-  ginvz <- ginv(xi + omega * nodes)
-  Ex <- 2 * sum(weights * ginvz * pnorm(alpha * nodes))
-  Exsq <- 2 * sum(weights * (ginvz^2) * pnorm(alpha * nodes))
-  Vx <- Exsq - Ex^2
-  SDx <- safe_sd_from_var(Vx)
+  mom <- sn_moments_ginv(xi, omega, alpha, native_marginal_transform(ginv), ginv)
+  Ex <- mom$mean
+  SDx <- mom$sd
 
   # Compute quantiles
   qq <- ginv(qsnorm_fast(
@@ -217,8 +302,10 @@ post_marg_marggaus <- function(
   thetaj_sd <- sqrt(Sigma_theta[j, j])
 
   # Transform to original space
-  x_mean <- ginv(thetaj_mean)
-  x_sd <- abs(ginv_prime(thetaj_mean)) * thetaj_sd
+  mom <- sn_moments_ginv(thetaj_mean, thetaj_sd, 0,
+                         native_marginal_transform(ginv), ginv)
+  x_mean <- mom$mean
+  x_sd <- mom$sd
 
   # Compute quantiles
   qq <- ginv(qnorm(c(0.025, 0.25, 0.5, 0.75, 0.975), mean = thetaj_mean, sd = thetaj_sd))

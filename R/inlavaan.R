@@ -420,7 +420,7 @@ inlavaan <- function(
     if (isTRUE(add_priors)) {
       # Always take in packed version
       # glp_th <- prior_grad(pars, pt)
-      glp_th <- prior_grad_vectorized(pars, prior_cache)
+      glp_th <- prior_grad_full(pars, prior_cache)
     }
 
     as.numeric(gll_th + glp_th)
@@ -535,7 +535,7 @@ inlavaan <- function(
     if (isTRUE(add_priors)) {
       for (i in seq_len(N)) {
         gll_th_mat[, i] <- gll_th_mat[, i] +
-          prior_grad_vectorized(pars_mat[, i], prior_cache)
+          prior_grad_full(pars_mat[, i], prior_cache)
       }
     }
 
@@ -999,7 +999,7 @@ inlavaan <- function(
 
     .H_prior_neg <- if (isTRUE(add_priors)) {
       fast_jacobian(
-        function(x) -prior_grad_vectorized(x, prior_cache),
+        function(x) -prior_grad_full(x, prior_cache),
         theta_star
       )
     } else {

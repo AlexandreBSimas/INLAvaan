@@ -481,6 +481,17 @@ inline double prior_point_logdens_cpp(
   return lp + log_jac;
 }
 
+// Sum log pivots rather than multiplying them into a potentially
+// underflowing determinant. Require a square, finite, nonsingular Jacobian.
+inline double gcp_logabsdet_cpp(const MatrixXd& J) {
+  if (J.rows() == 0 || J.rows() != J.cols() || !J.allFinite())
+    return -std::numeric_limits<double>::infinity();
+  Eigen::PartialPivLU<MatrixXd> lu(J);
+  const auto piv = lu.matrixLU().diagonal().cwiseAbs();
+  if ((piv.array() <= 0.0).any()) return -std::numeric_limits<double>::infinity();
+  return piv.array().log().sum();
+}
+
 inline bool prior_lp_grad_cpp(
     const std::vector<double>& theta,
     const PriorMetaCpp& pm,
@@ -489,13 +500,6 @@ inline bool prior_lp_grad_cpp(
     std::vector<double>* grad_out = nullptr,
     const std::vector<GcpBlockEvalCpp>* gcp_eval_in = nullptr
 ) {
-  thread_local static std::vector<VectorXd> gcp_cache_theta;
-  thread_local static std::vector<VectorXd> gcp_cache_gradlogdet;
-  if ((int)gcp_cache_theta.size() != (int)gcp_blocks.size()) {
-    gcp_cache_theta.assign(gcp_blocks.size(), VectorXd());
-    gcp_cache_gradlogdet.assign(gcp_blocks.size(), VectorXd());
-  }
-
   lp_out = 0.0;
   if (grad_out) grad_out->assign(theta.size(), 0.0);
   if (pm.free_id0.empty()) return true;
@@ -533,7 +537,11 @@ inline bool prior_lp_grad_cpp(
     }
   }
 
-  if (gcp_prior_idx.empty() || gcp_blocks.empty()) return true;
+  if (gcp_prior_idx.empty() || gcp_blocks.empty()) {
+    if (!std::isfinite(lp_out)) return false;
+    if (grad_out) for (double v : *grad_out) if (!std::isfinite(v)) return false;
+    return true;
+  }
 
   for (int blk_id = 0; blk_id < (int)gcp_blocks.size(); ++blk_id) {
     const auto& blk = gcp_blocks[blk_id];
@@ -550,10 +558,11 @@ inline bool prior_lp_grad_cpp(
 
     VectorXd theta_blk(blk.theta_idx0.size());
     for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) theta_blk[k] = theta[blk.theta_idx0[k]];
-    GcpBlockEvalCpp ev = (gcp_eval_in && (int)gcp_eval_in->size() > blk_id) ?
-      (*gcp_eval_in)[blk_id] :
-      eval_gcp_block_cpp(theta_blk, blk, grad_out != nullptr);
-    if (ev.C.size() == 0) return false;
+    // Even value-only prior evaluation requires J for the change of measure.
+    GcpBlockEvalCpp ev = (gcp_eval_in && (int)gcp_eval_in->size() > blk_id &&
+                         (*gcp_eval_in)[blk_id].J.size() > 0) ?
+      (*gcp_eval_in)[blk_id] : eval_gcp_block_cpp(theta_blk, blk, true);
+    if (ev.C.size() == 0 || ev.J.size() == 0) return false;
 
     VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
     for (int i : prior_pos) {
@@ -576,37 +585,27 @@ inline bool prior_lp_grad_cpp(
       rho_grad[local_k] += dlp_dx;
     }
 
-    const double detJ = ev.J.determinant();
-    lp_out += std::log(std::abs(detJ));
+    const double logdetJ = gcp_logabsdet_cpp(ev.J);
+    if (!std::isfinite(logdetJ)) return false;
+    lp_out += logdetJ;
 
     if (grad_out) {
       const VectorXd theta_grad = ev.J.transpose() * rho_grad;
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         (*grad_out)[blk.theta_idx0[k]] += theta_grad[k];
       }
-      bool use_cache =
-        gcp_cache_theta[blk_id].size() == theta_blk.size() &&
-        (gcp_cache_theta[blk_id] - theta_blk).cwiseAbs().maxCoeff() < 1e-4;
-      VectorXd grad_logdet;
-      if (use_cache) {
-        grad_logdet = gcp_cache_gradlogdet[blk_id];
-      } else {
-        const double h = 1e-5;
-        grad_logdet = VectorXd::Zero(blk.theta_idx0.size());
-        for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
-          VectorXd th_p = theta_blk, th_m = theta_blk;
-          th_p[k] += h;
-          th_m[k] -= h;
-          GcpBlockEvalCpp ev_p = eval_gcp_block_cpp(th_p, blk, true);
-          GcpBlockEvalCpp ev_m = eval_gcp_block_cpp(th_m, blk, true);
-          if (ev_p.J.size() == 0 || ev_m.J.size() == 0) return false;
-          grad_logdet[k] = (
-            std::log(std::abs(ev_p.J.determinant())) -
-            std::log(std::abs(ev_m.J.determinant()))
-          ) / (2.0 * h);
-        }
-        gcp_cache_theta[blk_id] = theta_blk;
-        gcp_cache_gradlogdet[blk_id] = grad_logdet;
+      // Never reuse a gradient at a nearby theta: the Hessian is obtained
+      // from differences much smaller than the former cache tolerance.
+      const double h = 1e-5;
+      VectorXd grad_logdet = VectorXd::Zero(blk.theta_idx0.size());
+      for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
+        VectorXd th_p = theta_blk, th_m = theta_blk;
+        th_p[k] += h;
+        th_m[k] -= h;
+        const double lp = gcp_logabsdet_cpp(eval_gcp_block_cpp(th_p, blk, true).J);
+        const double lm = gcp_logabsdet_cpp(eval_gcp_block_cpp(th_m, blk, true).J);
+        if (!std::isfinite(lp) || !std::isfinite(lm)) return false;
+        grad_logdet[k] = (lp-lm)/(2*h);
       }
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         (*grad_out)[blk.theta_idx0[k]] += grad_logdet[k];
