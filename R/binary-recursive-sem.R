@@ -8,7 +8,7 @@
 binary_recursive_sem_target <- function(y,loading_mask,path_mask,
      residual_pairs=matrix(integer(),0,2),order=31L,rectangle_n=4096L,
      loading_sd=1.5,threshold_sd=2,path_sd=1,correlation_sd=1,
-     max_nodes=100000L) {
+     max_nodes=100000L,value_only=TRUE) {
   y<-as.matrix(y);M<-as.matrix(loading_mask);P<-as.matrix(path_mask)
   if(anyNA(M)||anyNA(P)||any(!M%in%c(FALSE,TRUE))||
      any(!P%in%c(FALSE,TRUE)))stop("Masks must be binary")
@@ -31,6 +31,12 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
   stopifnot(length(scales)==4L,all(is.finite(scales)),all(scales>0))
   method<-if(nr)"rectangle" else "factor"
   prepared<-binary_prepare_missing(y,q,method,order,rectangle_n,max_nodes)
+  # Prepare complete observed/missing response patterns once. The fast
+  # path is only for unit diagonal residuals, as declared by this carrier.
+  yp<-y;yp[is.na(yp)]<- -1L;storage.mode(yp)<-"integer"
+  key<-apply(yp,1L,paste0,collapse=",");first<-!duplicated(key)
+  pat<-yp[first,,drop=FALSE];counts<-as.numeric(tabulate(match(key,key[first]),sum(first)))
+  stat<-new.env(parent=emptyenv());stat$calls<-0L;stat$fallbacks<-0L
   unpack<-function(x) {
     if(length(x)!=d||any(!is.finite(x)))stop("Invalid SEM coordinates")
     a<-x[il];a[marker]<-exp(a[marker])
@@ -45,6 +51,12 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
     }
     list(lambda=L,loadings=a,A=A,T=T,Phi=Phi,Psi=Psi,
          threshold=x[it],rho=rho)
+  }
+  prior<-function(x,u) {
+    a<-u$loadings
+    sum(dnorm(a,0,loading_sd,log=TRUE))+length(marker)*log(2)+
+       sum(x[il][marker])+sum(dnorm(x[it],0,threshold_sd,log=TRUE))+
+       sum(dnorm(x[ia],0,path_sd,log=TRUE))+sum(dnorm(x[ir],0,correlation_sd,log=TRUE))
   }
   evaluate0<-function(x) {
     u<-unpack(x)
@@ -70,9 +82,7 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
       gr<-(v$grad_Psi[rp]+v$grad_Psi[rp[,2:1,drop=FALSE]])*(1-u$rho^2)
     }
     a<-u$loadings
-    lp<-sum(dnorm(a,0,loading_sd,log=TRUE))+length(marker)*log(2)+
-       sum(x[il][marker])+sum(dnorm(x[it],0,threshold_sd,log=TRUE))+
-       sum(dnorm(x[ia],0,path_sd,log=TRUE))+sum(dnorm(x[ir],0,correlation_sd,log=TRUE))
+    lp<-prior(x,u)
     gl<-GL[li]-a/loading_sd^2;gl[marker]<-gl[marker]*a[marker]+1
     grad<-c(gl,gt-x[it]/threshold_sd^2,GA[ai]-x[ia]/path_sd^2,
             gr-x[ir]/correlation_sd^2)
@@ -88,6 +98,20 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
     }
     cache$v
   }
+  log_posterior<-function(x) {
+    if(method!="factor"||!isTRUE(value_only))return(evaluate(x)$value)
+    x<-as.numeric(x)
+    if(identical(x,cache$x))return(cache$v$value)
+    stat$calls<-stat$calls+1L
+    v<-tryCatch({
+      u<-unpack(x)
+      if(is.null(prepared$factor)) return(prior(x,u))
+      cpp_binary_masked_factor_value(u$lambda%*%u$T,u$threshold,pat,counts,
+         prepared$factor$nodes,prepared$factor$weights)+prior(x,u)
+    },error=function(e)NA_real_)
+    if(!is.finite(v)){stat$fallbacks<-stat$fallbacks+1L;return(evaluate(x)$value)}
+    v
+  }
   s<-numeric(d);s[il]<-.3;s[il[marker]]<-log(.7)
   prob<-(colSums(y,na.rm=TRUE)+.5)/(colSums(!is.na(y))+1)
   s[it]<- -qnorm(prob)
@@ -96,7 +120,8 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
     if(na)paste0("path_",ai[,1],"_",ai[,2]),
     if(nr)paste0("residual_raw_",rp[,1],"_",rp[,2]))
   list(evaluate=evaluate,unpack=unpack,start=s,
-       log_posterior=function(x)evaluate(x)$value,
+       log_posterior=log_posterior,
+       value_diagnostics=function()list(calls=stat$calls,fallbacks=stat$fallbacks),
        log_grad=function(x)evaluate(x)$grad,prepared=prepared,
        names=names(s),marker=marker,method=method,
        status="experimental recursive SEM, pure indicators, unit disturbances")

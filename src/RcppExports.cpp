@@ -519,6 +519,23 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// cpp_binary_masked_factor_value
+double cpp_binary_masked_factor_value(NumericMatrix B, NumericVector threshold, IntegerMatrix patterns, NumericVector counts, NumericMatrix nodes, NumericVector weights);
+RcppExport SEXP _INLAvaan_cpp_binary_masked_factor_value(SEXP BSEXP, SEXP thresholdSEXP, SEXP patternsSEXP, SEXP countsSEXP, SEXP nodesSEXP, SEXP weightsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type B(BSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type threshold(thresholdSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type patterns(patternsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type nodes(nodesSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type weights(weightsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_binary_masked_factor_value(B, threshold, patterns, counts, nodes, weights));
+    return rcpp_result_gen;
+END_RCPP
+}
+
 static const R_CallMethodDef CallEntries[] = {
     {"_INLAvaan_cpp_binary_factor_laplace", (DL_FUNC) &_INLAvaan_cpp_binary_factor_laplace, 7},
     {"_INLAvaan_cpp_binary_rectangle_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_rectangle_likelihood, 6},
@@ -552,6 +569,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_INLAvaan_cpp_prior_logdens_vec", (DL_FUNC) &_INLAvaan_cpp_prior_logdens_vec, 9},
     {"_INLAvaan_cpp_vb_fg", (DL_FUNC) &_INLAvaan_cpp_vb_fg, 17},
     {"_INLAvaan_cpp_binary_cfa_value", (DL_FUNC) &_INLAvaan_cpp_binary_cfa_value, 8},
+    {"_INLAvaan_cpp_binary_masked_factor_value", (DL_FUNC) &_INLAvaan_cpp_binary_masked_factor_value, 6},
     {NULL, NULL, 0}
 };
 

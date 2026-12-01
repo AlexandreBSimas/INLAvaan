@@ -63,3 +63,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 - New `R/binary-warped-mode.R`: direct transformed-target mode and curvature, exact score including Jacobian, fresh positive proposal. Experimental; no local verification yet.
 - New `R/binary-recursive-sem.R`: restricted recursive latent SEM with pure anchors, cross-loadings, missing responses and disjoint correlated residuals; normalized declared priors and analytic score. Internal carrier only; end-to-end posterior checks pending. Tests in `test-binary-warped-sem.R`.
 - Freeze four CFA references for subsequent experiments; showcase must mark approximation errors and avoid speed claims until matched accuracy. Final independent target audit remains required.
+
+## v13 / next checkpoint
+
+- v13: 997 full/435 focused passing assertions, all stages zero. Recursive SEM pilot passes likelihood and score checks, no posterior certification. All 12 CFA approximation screens REVIEW; warped Gaussian improves but insufficient; large balanced EM SD error 32.3%. See `local-verification-13.md`. GH121 tail-state check reaches .01523 rare; high-order refinement remains important.
+- New `src/binary_masked_factor_value.cpp`: positive value-only full factor rule sharing prefix products across observed and missing response patterns; integrated into restricted recursive SEM with log-domain fallback and explicit opt-out. New `R/binary-profile-proposal.R`: conditional-mode tail exploration, frozen defensive mass, independently evaluated positive mixture. Tests in `test-binary-masked-profile.R`, unexecuted locally. Separate independent latent-variable Gibbs reference for recursive SEM required before posterior comparison.

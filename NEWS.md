@@ -16,6 +16,8 @@
 
 * Prototype direct warped-coordinate Laplace initialization and restricted recursive binary latent SEM with cross-loadings, observed response masks and disjoint correlated residuals. Local validation pending.
 
+* Initial warped-mode and recursive SEM likelihood/score tests passed; CFA posterior approximation accuracy remains under review. Prototype a value-only masked pattern trie for restricted recursive SEM and conditional-mode tail proposal exploration; validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features

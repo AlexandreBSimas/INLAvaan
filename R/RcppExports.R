@@ -129,3 +129,7 @@ cpp_binary_factor_laplace <- function(B, threshold, log_psi, patterns, counts, m
 cpp_binary_cfa_value <- function(a, threshold, L, factor, patterns, counts, z, weights) {
     .Call(`_INLAvaan_cpp_binary_cfa_value`, a, threshold, L, factor, patterns, counts, z, weights)
 }
+
+cpp_binary_masked_factor_value <- function(B, threshold, patterns, counts, nodes, weights) {
+    .Call(`_INLAvaan_cpp_binary_masked_factor_value`, B, threshold, patterns, counts, nodes, weights)
+}
