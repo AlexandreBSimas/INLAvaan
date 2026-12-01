@@ -247,24 +247,19 @@ inline void extract_cov_idx_cpp(
   for (int i = 0; i < std::min(n, (int)c2.size()); ++i) cov_var_idx2[i] = c2[i];
 }
 
-inline void gcp_fill_chol_cpp(MatrixXd& L) {
+// The graph is structural, not inferred from numerical zeros. A free
+// Cholesky coefficient is permitted to be exactly zero.
+inline void gcp_fill_chol_cpp(MatrixXd& L, const GcpBlockCpp& blk) {
   const int p = L.rows();
-  if (p <= 2) return;
+  if (blk.is_dense || p <= 2) return;
+  std::vector<bool> free_pos(static_cast<size_t>(p)*p, false);
+  for (int pos : blk.iLtheta0) free_pos[pos] = true;
   for (int j = 1; j < p; ++j) {
-    if (j == 1) continue;
     for (int i = j + 1; i < p; ++i) {
-      if (L(i, j) != 0.0) continue;
-      bool has_fill = false;
-      for (int k = 0; k < j; ++k) {
-        if (L(i, k) != 0.0 && L(j, k) != 0.0) {
-          has_fill = true;
-          break;
-        }
-      }
-      if (!has_fill) continue;
+      if (free_pos[i+j*p]) continue;
       double acc = 0.0;
-      for (int k = 0; k < j; ++k) acc += L(i, k) * L(j, k);
-      L(i, j) = -acc / L(j, j);
+      for (int k = 0; k < j; ++k) acc += L(i,k)*L(j,k);
+      L(i,j) = -acc/L(j,j);
     }
   }
 }
@@ -278,7 +273,7 @@ inline MatrixXd gcp_corr_from_theta_cpp(const VectorXd& theta_blk, const GcpBloc
     const int col = pos / blk.p;
     L(row, col) = theta_blk[k];
   }
-  gcp_fill_chol_cpp(L);
+  gcp_fill_chol_cpp(L, blk);
   const MatrixXd Q = L * L.transpose();
   Eigen::LLT<MatrixXd> llt(Q);
   if (llt.info() != Eigen::Success) return MatrixXd();
@@ -290,7 +285,7 @@ inline MatrixXd gcp_corr_from_theta_cpp(const VectorXd& theta_blk, const GcpBloc
       C(i, j) /= (s[i] * s[j]);
     }
   }
-  C = 0.5 * (C + C.transpose());
+  C = (0.5 * (C + C.transpose())).eval();
   C.diagonal().setOnes();
   return C;
 }

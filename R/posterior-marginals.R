@@ -107,6 +107,12 @@ sn_moments_ginv <- function(
     sd = sqrt(max(sum(quad$w * dev^2) - dev_mean^2, 0))
   )
 }
+# The older branch does not supply the newer engine's sn_moments helper.
+sn_moments <- function(xi, omega, alpha) {
+  delta <- if (alpha == 0) 0 else sign(alpha)/sqrt(1+1/alpha^2)
+  list(mean=xi+omega*delta*sqrt(2/pi),
+       sd=omega*sqrt(1-2*delta^2/pi))
+}
 native_marginal_transform <- function(ginv) {
   if (identical(ginv,identity)) "identity" else if (identical(ginv,exp)) "log" else "other"
 }

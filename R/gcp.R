@@ -19,18 +19,17 @@
 #' @param L Lower-triangular matrix with diagonal d0 and free params placed.
 #' @return L with fill-in elements computed.
 #' @keywords internal
-gcp_fill_chol <- function(L) {
+gcp_fill_chol <- function(L, iLtheta = which(lower.tri(L) & L != 0)) {
   p <- nrow(L)
-  if (p <= 2L) return(L)
-
-  for (j in seq_len(p - 1L)) {
+  if (p <= 2L || length(iLtheta) == p*(p-1L)/2L) return(L)
+  is_free <- matrix(FALSE,p,p)
+  is_free[iLtheta] <- TRUE
+  for (j in seq_len(p-1L)) {
     if (j == 1L) next
-    k <- seq_len(j - 1L)
-    for (i in seq.int(j + 1L, p)) {
-      if (L[i, j] != 0) next
-      # Structural fill-in occurs only when previous columns connect rows i and j.
-      if (!any(L[i, k] != 0 & L[j, k] != 0)) next
-      L[i, j] <- -sum(L[i, k] * L[j, k]) / L[j, j]
+    k <- seq_len(j-1L)
+    for (i in seq.int(j+1L,p)) {
+      if (is_free[i,j]) next
+      L[i,j] <- -sum(L[i,k]*L[j,k])/L[j,j]
     }
   }
   L
@@ -48,7 +47,7 @@ gcp_fill_chol <- function(L) {
 gcp_to_corr <- function(theta, p, iLtheta, d0 = p:1) {
   L <- diag(x = d0, nrow = p, ncol = p)
   L[iLtheta] <- theta
-  L <- gcp_fill_chol(L)
+  L <- gcp_fill_chol(L, iLtheta)
   Q <- L %*% t(L)
   V <- solve(Q)
   s <- sqrt(diag(V))
@@ -275,4 +274,40 @@ gcp_native_blocks_from_pt <- function(pt) {
       is_dense = blk$is_dense
     )
   })
+}
+
+# Experimental covariance-graph counterpart to the precision-graph GCP.
+# Normalizing L L' (rather than its inverse) preserves the specified zeros
+# of the covariance matrix. Do not silently substitute this for the legacy
+# precision map; compare the scientific model and prior before integration.
+gcp_covcorr <- function(theta,p,iLtheta,d0=p:1,want_J=TRUE) {
+  stopifnot(length(p)==1L,p>=2,p==floor(p),length(d0)==p,
+            all(is.finite(d0)),all(d0>0),length(theta)==length(iLtheta),
+            all(is.finite(theta)),!anyDuplicated(iLtheta),
+            all(iLtheta %in% which(lower.tri(matrix(0,p,p)))))
+  L <- diag(d0,p)
+  L[iLtheta] <- theta
+  L <- gcp_fill_chol(L,iLtheta)
+  V <- tcrossprod(L)
+  C <- cov2cor(V)
+  if (!want_J) return(list(C=C))
+  free <- matrix(FALSE,p,p); free[iLtheta] <- TRUE
+  J <- matrix(0,length(theta),length(theta))
+  sd <- sqrt(diag(V))
+  for (h in seq_along(theta)) {
+    dL <- matrix(0,p,p); dL[iLtheta[h]] <- 1
+    for (j in seq_len(p-1L)) {
+      if(j==1L) next
+      k <- seq_len(j-1L)
+      for (i in seq.int(j+1L,p)) {
+        if(free[i,j]) next
+        dL[i,j] <- -sum(dL[i,k]*L[j,k]+L[i,k]*dL[j,k])/L[j,j]
+      }
+    }
+    dV <- tcrossprod(dL,L)+tcrossprod(L,dL)
+    ds <- diag(dV)/(2*diag(V))
+    dC <- dV/outer(sd,sd)-C*outer(ds,ds,"+")
+    J[,h] <- dC[iLtheta]
+  }
+  list(C=C,J=J)
 }
