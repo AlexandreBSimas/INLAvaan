@@ -78,7 +78,7 @@ binary_cholesky_pullback <- function(L, grad_L) {
 
 binary_cfa_full_likelihood <- function(lambda, Phi, Psi, threshold, compressed,
                                        rule = NULL,
-                                       method = c("auto","factor","rectangle")) {
+                                       method = c("auto","factor","rectangle","laplace")) {
   method <- match.arg(method)
   lambda <- as.matrix(lambda)
   Phi <- as.matrix(Phi)
@@ -92,12 +92,19 @@ binary_cfa_full_likelihood <- function(lambda, Phi, Psi, threshold, compressed,
   invisible(chol(Psi))
   diagonal <- all(Psi[row(Psi) != col(Psi)] == 0)
   if (method == "auto") method <- if (diagonal) "factor" else "rectangle"
-  if (method == "factor") {
+  if (method %in% c("factor","laplace")) {
     if (!diagonal) stop("Non-diagonal residuals require full Gaussian rectangle integration")
-    if (is.null(rule)) rule <- binary_normal_rule(ncol(lambda))
     B <- lambda %*% L
-    res <- cpp_binary_factor_likelihood(B, threshold, log(diag(Psi)),
-      compressed$patterns, as.numeric(compressed$counts), rule$nodes, rule$weights)
+    if (method == "factor") {
+      if (is.null(rule)) rule <- binary_normal_rule(ncol(lambda))
+      res <- cpp_binary_factor_likelihood(B, threshold, log(diag(Psi)),
+        compressed$patterns, as.numeric(compressed$counts), rule$nodes, rule$weights)
+    } else {
+      # Explicit opt-in: inner Laplace may be biased for strongly tilted
+      # factor integrals; do not silently substitute it for quadrature.
+      res <- cpp_binary_factor_laplace(B,threshold,log(diag(Psi)),
+        compressed$patterns,as.numeric(compressed$counts))
+    }
     res$grad_lambda <- res$grad_B %*% t(L)
     res$grad_L <- crossprod(lambda, res$grad_B)
     res$grad_L[upper.tri(res$grad_L)] <- 0

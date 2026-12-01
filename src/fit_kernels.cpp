@@ -12,11 +12,15 @@ using Eigen::VectorXd;
 namespace {
 
 inline double mills_ratio_scalar(const double u) {
-  const double logphi = R::dnorm4(u, 0.0, 1.0, 1);
-  double logPhi = R::pnorm5(u, 0.0, 1.0, 1, 1);
-  if (logPhi < -745.0) {
-    logPhi = -745.0;
+  // Evaluate the ratio on the log scale; clipping log Phi destroys the
+  // negative-tail score. Use the inverse Mills expansion to avoid subtracting
+  // two large nearly equal logarithms in the far tail.
+  if (u < -20.0) {
+    const double x = -u, v = 1.0 / x, s = v * v;
+    return x + v * (1 + s * (-2 + s * (10 + s * (-74 + s * (706 - 8162*s)))));
   }
+  const double logphi = R::dnorm4(u, 0.0, 1.0, 1);
+  const double logPhi = R::pnorm5(u, 0.0, 1.0, 1, 1);
   return std::exp(logphi - logPhi);
 }
 
@@ -2393,7 +2397,9 @@ NumericMatrix cpp_lisrel_hessian_theta(
     VectorXd gp(n);
     bool okp = fg(pp, fp, gp);
     if (!ok0 || !okp || !g0.allFinite() || !gp.allFinite()) {
-      return NumericMatrix(n, n, NA_REAL);
+      NumericMatrix invalid(n, n);
+      std::fill(invalid.begin(), invalid.end(), NA_REAL);
+      return invalid;
     }
     for (int i = 0; i < n; ++i) {
       H_neg(i, j) = (gp[i] - g0[i]) / h_hess;

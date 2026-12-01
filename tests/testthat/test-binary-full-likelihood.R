@@ -84,3 +84,18 @@ test_that("rectangle covariance pullback matches symmetric parameter differences
   fd <- (ev(.25001)$loglik-ev(.24999)$loglik)/.00002
   expect_equal(sum(ans$grad_Psi[cbind(c(1,2),c(2,1))]),fd,tolerance=1e-6)
 })
+
+test_that("inner Laplace score differentiates the mode and log determinant", {
+  B <- matrix(c(.7,-.4,.8,.3,.2,.9,-.7,.4,-.2,.5,.1,-.5),4,3)
+  th <- c(.4,-.8,.3,.1)
+  lv <- log(c(1,1.4,.8,.7))
+  pat <- rbind(c(1L,0L,1L,0L),c(0L,1L,0L,1L),c(1L,1L,0L,1L))
+  counts <- c(2,5,3)
+  ev <- function(x) cpp_binary_factor_laplace(
+    matrix(x[1:12],4,3),x[13:16],x[17:20],pat,counts,tol=1e-11)
+  x <- c(B,th,lv)
+  ans <- ev(x)
+  fd <- cpp_fast_grad(function(x) ev(x)$loglik,x,1e-5)
+  expect_lt(max(ans$mode_residual),1e-9)
+  expect_equal(c(ans$grad_B,ans$grad_threshold,ans$grad_log_psi),fd,tolerance=1e-6)
+})

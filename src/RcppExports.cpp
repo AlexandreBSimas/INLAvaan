@@ -482,7 +482,26 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// cpp_binary_factor_laplace
+List cpp_binary_factor_laplace(NumericMatrix B, NumericVector threshold, NumericVector log_psi, IntegerMatrix patterns, NumericVector counts, int max_iter, double tol);
+RcppExport SEXP _INLAvaan_cpp_binary_factor_laplace(SEXP BSEXP, SEXP thresholdSEXP, SEXP log_psiSEXP, SEXP patternsSEXP, SEXP countsSEXP, SEXP max_iterSEXP, SEXP tolSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type B(BSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type threshold(thresholdSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type log_psi(log_psiSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type patterns(patternsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_binary_factor_laplace(B, threshold, log_psi, patterns, counts, max_iter, tol));
+    return rcpp_result_gen;
+END_RCPP
+}
+
 static const R_CallMethodDef CallEntries[] = {
+    {"_INLAvaan_cpp_binary_factor_laplace", (DL_FUNC) &_INLAvaan_cpp_binary_factor_laplace, 7},
     {"_INLAvaan_cpp_binary_rectangle_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_rectangle_likelihood, 6},
     {"_INLAvaan_cpp_binary_factor_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_factor_likelihood, 7},
     {"_INLAvaan_cpp_mills_ratio", (DL_FUNC) &_INLAvaan_cpp_mills_ratio, 1},
