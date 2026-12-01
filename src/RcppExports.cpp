@@ -465,7 +465,25 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// cpp_binary_rectangle_likelihood
+List cpp_binary_rectangle_likelihood(NumericMatrix L, NumericVector threshold, IntegerMatrix patterns, NumericVector counts, NumericMatrix nodes, NumericVector weights);
+RcppExport SEXP _INLAvaan_cpp_binary_rectangle_likelihood(SEXP LSEXP, SEXP thresholdSEXP, SEXP patternsSEXP, SEXP countsSEXP, SEXP nodesSEXP, SEXP weightsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type L(LSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type threshold(thresholdSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type patterns(patternsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type nodes(nodesSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type weights(weightsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_binary_rectangle_likelihood(L, threshold, patterns, counts, nodes, weights));
+    return rcpp_result_gen;
+END_RCPP
+}
+
 static const R_CallMethodDef CallEntries[] = {
+    {"_INLAvaan_cpp_binary_rectangle_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_rectangle_likelihood, 6},
     {"_INLAvaan_cpp_binary_factor_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_factor_likelihood, 7},
     {"_INLAvaan_cpp_mills_ratio", (DL_FUNC) &_INLAvaan_cpp_mills_ratio, 1},
     {"_INLAvaan_cpp_dsnorm", (DL_FUNC) &_INLAvaan_cpp_dsnorm, 6},

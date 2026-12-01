@@ -35,8 +35,51 @@ binary_response_patterns <- function(y) {
   list(patterns = patterns, counts = counts)
 }
 
+# Deterministic Halton rule with antithetic partners. Intended as a
+# reproducible initial rectangle rule, not a claim of certified integration
+# accuracy. Callers must compare increasing node counts and orderings.
+binary_rectangle_rule <- function(p, n = 2048L) {
+  stopifnot(length(p)==1L, is.finite(p), p>=1, p==floor(p),
+            length(n)==1L, is.finite(n), n>=2, n==floor(n))
+  if (p == 1L) return(list(nodes=matrix(numeric(0),1L,0L),weights=1))
+  n0 <- ceiling(n/2)
+  primes <- integer(0)
+  k <- 2L
+  while (length(primes) < p-1L) {
+    if (!length(primes) || all(k %% primes[primes <= sqrt(k)] != 0))
+      primes <- c(primes,k)
+    k <- k+1L
+  }
+  base_nodes <- matrix(0,n0,p-1L)
+  for (j in seq_len(p-1L)) {
+    x <- seq_len(n0)
+    b <- primes[j]
+    inv <- 1/b
+    while (any(x>0)) {
+      base_nodes[,j] <- base_nodes[,j] + (x %% b)*inv
+      x <- x %/% b
+      inv <- inv/b
+    }
+  }
+  u <- rbind(base_nodes, 1-base_nodes)
+  list(nodes=u, weights=rep(1/nrow(u),nrow(u)))
+}
+
+# Matrix Frobenius gradient in symmetric covariance coordinates. For a
+# unique off-diagonal parameter the two mirrored entries must be summed.
+binary_cholesky_pullback <- function(L, grad_L) {
+  A <- crossprod(L, grad_L)
+  A[upper.tri(A)] <- 0
+  diag(A) <- diag(A)/2
+  A <- (A+t(A))/2
+  Li <- forwardsolve(L, diag(nrow(L)))
+  crossprod(Li, A %*% Li)
+}
+
 binary_cfa_full_likelihood <- function(lambda, Phi, Psi, threshold, compressed,
-                                       rule = binary_normal_rule(ncol(lambda))) {
+                                       rule = NULL,
+                                       method = c("auto","factor","rectangle")) {
+  method <- match.arg(method)
   lambda <- as.matrix(lambda)
   Phi <- as.matrix(Phi)
   Psi <- as.matrix(Psi)
@@ -45,15 +88,36 @@ binary_cfa_full_likelihood <- function(lambda, Phi, Psi, threshold, compressed,
       any(!is.finite(Phi)) || any(!is.finite(Psi)) ||
       !isSymmetric(Phi) || !isSymmetric(Psi))
     stop("Invalid factor/residual covariance")
-  if (any(Psi[row(Psi) != col(Psi)] != 0))
-    stop("Non-diagonal residuals require full Gaussian rectangle integration; no diagonal fallback")
-  if (any(diag(Psi) <= 0)) stop("Residual variances must be positive")
   L <- t(chol(Phi))
-  B <- lambda %*% L
-  res <- cpp_binary_factor_likelihood(B, threshold, log(diag(Psi)),
-    compressed$patterns, as.numeric(compressed$counts), rule$nodes, rule$weights)
-  res$grad_lambda <- res$grad_B %*% t(L)
-  res$grad_L <- crossprod(lambda, res$grad_B)
-  res$grad_psi_diag <- res$grad_log_psi / diag(Psi)
+  invisible(chol(Psi))
+  diagonal <- all(Psi[row(Psi) != col(Psi)] == 0)
+  if (method == "auto") method <- if (diagonal) "factor" else "rectangle"
+  if (method == "factor") {
+    if (!diagonal) stop("Non-diagonal residuals require full Gaussian rectangle integration")
+    if (is.null(rule)) rule <- binary_normal_rule(ncol(lambda))
+    B <- lambda %*% L
+    res <- cpp_binary_factor_likelihood(B, threshold, log(diag(Psi)),
+      compressed$patterns, as.numeric(compressed$counts), rule$nodes, rule$weights)
+    res$grad_lambda <- res$grad_B %*% t(L)
+    res$grad_L <- crossprod(lambda, res$grad_B)
+    res$grad_L[upper.tri(res$grad_L)] <- 0
+    res$grad_Phi <- binary_cholesky_pullback(L,res$grad_L)
+    res$grad_psi_diag <- res$grad_log_psi / diag(Psi)
+    # Only diagonal residual derivatives exist for the factor-reduced rule.
+    res$grad_Psi <- diag(res$grad_psi_diag, nrow(Psi))
+  } else {
+    if (is.null(rule)) rule <- binary_rectangle_rule(nrow(lambda))
+    Omega <- lambda %*% Phi %*% t(lambda) + Psi
+    LO <- t(chol(Omega))
+    res <- cpp_binary_rectangle_likelihood(LO, threshold, compressed$patterns,
+      as.numeric(compressed$counts), rule$nodes, rule$weights)
+    G <- binary_cholesky_pullback(LO,res$grad_L)
+    res$grad_Omega <- G
+    res$grad_lambda <- 2 * G %*% lambda %*% Phi
+    res$grad_Phi <- crossprod(lambda,G %*% lambda)
+    res$grad_Psi <- G
+    res$grad_psi_diag <- diag(G)
+  }
+  res$method <- method
   res
 }
