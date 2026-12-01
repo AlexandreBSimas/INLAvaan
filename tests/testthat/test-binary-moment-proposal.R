@@ -1,0 +1,23 @@
+test_that("moment proposal preserves defensive scale and normalized mass", {
+  set.seed(828)
+  z<-matrix(rnorm(1200),400,3);x<-z;x[,1]<-sinh(z[,1])
+  w<-rep(1/400,400);S<-4*diag(3)
+  p<-binary_moment_proposal(z,x,w,list(center=rep(0,3),cov=S))
+  expect_equal(p$weights[1],.25,tolerance=1e-14)
+  expect_identical(p$covs[[1]],S)
+  expect_equal(sum(p$weights),1,tolerance=1e-14)
+  expect_true(all(is.finite(p$logq_batch(z))))
+  expect_true(length(p$training$selected)>=1)
+  expect_true(all(vapply(p$covs,function(a)min(eigen(a,symmetric=TRUE)$values)>0,logical(1))))
+})
+test_that("fresh proposal uses only model data and positive pilot weights", {
+  skip_if_not_installed("qrng")
+  set.seed(210)
+  e<-rnorm(120);y<-sapply(c(.8,1,.6),function(a)as.integer(a*e+rnorm(120)>0))
+  p<-binary_cfa_fresh_proposal(y,rep(1L,3),order=21L,refine_order=41L,
+                                pilot_n=256L,pilot_reps=2L,seed=23L)
+  expect_true(all(is.finite(p$pilot$mean)))
+  expect_equal(sum(p$pilot$w),1,tolerance=1e-12)
+  expect_true(all(p$proposal$weights>0))
+  expect_true(p$pilot$nodes<=512L)
+})

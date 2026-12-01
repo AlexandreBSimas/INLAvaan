@@ -29,7 +29,7 @@ Commit prefixes below refer to actual branch history. Each entry describes the c
 | 8e7a9a22 | v7.3 record; isolate optional blavaan test | test-priors.R; v8 compiled |
 | 0b57aa61 | Contract simple one/two-factor GH likelihood by local pattern reuse; value-only native path with log-domain fallback | src/binary_cfa_value.cpp; v9 fixed-rule agreement and 24–98x vs fused value+score at sampled states |
 | 7aad898e | Positive stratified digitally shifted Sobol, independent shifts, ratio-estimator uncertainty | R/binary-joint-rqmc.R; v10 regression PASS; multifactor reference REVIEW |
-| Current checkpoint | Weighted fixed-df t-mixture EM with fixed defensive component and ascent checks; v10 report | R/binary-refine-proposal.R; new local test pending |
+| b03bbb82 | Weighted fixed-df t-mixture EM with fixed defensive component and ascent checks; v10 report | R/binary-refine-proposal.R; v11 seven assertions pass, mixed accuracy gains |
 
 ## Current numerical state
 
@@ -48,3 +48,11 @@ Update this ledger and NEWS.md with every substantive checkpoint. Preserve origi
 ## Mandatory pre-release showcase (2026-12-01)
 
 User requested one QMD/Rmd covering model examples, posterior density agreement in the style of Haziq's pkgdown homepage, and speedups against upstream for existing models and against independent MCMC for genuinely new models. Registered `docs/native-audit/INLAvaan-native-showcase.qmd` as the living report scaffold. Preserve scientific target equivalence, full binary vs PML distinction, all marginal estimands, joint/predictive diagnostics, reference gates, controlled end-to-end timings and exact provenance. Complete the runner/model adapters, populate audited results, render HTML, and independently reproduce before final PR approval. No numerical claims from the scaffold alone.
+
+
+## v11 / next checkpoint
+
+- v11: 959 full, 397 focused passing assertions, nine model and four initialization cases PASS. Rare two-factor fresh reference PASS; balanced REVIEW (SD gap .03010802 > .03). See `local-verification-11.md` for exact diagnostics and archive hash.
+- New experimental `R/binary-moment-proposal.R`: fresh mode/positive pilot, moment-oriented Student components and defensive mass, no reference-training dependence. Test `test-binary-moment-proposal.R`, local run pending.
+- New experimental `R/binary-missing-likelihood.R`: prepared observed response masks, full observed-data likelihood and embedded scientific scores, ignorable missingness; `test-binary-missing-likelihood.R`, local run pending. General public SEM integration remains pending.
+- Showcase: add v11 binary results only with clearly marked reference/approximation status, no speedup claim from reused proposal; future end-to-end benchmark and independent audit still required.

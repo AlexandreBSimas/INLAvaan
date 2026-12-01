@@ -10,7 +10,9 @@
 * Improve compatibility with lavaan 0.7 and initialization diagnostics, and isolate optional blavaan tests. Reconcile normalized variance/SD/precision priors and skew-normal moments.
 * Experimental internal full binary probit likelihood (not PML): positive factor quadrature, correlated-residual rectangle integration, analytical scores and inner Laplace research prototype. Identified simple-structure CFA fitting, positive conditional and joint integration, transformed Student mixtures and randomized Sobol evaluation are available internally; no new public binary interface yet.
 * Accelerate one/two-factor full-likelihood value evaluations by response-pattern contraction with log-domain fallback. Same-rule numerical agreement verified; reported speedups compare value-only to fused score evaluation, not end-to-end fits.
-* Add experimental weighted Student mixture refinement with a fixed defensive component; validation pending. Maintain reproducible numerical audit records and outstanding release blockers in `docs/native-audit/IMPLEMENTATION_LEDGER.md`.
+* Add experimental weighted Student mixture refinement with a fixed defensive component; compiled regression tests passed, with mixed numerical gains. Maintain reproducible numerical audit records and outstanding release blockers in `docs/native-audit/IMPLEMENTATION_LEDGER.md`.
+
+* Prototype fresh moment-oriented proposal training and observed-data full binary likelihood for ignorable missingness, with explicit score support and prepared mask rules. Local validation pending; no public dispatch.
 
 # INLAvaan 0.2.4
 
