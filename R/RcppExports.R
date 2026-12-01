@@ -133,3 +133,7 @@ cpp_binary_cfa_value <- function(a, threshold, L, factor, patterns, counts, z, w
 cpp_binary_masked_factor_value <- function(B, threshold, patterns, counts, nodes, weights) {
     .Call(`_INLAvaan_cpp_binary_masked_factor_value`, B, threshold, patterns, counts, nodes, weights)
 }
+
+cpp_binary_masked_factor_score <- function(B, threshold, patterns, counts, nodes, weights) {
+    .Call(`_INLAvaan_cpp_binary_masked_factor_score`, B, threshold, patterns, counts, nodes, weights)
+}

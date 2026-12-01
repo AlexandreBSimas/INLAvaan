@@ -73,3 +73,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v14: 1019 full and 457 focused assertions passed; 47 archive manifest entries verified. Masked value path validated (10.46–21.65x vs fused score at sampled states); conditional tail profiles mixed accuracy. All CFA approximation screens REVIEW. Independent structural Gibbs and positive reference REVIEW; native candidate slower than Gibbs. See `local-verification-14.md`.
 - New `R/binary-profile-laplace.R`: positive conditional-Laplace joint carrier with continuous interpolated marginal, nuisance conditional Gaussian law and high-order value correction. Mode-only selection diagnostic; no external posterior samples. Tests in `test-binary-profile-laplace.R`, local execution pending. Not exact conditional integration or a certified default. Final showcase must retain unfavorable comparisons.
+
+## v15 / next checkpoint
+
+- v15: 1030 full/468 focused assertions pass, profile stage partial failure, all completed profiles REVIEW. Extended Gibbs remains REVIEW despite 160000 draws; see `local-verification-15.md`. Conditional Laplace is retained as research carrier, not production default.
+- New `src/binary_masked_factor_score.cpp`: reverse differentiation through shared pattern products with no division by item probabilities; same quadrature, threshold/loading derivatives, explicit fallback and opt-out. `R/binary-recursive-sem.R` integration; tests in `test-binary-masked-score.R`. Profile CDF normalization made monotone with explicit interval checks. Await local execution.

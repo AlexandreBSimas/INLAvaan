@@ -1,0 +1,9 @@
+# Local verification 15 — 2026-12-01
+
+Candidate efb1363cb1f3448234e39fabb7d6f7a2e52568bb. Archive inlavaan-local-results-20261201T201822Z-20382.zip, SHA256 2527ac8017e56be5063988a6fe95c298fef34be31e05962512d66a49cfafe487. CRC and 48 manifest entries pass. 1030 full/468 focused passing expectations, no failures/errors/test warnings, two optional skipped cases and legacy file skips. Nine model cases PASS. Twelve stages zero; profile stage 1: rare coordinate 3 fine draw failed with "'vec' must be sorted non-decreasingly and not contain NAs". Earlier coarse result retained. Likely floating point cumulative normalization overshoot; fix monotone CDF and interval guard, not claim proven root cause.
+
+All completed profile approximations REVIEW. Balanced coordinate 5 coarse vs MCMC mean/SD .198709, relative SD .324867, CDF .0711232, time 5.144s; fine .198933/.325248/.0712966. Rare coordinate 5 fine .286346/.185614/.0913146, 3.200s. Rare coordinate 3 coarse high-order mode change 3.02837; balanced coordinate 2 .0610269. SEM coordinate 3 fine vs provisional Gibbs .403212/.316859/.146790, 27.227s, boundary .0127193. Draw generation .007–.011s. Grid refinement insufficient to correct systematic bias; lower-order likelihood correction at modes is not a high-order curvature correction. Do not select as production default.
+
+Four new Gibbs chains x40000, Rhat 1.00971282, mean MCSE/SD .06399805 at batch 2000 (batch 500 .04034769, 1000 .04963821), 145.596s. Old/new maximum mean/SD gap .11474192, SD gap .24323920 (coordinate 6), CDF gap .05191875 (coordinate 1). REVIEW_REFERENCE. No independent reference certification or speedup claim. Preserve negative results.
+
+New checkpoint: masked trie reverse-mode score for same positive GH objective, explicit score opt-out, fallback to grouped log-domain evaluation for unresolved extreme probabilities. Profile CDF monotonic normalization fix. Local verification and structural posterior reference work pending.

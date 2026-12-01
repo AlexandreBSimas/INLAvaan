@@ -20,6 +20,8 @@
 
 * Masked factor value-only kernel passed same-rule tests; conditional tail proposals gave mixed gains. Prototype positive conditional-Laplace joint approximation with continuous marginal interpolation and higher-order mode-value refinement. Local validation pending; structural reference remains under review.
 
+* Conditional-Laplace prototype passed unit tests but showed substantial posterior bias; not selected as a default. Add experimental reverse-mode masked factor score and robust profile CDF normalization; local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features

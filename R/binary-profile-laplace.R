@@ -54,12 +54,18 @@ binary_profile_laplace_draw <- function(carrier,n=8192L,seed=1L,
   g<-carrier$grid[index];l<-carrier$logm[index];dx<-diff(g)
   p<-exp(l-max(l));mass<-dx*(head(p,-1)+tail(p,-1))/2
   total<-sum(mass);stopifnot(is.finite(total),total>0)
-  cm<-c(0,cumsum(mass/total));cm[length(cm)]<-1
+  # cumsum(mass/total) can overshoot 1 by rounding, then replacing the
+  # final value by 1 produces a nonmonotone CDF. Normalize the cumulative
+  # sum by its own endpoint and exclude numerically zero-width intervals.
+  cm<-c(0,cumsum(mass));cm<-cm/cm[length(cm)]
+  cm[length(cm)]<-1
+  stopifnot(all(is.finite(cm)),all(diff(cm)>=0))
   d<-carrier$d;k<-carrier$k;j<-carrier$j
   u<-qrng::sobol(n,d,randomize="digital.shift",seed=as.integer(seed))
   u<-pmin(pmax(u,.Machine$double.eps/2),1-.Machine$double.eps/2)
   h<-pmin(length(dx),findInterval(u[,1],cm,all.inside=TRUE))
-  f<-(u[,1]-cm[h])/(cm[h+1L]-cm[h])
+  if(any(cm[h+1L]<=cm[h]))stop("Unresolved profile CDF interval")
+  f<-pmin(pmax((u[,1]-cm[h])/(cm[h+1L]-cm[h]),0),1)
   a<-p[h];b<-p[h+1L]
   # Solve (a*t+(b-a)*t^2/2)/( (a+b)/2 )=f stably.
   denom<-a+sqrt(pmax(0,a*a+(b-a)*f*(a+b)))

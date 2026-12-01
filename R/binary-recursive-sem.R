@@ -8,7 +8,7 @@
 binary_recursive_sem_target <- function(y,loading_mask,path_mask,
      residual_pairs=matrix(integer(),0,2),order=31L,rectangle_n=4096L,
      loading_sd=1.5,threshold_sd=2,path_sd=1,correlation_sd=1,
-     max_nodes=100000L,value_only=TRUE) {
+     max_nodes=100000L,value_only=TRUE,fast_score=TRUE) {
   y<-as.matrix(y);M<-as.matrix(loading_mask);P<-as.matrix(path_mask)
   if(anyNA(M)||anyNA(P)||any(!M%in%c(FALSE,TRUE))||
      any(!P%in%c(FALSE,TRUE)))stop("Masks must be binary")
@@ -37,6 +37,7 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
   key<-apply(yp,1L,paste0,collapse=",");first<-!duplicated(key)
   pat<-yp[first,,drop=FALSE];counts<-as.numeric(tabulate(match(key,key[first]),sum(first)))
   stat<-new.env(parent=emptyenv());stat$calls<-0L;stat$fallbacks<-0L
+  stat$score_calls<-0L;stat$score_fallbacks<-0L
   unpack<-function(x) {
     if(length(x)!=d||any(!is.finite(x)))stop("Invalid SEM coordinates")
     a<-x[il];a[marker]<-exp(a[marker])
@@ -64,7 +65,16 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
       # Direct structural factor representation avoids covariance Cholesky.
       B<-u$lambda%*%u$T
       GB<-matrix(0,p,q);gt<-numeric(p);ll<-0
-      for(g in prepared$groups) {
+      vfast<-NULL
+      if(isTRUE(fast_score)&&!is.null(prepared$factor)) {
+        stat$score_calls<-stat$score_calls+1L
+        vfast<-cpp_binary_masked_factor_score(B,u$threshold,pat,counts,
+                    prepared$factor$nodes,prepared$factor$weights)
+        if(!isTRUE(vfast$ok)) {stat$score_fallbacks<-stat$score_fallbacks+1L;vfast<-NULL}
+      }
+      if(!is.null(vfast)) {
+        ll<-vfast$loglik;GB<-vfast$grad_B;gt<-vfast$grad_threshold
+      } else for(g in prepared$groups) {
         j<-g$index
         v<-cpp_binary_factor_likelihood(B[j,,drop=FALSE],u$threshold[j],
           rep(0,length(j)),g$compressed$patterns,as.numeric(g$compressed$counts),
@@ -122,6 +132,7 @@ binary_recursive_sem_target <- function(y,loading_mask,path_mask,
   list(evaluate=evaluate,unpack=unpack,start=s,
        log_posterior=log_posterior,
        value_diagnostics=function()list(calls=stat$calls,fallbacks=stat$fallbacks),
+       score_diagnostics=function()list(calls=stat$score_calls,fallbacks=stat$score_fallbacks),
        log_grad=function(x)evaluate(x)$grad,prepared=prepared,
        names=names(s),marker=marker,method=method,
        status="experimental recursive SEM, pure indicators, unit disturbances")
