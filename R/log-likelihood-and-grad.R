@@ -19,8 +19,9 @@ inlav_model_loglik <- function(
         lavsamplestats = lavsamplestats,
         lavh1 = NULL,
         lavimplied = lavimplied,
-        lavmodel = lavmodel,
-        lavoptions = lavoptions
+        lavmodel = lavmodel_x,
+        lavoptions = lavoptions,
+        lavcache = lavcache
       )$loglik
       if (is.na(out)) out <- -1e40
     } else if (lavmodel@estimator == "PML") {
@@ -52,13 +53,18 @@ inlav_model_grad <- function(
   lavdata,
   lavcache
 ) {
+  # Group weights must match the likelihood convention. FIML, PML and
+  # two-level objectives already aggregate the groups (upstream main).
+  group_weight <- !(isTRUE(lavsamplestats@missing.flag) ||
+                      lavmodel@estimator == "PML" || lavdata@nlevels > 1L)
   # Gradient of fit function F_ML (not loglik yet)
   grad_F <- lavaan___lav_model_gradient(
     lavmodel = lavaan::lav_model_set_parameters(lavmodel, x),
     GLIST = NULL,
     lavsamplestats = lavsamplestats,
     lavdata = lavdata,
-    lavcache = lavcache
+    lavcache = lavcache,
+    group.weight = group_weight
   )
 
   out <-

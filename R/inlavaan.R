@@ -138,7 +138,8 @@ inlavaan <- function(
   ## ----- Initialise lavaan object --------------------------------------------
   fit0 <- NULL
   init_method <- "lavaan_full"
-  light_init <- if (inlavaan_force_r_path()) {
+  light_init <- if (inlavaan_force_r_path() ||
+                    isTRUE(getOption("inlavaan.force_full_init", FALSE))) {
     NULL
   } else {
     native_lisrel_light_init(lavargs)
