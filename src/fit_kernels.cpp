@@ -340,22 +340,42 @@ inline GcpBlockEvalCpp eval_gcp_block_cpp(const VectorXd& theta_blk, const GcpBl
   if (blk.is_dense) {
     out.J = gcp_jacobian_dense_cpp(theta_blk, blk, out.C);
   } else {
-    const int m = theta_blk.size();
-    out.J = MatrixXd::Zero(m, m);
-    const double h = 1e-5;
-    for (int k = 0; k < m; ++k) {
-      VectorXd th_p = theta_blk;
-      VectorXd th_m = theta_blk;
-      th_p[k] += h;
-      th_m[k] -= h;
-      const MatrixXd Cp = gcp_corr_from_theta_cpp(th_p, blk);
-      const MatrixXd Cm = gcp_corr_from_theta_cpp(th_m, blk);
-      if (Cp.size() == 0 || Cm.size() == 0) return GcpBlockEvalCpp();
-      for (int r = 0; r < m; ++r) {
-        out.J(r, k) =
-          (Cp(blk.row_idx0[r], blk.col_idx0[r]) - Cm(blk.row_idx0[r], blk.col_idx0[r])) / (2.0 * h);
+    // Differentiate the structural fill-in recurrence exactly. This
+    // eliminates a nested finite difference in the log-Jacobian score.
+    const int p=blk.p, m=theta_blk.size();
+    MatrixXd L=MatrixXd::Zero(p,p);
+    std::vector<bool> free_pos(static_cast<size_t>(p)*p,false);
+    for(int i=0;i<p;++i) L(i,i)=blk.d0[i];
+    for(int k=0;k<m;++k) {
+      const int pos=blk.iLtheta0[k];
+      L(pos%p,pos/p)=theta_blk[k];
+      free_pos[pos]=true;
+    }
+    gcp_fill_chol_cpp(L,blk);
+    Eigen::LLT<MatrixXd> llt(L*L.transpose());
+    if(llt.info()!=Eigen::Success) return GcpBlockEvalCpp();
+    const MatrixXd V=llt.solve(MatrixXd::Identity(p,p));
+    const VectorXd sd=V.diagonal().array().sqrt();
+    out.J=MatrixXd::Zero(m,m);
+    for(int k=0;k<m;++k) {
+      MatrixXd dL=MatrixXd::Zero(p,p);
+      dL(blk.row_idx0[k],blk.col_idx0[k])=1.0;
+      for(int j=1;j<p;++j) for(int i=j+1;i<p;++i) {
+        if(free_pos[i+j*p]) continue;
+        double acc=0.0;
+        for(int h=0;h<j;++h)
+          acc+=dL(i,h)*L(j,h)+L(i,h)*dL(j,h);
+        dL(i,j)=-acc/L(j,j);
+      }
+      const MatrixXd dQ=dL*L.transpose()+L*dL.transpose();
+      const MatrixXd dV=-V*dQ*V;
+      for(int h=0;h<m;++h) {
+        const int i=blk.row_idx0[h],j=blk.col_idx0[h];
+        out.J(h,k)=dV(i,j)/(sd[i]*sd[j])
+          -0.5*out.C(i,j)*(dV(i,i)/V(i,i)+dV(j,j)/V(j,j));
       }
     }
+    if(!out.J.allFinite()) return GcpBlockEvalCpp();
   }
   return out;
 }
@@ -1978,8 +1998,7 @@ inline bool lisrel_loglik_and_grad_group_impl(
   MatrixXd d_ll_d_nu     = has_mean ? MatrixXd::Zero(lambda.rows(), 1) : MatrixXd();
   MatrixXd d_ll_d_alpha  = has_mean ? MatrixXd::Zero(psi.rows(), 1) : MatrixXd();
   MatrixXd d_ll_d_beta   = has_beta ? MatrixXd::Zero(psi.rows(), psi.cols()) : MatrixXd();
-  ll_out = group.containsElementNamed("loglik_x") ?
-    -as<double>(group["loglik_x"]) : 0.0;
+  ll_out = 0.0;
 
   LogicalVector has_missing_v = group["has_missing"];
   const bool has_missing = has_missing_v[0];
@@ -2108,6 +2127,12 @@ inline bool lisrel_loglik_and_grad_group_impl(
     }
   }
 
+  // Apply the constant exactly once, after both likelihood branches.
+  // Complete-data evaluation assigns ll_out, so subtracting at entry
+  // was overwritten. Scores are unchanged for fixed covariate moments.
+  if (group.containsElementNamed("loglik_x"))
+    ll_out -= as<double>(group["loglik_x"]);
+  if (!R_finite(ll_out)) return false;
   grad_out.fill(0.0);
   auto accumulate = [&grad_out](const List& spec, const MatrixXd& gmat) {
     IntegerVector free_x_idx   = spec["free_x_idx"];

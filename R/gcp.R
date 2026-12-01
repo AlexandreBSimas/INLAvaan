@@ -96,9 +96,32 @@ gcp_jac_corr <- function(theta, p, iLtheta, d0 = p:1, h = 1e-5) {
 #' @keywords internal
 gcp_with_jac_dense <- function(theta, p, d0 = p:1, iLtheta = NULL) {
   if (!is.null(iLtheta)) {
-    C <- gcp_to_corr(theta, p, iLtheta, d0 = d0)
-    J <- gcp_jac_corr(theta, p, iLtheta, d0 = d0)
-    return(list(C = C, J = J))
+    # Exact derivative of the structural Cholesky fill recurrence.
+    # Preserve the legacy precision-graph target (not the covariance graph).
+    L <- diag(d0,p); L[iLtheta] <- theta
+    L <- gcp_fill_chol(L,iLtheta)
+    V <- solve(tcrossprod(L))
+    C <- cov2cor(V)
+    sd <- sqrt(diag(V))
+    free <- matrix(FALSE,p,p); free[iLtheta] <- TRUE
+    J <- matrix(0,length(theta),length(theta))
+    for (h in seq_along(theta)) {
+      dL <- matrix(0,p,p); dL[iLtheta[h]] <- 1
+      for (j in seq_len(p-1L)) {
+        if(j==1L) next
+        k <- seq_len(j-1L)
+        for(i in seq.int(j+1L,p)) {
+          if(free[i,j]) next
+          dL[i,j] <- -sum(dL[i,k]*L[j,k]+L[i,k]*dL[j,k])/L[j,j]
+        }
+      }
+      dQ <- tcrossprod(dL,L)+tcrossprod(L,dL)
+      dV <- -V %*% dQ %*% V
+      ds <- diag(dV)/(2*diag(V))
+      dC <- dV/outer(sd,sd)-C*outer(ds,ds,"+")
+      J[,h] <- dC[iLtheta]
+    }
+    return(list(C=C,J=J))
   }
 
   L <- diag(d0)

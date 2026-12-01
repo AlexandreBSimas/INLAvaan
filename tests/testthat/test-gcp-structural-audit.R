@@ -41,3 +41,19 @@ test_that("adaptive positive marginal integrates a curved conditional ridge", {
   expect_equal(out$sd,sqrt(trigamma(2)),tolerance=1e-6)
   expect_lt(max(out$mode_residual),1e-4)
 })
+
+
+test_that("sparse precision GCP Jacobian differentiates structural fill-in", {
+  set.seed(791)
+  for (p in 3:7) {
+    ids <- sort(sample(which(lower.tri(matrix(0,p,p))),p-1L))
+    for (s in c(0,.3,1,2)) {
+      th <- s*rnorm(length(ids))
+      th[1L] <- 0
+      a <- gcp_with_jac_dense(th,p,iLtheta=ids)
+      fd <- gcp_jac_corr(th,p,ids,h=1e-5)
+      expect_equal(a$C,gcp_to_corr(th,p,ids),tolerance=1e-12)
+      expect_lt(max(abs(a$J-fd)),1e-7)
+    }
+  }
+})
