@@ -4,7 +4,7 @@ inlav_model_loglik <- function(
   lavsamplestats,
   lavdata,
   lavoptions,
-  lavcache
+  lavcache = NULL
 ) {
   lavmodel_x <- lavaan::lav_model_set_parameters(lavmodel, x)
   lavimplied <- lavaan::lav_model_implied(lavmodel_x)
@@ -51,7 +51,7 @@ inlav_model_grad <- function(
   lavmodel,
   lavsamplestats,
   lavdata,
-  lavcache
+  lavcache = NULL
 ) {
   # Group weights must match the likelihood convention. FIML, PML and
   # two-level objectives already aggregate the groups (upstream main).

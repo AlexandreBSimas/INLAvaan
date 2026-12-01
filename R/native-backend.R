@@ -58,6 +58,11 @@ native_lisrel_backend_supported_components <- function(
 
   nlevels <- lavdata@nlevels %||% 1L
   if (nlevels == 1L) {
+    if (isTRUE(lavmodel@conditional.x)) return(FALSE)
+    # Fixed-x FIML needs a pattern-specific marginal subtraction. Do not
+    # silently score its joint likelihood as the conditional target.
+    if (isTRUE(lavsamplestats@missing.flag) &&
+        any(lengths(lavsamplestats@x.idx)>0L)) return(FALSE)
     return(all(c("lambda", "theta", "psi") %in% mats))
   }
 
@@ -394,7 +399,20 @@ native_lisrel_backend_extract_components <- function(
     type = "lisrel_ml_single_group",
     groups = lapply(seq_len(lavmodel@ngroups), function(g) {
       block <- build_block(block_mm(g))
+      xidx <- lavsamplestats@x.idx[[g]]
+      loglik_x <- 0
+      if (length(xidx) && !isTRUE(lavsamplestats@missing.flag)) {
+        S <- lavsamplestats@cov[[g]][xidx,xidx,drop=FALSE]
+        M <- lavsamplestats@mean[[g]][xidx]
+        mx <- lavsamplestats@mean.x[[g]] %||% M
+        sx <- lavsamplestats@cov.x[[g]] %||% S
+        loglik_x <- as.numeric(lavaan___lav_mvnorm_loglik_samplestats(
+          sample.mean=M,sample.cov=S,sample.nobs=lavsamplestats@nobs[[g]],
+          Mu=mx,Sigma=sx))
+        if (!is.finite(loglik_x)) stop("Invalid fixed covariate marginal likelihood")
+      }
       list(
+        loglik_x = loglik_x,
         has_beta = block$has_beta,
         has_mean = block$has_mean,
         has_missing = isTRUE(lavsamplestats@missing.flag),
@@ -1039,13 +1057,11 @@ native_lisrel_light_init <- function(lavargs) {
   }
 
   parsed_native <- native_lisrel_parse_supported_model(lavargs)
-  if (!is.null(parsed_native)) {
-    lavpartable <- native_lisrel_build_partable(lavargs, parsed = parsed_native)
-  } else {
-    pt_args <- lavargs[intersect(names(lavargs), names(formals(lavaan::lavaanify)))]
-    pt_args$ngroups <- ngroups
-    lavpartable <- do.call(lavaan::lavaanify, pt_args)
-  }
+  # Only the explicitly supported subset may use hand-built lavaan
+  # objects. Complex modifiers, growth and explicit equalities require
+  # lavaan's full initialization; likelihood inference remains native.
+  if (is.null(parsed_native)) return(NULL)
+  lavpartable <- native_lisrel_build_partable(lavargs, parsed = parsed_native)
 
   opt <- native_lisrel_build_options(
     lavargs,

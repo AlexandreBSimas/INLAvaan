@@ -142,7 +142,7 @@ inlavaan <- function(
                     isTRUE(getOption("inlavaan.force_full_init", FALSE))) {
     NULL
   } else {
-    native_lisrel_light_init(lavargs)
+    native_lisrel_light_init(c(lavargs,list(model.type=model.type)))
   }
 
   if (!is.null(light_init)) {
@@ -187,7 +187,10 @@ inlavaan <- function(
   ceq.simple <- lavmodel@ceq.simple.only
   ceq.K <- lavmodel@ceq.simple.K # used to pack params/grads
 
-  # inlavaan_require_native_backend(native_backend, "Model fitting")
+  # Preserve explicit R mode, and the historical native-only default
+  # for unsupported multilevel ML configurations. Ordinal PML still uses R.
+  if (n_levels > 1L && lavmodel@estimator == "ML")
+    inlavaan_require_native_backend(native_backend, "Multilevel model fitting")
 
   if (isTRUE(use_gcp) && isTRUE(verbose)) {
     cli_alert_info("GCP parametrisation active.")
@@ -205,7 +208,7 @@ inlavaan <- function(
     PTFREEIDX <- which(pt$free > 0L & !duplicated(pt$free))
   }
   m <- length(PTFREEIDX)
-  parnames <- pt$names[PTFREEIDX]
+  parnames <- make.unique(pt$names[PTFREEIDX])
   native_theta_transforms <- if (!is.null(native_backend)) {
     # Always use unique-param (m_r) transforms; the native backend handles
     # equality constraints implicitly via pt$free indices.
@@ -439,7 +442,7 @@ inlavaan <- function(
     !is.null(H) && is.matrix(H) && !anyNA(H) && all(is.finite(H))
   }
 
-  joint_lp_grad_vectorised <- function(pars_mat) {
+  joint_lp_grad_vectorised_legacy <- function(pars_mat) {
     # Batch gradient of the joint log-posterior across N parameter vectors.
     # Amortizes the chain-rule Jacobian by computing it once at the first
     # column (reference point).  Valid when all columns are small perturbations
@@ -543,6 +546,13 @@ inlavaan <- function(
     gll_th_mat
   }
 
+  # A Jacobian frozen at a neighboring state loses curvature terms.
+  # Preserve the old implementation for audit, but use the exact per-state map.
+  joint_lp_grad_vectorised <- function(pars_mat) {
+    vapply(seq_len(ncol(pars_mat)), function(j) joint_lp_grad(pars_mat[,j]),
+           numeric(nrow(pars_mat)))
+  }
+
   timing <- add_timing(timing, "init")
 
   ## ----- Start optimisation --------------------------------------------------
@@ -568,7 +578,7 @@ inlavaan <- function(
   # ceq.simple packs parameters via ceq.K; the C++ optimizer expects the full
   # unpacked x_free, so we fall back to the R path when equality constraints
   # are present.
-  .use_cpp_opt <- !is.null(native_backend) &&
+  .use_cpp_opt <- !is.null(native_backend) && !isTRUE(numerical_grad) &&
     optim_method %in% c("nlminb", "ucminf")
 
   if (.use_cpp_opt) {
@@ -587,7 +597,11 @@ inlavaan <- function(
         !all(is.finite(cpp_res$par)) || !all(is.finite(cpp_res$grad)) ||
         length(cpp_res$loglik) != 1L || !is.finite(cpp_res$loglik) ||
         cpp_res$loglik <= -1e40)
-      stop("Native optimisation returned an invalid objective or derivative.")
+      stop("Native optimisation returned an invalid objective or derivative (",
+           cpp_res$status %||% "invalid_result", "). Initial nonfinite coordinates: ",
+           paste(parnames[!is.finite(parstart)],collapse=", "),
+           "; initial R-mapped log joint: ",
+           tryCatch(format(joint_lp(parstart),digits=16),error=function(e) conditionMessage(e)))
     if (!isTRUE(cpp_res$converged))
       warning("Native optimisation did not converge; posterior accuracy is not certified.",
               call. = FALSE)

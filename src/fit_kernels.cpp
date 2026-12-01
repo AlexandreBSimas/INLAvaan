@@ -1978,7 +1978,8 @@ inline bool lisrel_loglik_and_grad_group_impl(
   MatrixXd d_ll_d_nu     = has_mean ? MatrixXd::Zero(lambda.rows(), 1) : MatrixXd();
   MatrixXd d_ll_d_alpha  = has_mean ? MatrixXd::Zero(psi.rows(), 1) : MatrixXd();
   MatrixXd d_ll_d_beta   = has_beta ? MatrixXd::Zero(psi.rows(), psi.cols()) : MatrixXd();
-  ll_out = 0.0;
+  ll_out = group.containsElementNamed("loglik_x") ?
+    -as<double>(group["loglik_x"]) : 0.0;
 
   LogicalVector has_missing_v = group["has_missing"];
   const bool has_missing = has_missing_v[0];
@@ -2200,6 +2201,7 @@ double cpp_lisrel_loglik(List model, NumericVector x_free) {
 
   for (int g = 0; g < groups.size(); ++g) {
     const List group = groups[g];
+    if (group.containsElementNamed("loglik_x")) total -= as<double>(group["loglik_x"]);
     const MatrixXd sigma = lisrel_implied_cov_group_impl(group, x_free);
     if (sigma.size() == 0) {
       return -1e40;
@@ -2453,6 +2455,7 @@ struct GroupData_ {
   MatrixXd    sample_cov;
   MatrixXd    sample_mean;
   double      nobs;
+  double      loglik_x = 0.0;
   struct MissingPattern_ {
     MatrixXd SY;
     VectorXd MY;
@@ -2582,6 +2585,7 @@ inline double group_loglik_from_data(const GroupData_& gd,
     const double tr = (S_c.cwiseProduct(si)).sum();
     ll_total = -0.5 * gd.nobs * (p * std::log(2.0 * M_PI) + logdet + tr);
   }
+  ll_total -= gd.loglik_x;
   return R_finite(ll_total) ? ll_total : -1e40;
 }
 
@@ -2728,6 +2732,9 @@ inline bool group_loglik_grad_from_data(const GroupData_& gd,
     }
   }
 
+  // Conditional likelihood = joint likelihood minus fixed-x marginal.
+  // This is a constant in the free parameter vector.
+  fval += gd.loglik_x;
   // Accumulate into gval (negated for minimisation: gval[xi] -= grad_ll[xi])
   auto accum = [&](const MatrixXd& dL_dM, const MatrixSpec_& ms) {
     const int nr = ms.nrow;
@@ -2763,6 +2770,8 @@ inline std::vector<GroupData_> extract_groups(const List& model) {
     LogicalVector has_missing_v = grp["has_missing"];
     gd.has_missing = has_missing_v[0];
     gd.nobs     = gd.has_missing ? 0.0 : as<double>(grp["nobs"]);
+    gd.loglik_x = grp.containsElementNamed("loglik_x") ?
+      as<double>(grp["loglik_x"]) : 0.0;
     if (!gd.has_missing) {
       gd.sample_cov = as<MatrixXd>(grp["sample_cov"]);
       if (gd.has_mean)
@@ -3925,7 +3934,7 @@ List cpp_lisrel_optimize(
       fval -= lp;
       for (int i = 0; i < n; ++i) gval[i] -= gpr[i];
     }
-    return true;
+    return std::isfinite(fval) && gval.allFinite();
   };
 
   // ---------------------------------------------------------------------------
@@ -3939,6 +3948,8 @@ List cpp_lisrel_optimize(
     return List::create(
       Named("par")       = par0,
       Named("loglik")    = R_NegInf,
+      Named("grad")      = NumericVector(n, NA_REAL),
+      Named("status")    = "invalid_initial_objective_or_gradient",
       Named("hessian")   = NumericMatrix(n, n),
       Named("converged") = false,
       Named("n_iter")    = 0
@@ -4018,23 +4029,18 @@ List cpp_lisrel_optimize(
   }
 
   // ---------------------------------------------------------------------------
-  // Forward-difference Hessian of -loglik at optimum.
-  // Reuses the gradient `g` already computed at `pars` from the last L-BFGS
-  // step — costs n gradient evaluations (one per column) instead of 2n.
-  // The one-sided scheme introduces O(h) bias; symmetrising the result cancels
-  // most of the anti-symmetric rounding error.
-  MatrixXd H_neg(n, n);
-  H_neg.setZero();
-  // g is the gradient of -loglik at pars, already valid from the last iteration
-  const VectorXd& g0 = g;
-  for (int j = 0; j < n; ++j) {
-    VectorXd pp = pars; pp[j] += h;
-    double fp = 0.0;
-    VectorXd gp(n);
-    bool okp = fg(pp, fp, gp);
-    for (int i = 0; i < n; ++i) {
-      H_neg(i, j) = (okp && gp.allFinite()) ? (gp[i] - g0[i]) / h : NA_REAL;
-    }
+  // Central differences of the complete score. This one-time cost is
+  // small compared with subsequent marginal computations and avoids O(h)
+  // bias in the curvature used for posterior approximations.
+  MatrixXd H_neg(n,n);
+  for (int j=0;j<n;++j) {
+    const double step=h*std::max(1.0,std::abs(pars[j]));
+    VectorXd pp=pars, pm=pars; pp[j]+=step; pm[j]-=step;
+    double fp=0.0,fm=0.0; VectorXd gp(n),gm(n);
+    const bool okp=fg(pp,fp,gp), okm=fg(pm,fm,gm);
+    if(okp && okm && gp.allFinite() && gm.allFinite())
+      H_neg.col(j)=(gp-gm)/(2*step);
+    else H_neg.col(j).setConstant(NA_REAL);
   }
   H_neg = (0.5 * (H_neg + H_neg.transpose())).eval();
 

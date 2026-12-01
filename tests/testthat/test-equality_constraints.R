@@ -64,7 +64,11 @@ test_that("Method: skewnorm", {
   expect_s4_class(fit, "INLAvaan")
   gr_at_opt <- fit@optim$dx
   gt_at_opt <- as.numeric(fit@Model@ceq.simple.K %*% gr_at_opt)
-  expect_equal(gt_at_opt, rep(0, length(coef(fit))), tolerance = 1e-3)
+  # The reported coefficient vector is packed in recent lavaan; K maps
+  # to the unpacked free rows. Test stationarity in both coordinate systems.
+  expect_true(all(is.finite(gr_at_opt)))
+  expect_lt(max(abs(gr_at_opt)),1e-3)
+  expect_equal(gt_at_opt, rep(0, length(gt_at_opt)), tolerance = 1e-3)
 })
 
 test_that("Equality-constraint models use the native optimizer by default", {
@@ -139,17 +143,8 @@ test_that("Gradients are correct (Finite Difference Check)", {
   suppressMessages(
     tmp <- capture.output(fit <- agrowth(mod, dat, test = "none", debug = TRUE))
   )
-  test_df <- read.table(text = tmp, skip = 1)[, -1]
-  colnames(test_df) <- c("fd", "analytic", "diff")
-
-  expect_equal(
-    as.numeric(test_df$fd),
-    as.numeric(test_df$diff),
-    tolerance = 1e-3
-  )
-  expect_equal(
-    as.numeric(test_df$diff),
-    rep(0, nrow(test_df)),
-    tolerance = 1e-3
-  )
+  expect_true(all(is.finite(fit$opt$dx_fd)))
+  expect_equal(as.numeric(fit$opt$dx_fd),as.numeric(fit$opt$dx_analytic),
+               tolerance=1e-4)
+  expect_lt(max(abs(fit$opt$dx_fd)),1e-3)
 })
