@@ -18,6 +18,8 @@
 
 * Initial warped-mode and recursive SEM likelihood/score tests passed; CFA posterior approximation accuracy remains under review. Prototype a value-only masked pattern trie for restricted recursive SEM and conditional-mode tail proposal exploration; validation pending.
 
+* Masked factor value-only kernel passed same-rule tests; conditional tail proposals gave mixed gains. Prototype positive conditional-Laplace joint approximation with continuous marginal interpolation and higher-order mode-value refinement. Local validation pending; structural reference remains under review.
+
 # INLAvaan 0.2.4
 
 ## New features
