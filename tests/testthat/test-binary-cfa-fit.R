@@ -13,7 +13,7 @@ test_that("identified binary CFA target has normalized-coordinate prior and corr
   lp <- sum(dnorm(u$loadings,0,1.5,log=TRUE))+2*log(2)+
     sum(z[t$marker])+sum(dnorm(u$threshold,0,2,log=TRUE))+
     dnorm(z[length(z)],0,1,log=TRUE)
-  expect_equal(e$logprior,lp,tolerance=1e-12)
+  expect_equal(e$logprior,unname(lp),tolerance=1e-12)
   expect_error(binary_cfa_target(y,c(1,1,2,2,2,2)), "three indicators")
 })
 
