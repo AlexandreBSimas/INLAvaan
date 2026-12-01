@@ -113,3 +113,7 @@ cpp_vb_fg <- function(delta, mu0, L, Z, model, transforms, cov_var_idx1, cov_var
     .Call(`_INLAvaan_cpp_vb_fg`, delta, mu0, L, Z, model, transforms, cov_var_idx1, cov_var_idx2, prior_free_id, prior_trans, prior_type, prior_p1, prior_p2, prior_is_sd, prior_is_prec, ceq_K, nthreads)
 }
 
+
+cpp_binary_factor_likelihood <- function(B, threshold, log_psi, patterns, counts, nodes, weights) {
+    .Call(`_INLAvaan_cpp_binary_factor_likelihood`, B, threshold, log_psi, patterns, counts, nodes, weights)
+}
