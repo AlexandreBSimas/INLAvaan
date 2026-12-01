@@ -1,0 +1,46 @@
+# Native port and binary full-likelihood implementation ledger
+
+Living technical record. This branch is a continuation of the original PR, not a rebase onto revised main. Original fork cpp_port remains at cb84fa6a3e3bf3791e24f671e2b208c9b5bc8e1b; upstream cpp_port baseline b1874b96dd32ee42d30f00ffe88fd65f89c81fd9; pinned upstream main 8daf2daccf38ffcae3fa03ac4e5e6374e0320569. Preserve Haziq's GCP semantics. No final PR or public binary dispatch without explicit review.
+
+## Retrospective commit register
+
+Commit prefixes below refer to actual branch history. Each entry describes the change, not blanket certification; see git show and local verification reports for precise file/test coverage.
+
+| Commit | Implementation / correction | Evidence or limitation |
+|---|---|---|
+| 49364abe | Initial C++ port inherited from original PR: LISREL likelihood, derivatives, optimization, posterior computations | Original branch retained |
+| 9c13ee26, ab1ba66d, cb84fa6a | Rcpp registration, Makevars, namespace, docs, tests | Original PR baseline |
+| 012cd0fd | Multilevel covariance pullback sign, symmetry and cross terms; prior-disable handling, prior Hessian double counting; restore independent transform/FD diagnostics; lightweight-init guard | Independent numerical audits and later model tests |
+| 61ae6bd2 | Fixed positive GH full binary factor likelihood and analytical score, diagonal residuals | src/binary_factor_likelihood.cpp; test-binary-full-likelihood.R |
+| 86c5f7c8 | Differentiable full Gaussian rectangle likelihood and covariance pullback for correlated binary residuals | src/binary_rectangle_likelihood.cpp; finite differences; experimental |
+| a5a28594 | Inner factor Laplace with implicit mode and log determinant score, stable Mills tails | src/binary_factor_laplace.cpp; not default because integration bias |
+| 1dafe4fe | Positive marginal correction prototype; reject invalid native curvature | R/binary-posterior-correction.R; experimental |
+| f089edaf | Correct GCP prior Jacobian, exact-coordinate caching and value-only J, LU log absolute determinant, full-coordinate prior gradient; reconcile skew moments | GCP and reconciled moment tests |
+| f3402a95 | Structural GCP fill-in mask; experimental covariance-graph correlation map; adaptive positive marginal rule; missing sn_moments | GCP structural tests; not a silent replacement for legacy GCP |
+| 8ccb68bb | Normalize variance priors on variance/SD/precision scales, consistent native/R density and sampling | test-reconciled-variance-priors.R |
+| 943eecb5 | Branch inventory and independent audit evidence, selective reconciliation | docs/native-audit/numerical-audits.tar.xz; inventory not proof of complete reconciliation |
+| 1b884c53 | lavaan 0.7 compatibility adapters and full initialization option | test-lavaan-compatibility.R |
+| bb642e48 | Fixed-x conditional likelihood normalization, initialization/cache diagnostics, native-required multilevel policy, gradient/curvature/equality handling | test-fixed-x-audit.R; local verification |
+| a93a6347 | Combined fixed-x likelihood correction and analytic sparse GCP Jacobian | GCP/fixed-x audit; v3-v4 |
+| db90d093 | Record v4 compiled verification | 845 passing assertions; nine model and four init comparisons |
+| afa7ba70 | Identified internal binary CFA target, normalized prior, positive markers, free thresholds, row-normalized factor Cholesky, observed Hessian and mode refinement | R/binary-cfa-fit.R; simple structure only |
+| 38e35303 | Shared positive conditional GH and shifted Halton mixture carrier | R/binary-conditional-grid.R; v6 clean regressions; reference precision insufficient |
+| cf6dde49 | Warped joint positive importance integration, frozen adaptive Student mixture, pilot/final separation | R/binary-joint-importance.R; v7.3 one-factor reference gates PASS |
+| 8e7a9a22 | v7.3 record; isolate optional blavaan test | test-priors.R; v8 compiled |
+| 0b57aa61 | Contract simple one/two-factor GH likelihood by local pattern reuse; value-only native path with log-domain fallback | src/binary_cfa_value.cpp; v9 fixed-rule agreement and 24–98x vs fused value+score at sampled states |
+| 7aad898e | Positive stratified digitally shifted Sobol, independent shifts, ratio-estimator uncertainty | R/binary-joint-rqmc.R; v10 regression PASS; multifactor reference REVIEW |
+| Current checkpoint | Weighted fixed-df t-mixture EM with fixed defensive component and ascent checks; v10 report | R/binary-refine-proposal.R; new local test pending |
+
+## Current numerical state
+
+v10 archive SHA256 4ea9450f31abae9746ec09b73240e388d8e3cd3f178d1bc30246033963dcda14; 40 manifest entries verified. 952 full and 390 focused assertions passed, no failures/errors/test warnings; four log skips (two legacy file skips, two optional blavaan tests). All nine model and four initialization checks PASS. Both multifactor reference gates REVIEW; see local-verification-10.md. Raw historical archives and failed runs retained. Earlier runner/checkout failures are not scientific failures.
+
+## Unresolved / release blockers
+
+- Complete packed/unpacked transform and fixed/nonunit variance metadata, arbitrary label/equality ordering, prior support and normalization audit. Precision-GCP structural projection can produce non-PD residual covariance; do not silently switch to covariance-graph prototype.
+- Complete selective upstream reconciliation and independent regression/derivative audit across all supported model types, including missingness, fixed-x FIML and conditional.x unsupported native cases.
+- Full binary public syntax and parameter-table integration, missing patterns, general SEM, cross-loadings, residual correlations, higher-dimensional scalable integration and identification. Current internal simple CFA uses unit factor/residual variances, complete binary responses, normal raw Cholesky priors; not Haziq's GCP.
+- Strengthen two-factor reference precision and tail diagnostics; develop fast adaptive posterior corrections with independent accuracy/cost checks. Current RQMC is not a universally accurate default.
+- Controlled timing runs (single-core fairness, no sleep/concurrent load), documentation, independent final review and explicit user approval before PR.
+
+Update this ledger and NEWS.md with every substantive checkpoint. Preserve original upstream NEWS history and distinguish internal experimental functionality from released API.

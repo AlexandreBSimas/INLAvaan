@@ -3,6 +3,15 @@
 * **Performance & Stability**: Major optimizations to the gradient calculation for GCP models. The Jacobian computation now uses a sparse matrix approach, leading to significant speedups. The $\gamma_1$ correction calculation was corrected by reverting to the scalar path, ensuring numerical stability and accuracy.
 * **Internal**: Added `joint_lp_grad` and `joint_lp_grad_vectorised` to the output list for external inspection.
 
+
+## Native port audit branch (unreleased)
+
+* Correct multilevel covariance derivatives, fixed-x conditional likelihood normalization, prior-disable and curvature handling, and sparse GCP Jacobians; preserve original GCP semantics while auditing support restrictions.
+* Improve compatibility with lavaan 0.7 and initialization diagnostics, and isolate optional blavaan tests. Reconcile normalized variance/SD/precision priors and skew-normal moments.
+* Experimental internal full binary probit likelihood (not PML): positive factor quadrature, correlated-residual rectangle integration, analytical scores and inner Laplace research prototype. Identified simple-structure CFA fitting, positive conditional and joint integration, transformed Student mixtures and randomized Sobol evaluation are available internally; no new public binary interface yet.
+* Accelerate one/two-factor full-likelihood value evaluations by response-pattern contraction with log-domain fallback. Same-rule numerical agreement verified; reported speedups compare value-only to fused score evaluation, not end-to-end fits.
+* Add experimental weighted Student mixture refinement with a fixed defensive component; validation pending. Maintain reproducible numerical audit records and outstanding release blockers in `docs/native-audit/IMPLEMENTATION_LEDGER.md`.
+
 # INLAvaan 0.2.4
 
 ## New features
