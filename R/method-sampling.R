@@ -152,6 +152,21 @@ sample_params_prior <- function(int, nsamp) {
 
   for (j in seq_len(m)) {
     prior_str <- pt$prior[PTFREEIDX[j]]
+    if (!is.na(prior_str)) prior_str <- gsub("\\s","",prior_str)
+    is_var <- grepl("theta_var|psi_var",pt$mat[PTFREEIDX[j]])
+    if (is_var && !is.na(prior_str) && grepl("^normal",prior_str)) {
+      is_sd <- grepl("\\[sd\\]",prior_str)
+      is_prec <- grepl("\\[prec\\]",prior_str)
+      par <- as.numeric(strsplit(gsub("normal\\(|\\)|\\[(sd|prec|var)\\]","",prior_str),",")[[1]])
+      if (any(!is.finite(par)) || length(par)!=2L || par[2]<=0)
+        stop("Invalid normal variance prior")
+      log_survival <- pnorm(par[1]/par[2],log.p=TRUE)
+      raw <- qnorm(log(runif(nsamp))+log_survival,par[1],par[2],
+                   lower.tail=FALSE,log.p=TRUE)
+      if (any(!is.finite(raw)) || any(raw<=0)) stop("Unresolved truncated normal draw")
+      x_natural[,j] <- if(is_sd) raw^2 else if(is_prec) 1/raw else raw
+      next
+    }
 
     if (is.na(prior_str) || prior_str == "") {
       # Fallback: wide normal for params without an explicit prior
@@ -166,7 +181,7 @@ sample_params_prior <- function(int, nsamp) {
       is_sd <- grepl("\\[sd\\]", prior_str)
       is_prec <- grepl("\\[prec\\]", prior_str)
       par <- as.numeric(strsplit(
-        gsub("gamma\\(|\\)|\\[sd\\]|\\[prec\\]", "", prior_str),
+        gsub("gamma\\(|\\)|\\[sd\\]|\\[prec\\]|\\[var\\]", "", prior_str),
         ","
       )[[1]])
       raw <- stats::rgamma(nsamp, shape = par[1], rate = par[2])

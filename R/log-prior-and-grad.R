@@ -34,12 +34,20 @@ prepare_priors_for_optim <- function(pt) {
   is_prec_prior <- logical(n) # Special flag for [prec] qualifier
 
   raw_priors <- pt$prior[idx]
-
-  # Detect [prec] qualifier (valid for any distribution)
-  is_prec_prior <- grepl("\\[prec\\]", raw_priors)
-
-  # Strip ALL qualifiers before numeric parsing
-  clean_priors <- gsub("\\[sd\\]|\\[prec\\]", "", raw_priors)
+  # Match upstream variance-scale semantics, while retaining the GCP cache.
+  num <- "[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][-+]?[0-9]+)?"
+  pattern <- paste0("^\\s*(normal|gamma|beta)\\s*\\(\\s*",num,
+                    "\\s*,\\s*",num,"\\s*\\)\\s*(\\[(sd|var|prec)\\])?\\s*$")
+  bad <- !grepl(pattern,raw_priors)
+  if (any(bad)) stop("Invalid prior: ",paste(raw_priors[bad],collapse=", "))
+  is_var <- trans_type==1L
+  bad <- (is_var & grepl("^\\s*beta",raw_priors)) |
+         (!is_var & grepl("\\[(sd|var|prec)\\]",raw_priors))
+  if (any(bad)) stop("Invalid variance-prior family or scale: ",
+                    paste(raw_priors[bad],collapse=", "))
+  is_prec_prior <- grepl("\\[prec\\]",raw_priors)
+  is_sd_prior <- grepl("\\[sd\\]",raw_priors)
+  clean_priors <- gsub("\\[(sd|var|prec)\\]|\\s","",raw_priors)
 
   # Parse Normal
   is_norm <- grepl("normal", clean_priors)
@@ -76,6 +84,9 @@ prepare_priors_for_optim <- function(pt) {
     p2[is_beta] <- as.numeric(sapply(splits, `[`, 2))
   }
 
+  bad <- !is.finite(p1)|!is.finite(p2)|p2<=0|
+         (prior_type %in% c(2L,3L) & p1<=0)|prior_type==0L
+  if (any(bad)) stop("Invalid prior hyperparameters: ",paste(raw_priors[bad],collapse=", "))
   # Return a lightweight list optimized for the gradient function
   list(
     parname = pt$names[idx], # Just for names(theta)
@@ -275,6 +286,27 @@ prior_logdens_vectorized <- function(theta, cache, debug = FALSE) {
   # 5. Final Summation
   # log|J| + log(dens)
   ljcb <- log(abs(dx_dth))
+  # In variance coordinates u=exp(power*theta), compute the complete
+  # normalized log density and Jacobian without composing exp/sqrt/reciprocal.
+  iv <- which(cache$trans_type==1L)
+  if (length(iv)) {
+    power <- ifelse((cache$is_prec_prior %||% rep(FALSE,n))[iv],-1,
+                    ifelse((cache$is_sd_prior %||% rep(FALSE,n))[iv],.5,1))
+    lu <- power*th[iv]; u <- exp(lu)
+    ljcb[iv] <- lu+log(abs(power))
+    nn <- which(cache$prior_type[iv]==1L)
+    if (length(nn)) {
+      i <- iv[nn]
+      lp[i] <- dnorm(u[nn],cache$p1[i],cache$p2[i],log=TRUE)-
+               pnorm(cache$p1[i]/cache$p2[i],log.p=TRUE)
+    }
+    gg <- which(cache$prior_type[iv]==2L)
+    if (length(gg)) {
+      i <- iv[gg]; a <- cache$p1[i]; b <- cache$p2[i]
+      # Combine the log density and Jacobian algebraically (no Inf-Inf).
+      lp[i] <- a*log(b)-lgamma(a)+(a-1)*lu[gg]-b*u[gg]
+    }
+  }
 
   # GCP block Jacobian correction: for GCP params, the per-parameter
   # dx_dth = 1 (placeholder), so ljcb = 0. We add the block log|det(dC/dtheta)|
@@ -471,6 +503,22 @@ prior_grad_vectorized <- function(theta, cache, full_coordinates = FALSE) {
 
   # 4. Chain Rule Assembly
   grad <- dlp_dx * dx_dth + ddx_dth2 / dx_dth + jac_extra
+  iv <- which(cache$trans_type==1L)
+  if (length(iv)) {
+    power <- ifelse((cache$is_prec_prior %||% rep(FALSE,n))[iv],-1,
+                    ifelse((cache$is_sd_prior %||% rep(FALSE,n))[iv],.5,1))
+    u <- exp(power*th[iv])
+    nn <- which(cache$prior_type[iv]==1L)
+    if (length(nn)) {
+      i <- iv[nn]
+      grad[i] <- power[nn]*(1-u[nn]*(u[nn]-cache$p1[i])/cache$p2[i]^2)
+    }
+    gg <- which(cache$prior_type[iv]==2L)
+    if (length(gg)) {
+      i <- iv[gg]
+      grad[i] <- power[gg]*(cache$p1[i]-cache$p2[i]*u[gg])
+    }
+  }
 
   # Work in the full unrestricted coordinate space before slicing back to
   # the historical cache-indexed return contract. GCP blocks can contain

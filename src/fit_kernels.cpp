@@ -487,6 +487,27 @@ inline double gcp_logabsdet_cpp(const MatrixXd& J) {
   return piv.array().log().sum();
 }
 
+// Canonical normalized variance prior. All native scan, VB and optimizer
+// paths use this implementation. `p2` is the Gamma rate, not its scale.
+inline double variance_prior_theta_cpp(double th,int type,double p1,double p2,
+                                       bool sd,bool prec,double* grad=nullptr) {
+  const double power = prec ? -1.0 : (sd ? 0.5 : 1.0);
+  const double lu = power*th, u=std::exp(lu);
+  double lp;
+  if (type==1) {
+    lp = R::dnorm4(u,p1,p2,1) - R::pnorm5(p1/p2,0.0,1.0,1,1)
+         + lu + std::log(std::abs(power));
+    if (grad) *grad=power*(1-u*(u-p1)/(p2*p2));
+  } else if (type==2) {
+    lp = p1*std::log(p2)-R::lgammafn(p1)+p1*lu-p2*u+std::log(std::abs(power));
+    if (grad) *grad=power*(p1-p2*u);
+  } else {
+    if (grad) *grad=std::numeric_limits<double>::quiet_NaN();
+    return -std::numeric_limits<double>::infinity();
+  }
+  return lp;
+}
+
 inline bool prior_lp_grad_cpp(
     const std::vector<double>& theta,
     const PriorMetaCpp& pm,
@@ -508,6 +529,16 @@ inline bool prior_lp_grad_cpp(
     if (pm.trans_type[i] == 3) continue;
     const int fid = pm.free_id0[i];
     const double th = theta[fid];
+    if (pm.trans_type[i]==1) {
+      double score=0.0;
+      const double lp=variance_prior_theta_cpp(th,pm.prior_type[i],
+        pm.p1[i],pm.p2[i],pm.is_sd_prior[i],pm.is_prec_prior[i],
+        grad_out ? &score : nullptr);
+      if (!std::isfinite(lp) || (grad_out && !std::isfinite(score))) return false;
+      lp_out+=lp;
+      if (grad_out) (*grad_out)[fid]+=score;
+      continue;
+    }
     double x_val = th, dx_dth = 1.0, d2x_dth2 = 0.0;
     if (pm.trans_type[i] == 1) {
       x_val = std::exp(th);
@@ -4458,6 +4489,10 @@ NumericMatrix cpp_prior_logdens_scan(
     double lp = 0.0;
     for (int i = 0; i < n_prior; ++i) {
       const double th_val = theta[fid[i]];
+      if (ttype[i]==1) {
+        lp+=variance_prior_theta_cpp(th_val,ptype[i],vp1[i],vp2[i],sd_pr[i],prec_pr[i]);
+        continue;
+      }
       double x_val, dx_dth;
 
       switch (ttype[i]) {
@@ -4595,6 +4630,10 @@ NumericVector cpp_prior_logdens_vec(
     double lp = 0.0;
     for (int i = 0; i < n_prior; ++i) {
       const double th_val = tm[s * m + fid[i]];
+      if (ttype[i]==1) {
+        lp+=variance_prior_theta_cpp(th_val,ptype[i],vp1[i],vp2[i],sd_pr[i],prec_pr[i]);
+        continue;
+      }
       double x_val, dx_dth;
 
       switch (ttype[i]) {
