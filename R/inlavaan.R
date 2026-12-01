@@ -581,6 +581,15 @@ inlavaan <- function(
       max_ls    = 40L,
       h         = as.numeric(control$hessian.step %||% 1e-5)
     )
+    if (length(cpp_res$par) != length(parstart) ||
+        length(cpp_res$grad) != length(parstart) ||
+        !all(is.finite(cpp_res$par)) || !all(is.finite(cpp_res$grad)) ||
+        length(cpp_res$loglik) != 1L || !is.finite(cpp_res$loglik) ||
+        cpp_res$loglik <= -1e40)
+      stop("Native optimisation returned an invalid objective or derivative.")
+    if (!isTRUE(cpp_res$converged))
+      warning("Native optimisation did not converge; posterior accuracy is not certified.",
+              call. = FALSE)
     theta_star <- cpp_res$par
     H_neg      <- cpp_res$hessian
     opt <- list(
@@ -708,16 +717,13 @@ inlavaan <- function(
   # model specification string.
   H_sym <- 0.5 * (H_neg + t(H_neg))
   if (!.hessian_is_finite(H_sym)) {
-    finite_diag <- diag(H_sym)[is.finite(diag(H_sym))]
-    diag_fill <- if (length(finite_diag) > 0L) {
-      max(stats::median(abs(finite_diag)), 1)
-    } else {
-      1
-    }
-    H_sym[!is.finite(H_sym)] <- 0
-    bad_diag <- !is.finite(diag(H_sym)) | diag(H_sym) <= 0
-    diag(H_sym)[bad_diag] <- diag_fill
-    H_sym <- 0.5 * (H_sym + t(H_sym))
+    warning("Nonfinite Hessian: recomputing derivatives rather than filling entries.",
+            call. = FALSE)
+    H_retry <- tryCatch(stats::optimHess(theta_star, ob, gr),
+                        error = function(e) NULL)
+    if (is.null(H_retry) || !.hessian_is_finite(H_retry))
+      stop("Hessian could not be evaluated reliably at the fitted mode.")
+    H_sym <- 0.5 * (H_retry + t(H_retry))
   }
   canon_perm <- order(parnames)
   inv_perm <- order(canon_perm)
