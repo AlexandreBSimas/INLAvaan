@@ -37,9 +37,6 @@ fit_inl <- get_inlavaan_internal(asem(
 pt <- fit_inl$partable
 
 
-# FIXME: Add back theta_star_trans (i.e. the transformed parameters to
-# lavaan-space of the (corrected) posterior mode
-
 test_that("INLAvaan produces same results as lavaan", {
   expect_equal(
     as.numeric(coef(fit_lav)),
@@ -107,15 +104,8 @@ test_that("Prior Densities match manual calculation", {
 })
 
 test_that("Gradients are correct (Finite Difference Check)", {
-  suppressMessages(
-    tmp <- capture.output(fit <- asem(mod, dat, test = "none", debug = TRUE))
-  )
-  test_df <- read.table(text = tmp, skip = 1)[, -1]
-  colnames(test_df) <- c("fd", "analytic", "diff")
-
-  expect_equal(
-    as.numeric(test_df$fd),
-    as.numeric(test_df$diff),
-    tolerance = 1e-2
-  )
+  invisible(capture.output(fit <- asem(mod, dat, test = "none", debug = TRUE)))
+  expect_true(all(is.finite(fit$opt$dx_fd)))
+  expect_equal(as.numeric(fit$opt$dx_fd), as.numeric(fit$opt$dx_analytic),
+               tolerance = 1e-4)
 })

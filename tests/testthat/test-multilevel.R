@@ -192,3 +192,20 @@ test_that("Multilevel predict ymis works", {
   expect_length(v, 10L)  # exactly the 10 NAs we injected
   expect_true(all(grepl("^y1\\[", names(v))))  # all from y1
 })
+
+
+test_that("Two-level analytic gradient agrees with independent likelihood differences", {
+  fit0 <- lavaan::sem(mod_ml, lavaan::Demo.twolevel, cluster = "cluster",
+                      test = "none")
+  backend <- native_lisrel_backend_extract(fit0)
+  x <- lavaan:::lav_model_get_parameters(fit0@Model, type = "free")
+  for (step in c(0, 0.001)) {
+    xx <- x + step * sin(seq_along(x))
+    res <- cpp_lisrel_loglik_and_grad(backend, xx)
+    ref <- cpp_lisrel_loglik(backend, xx)
+    fd <- cpp_fast_grad(function(z) cpp_lisrel_loglik(backend, z), xx, 1e-5)
+    expect_equal(res$loglik, ref, tolerance = 1e-9)
+    expect_true(all(is.finite(res$grad)))
+    expect_lt(max(abs(res$grad - fd) / (1 + abs(fd))), 1e-4)
+  }
+})

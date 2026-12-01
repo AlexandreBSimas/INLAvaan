@@ -246,7 +246,7 @@ inlavaan <- function(
     native_backend$cov_var_idx1 <- cov_var_idx1_pre
     native_backend$cov_var_idx2 <- cov_var_idx2_pre
     native_backend$gcp_blocks <- gcp_native_blocks_from_pt(pt)
-    native_backend$prior_cpp <- list(
+    native_backend$prior_cpp <- if (isTRUE(add_priors)) list(
       free_id0 = as.integer(prior_cache$free_id - 1L),
       trans_type = as.integer(prior_cache$trans_type),
       prior_type = as.integer(prior_cache$prior_type),
@@ -254,7 +254,7 @@ inlavaan <- function(
       p2 = as.numeric(prior_cache$p2),
       is_sd_prior = as.logical(prior_cache$is_sd_prior),
       is_prec_prior = as.logical(prior_cache$is_prec_prior)
-    )
+    ) else NULL
   }
   native_backend_eval <- native_backend
 
@@ -662,12 +662,7 @@ inlavaan <- function(
         .cov_var_idx1_hs,
         .cov_var_idx2_hs
       )
-      if (isTRUE(add_priors)) {
-        H_neg <- H_neg - fast_jacobian(
-          function(x) prior_grad_vectorized(x, prior_cache),
-          theta_star
-        )
-      }
+      # The native Hessian differentiates the configured prior exactly once.
     } else if (isTRUE(numerical_grad)) {
       H_neg <- fast_hessian(ob, theta_star)
     } else {
@@ -750,22 +745,23 @@ inlavaan <- function(
   if (isTRUE(.use_cpp_opt)) {
     # C++ optimizer already computed the analytic gradient; reuse it.
     opt$dx         <- opt$dx_analytic   # already set by cpp_lisrel_optimize
-    opt$dx_fd      <- opt$dx_analytic
+    opt$dx_fd      <- NULL # computed independently in debug mode
   } else if (!is.null(native_backend)) {
     # Native backend available: analytic gradient is exact, skip FD.
     opt$dx_analytic        <- -1 * .joint_lp_grad_safe(theta_star)
     opt$dx_native_analytic <- opt$dx_analytic
-    opt$dx_fd              <- opt$dx_analytic
+    opt$dx_fd              <- NULL # computed independently in debug mode
     opt$dx                 <- opt$dx_analytic
   } else {
     opt$dx         <- fast_grad(function(x) -1 * joint_lp(x), theta_star)
     opt$dx_analytic <- -1 * .joint_lp_grad_safe(theta_star)
   }
   if (isTRUE(debug)) {
+    opt$dx_fd <- fast_grad(function(x) -joint_lp(x), theta_star)
     tab <- data.frame(
       analytic = round(opt$dx_analytic, 6),
-      fd       = round(opt$dx, 6),
-      diff     = round(opt$dx_analytic - opt$dx, 6),
+      fd       = round(opt$dx_fd, 6),
+      diff     = round(opt$dx_analytic - opt$dx_fd, 6),
       row.names = parnames
     )
     cli::cli_rule(left = "{.strong Gradient check at posterior mode}")
@@ -1450,6 +1446,12 @@ inlavaan <- function(
   timing <- add_timing(timing, "test")
 
   ## ----- Output --------------------------------------------------------------
+  theta_star_vbc <- theta_star
+  if (isTRUE(vb_correction) && length(vb_shift) == length(theta_star) &&
+      all(is.finite(vb_shift))) theta_star_vbc <- theta_star + vb_shift
+  theta_star_trans <- as.numeric(pars_to_x(
+    theta_star_vbc, pt, compute_jac = FALSE
+  ))
   out <- list(
     coefficients = coefs,
     DIC = dic_list,
@@ -1459,6 +1461,7 @@ inlavaan <- function(
     marginal_method = marginal_method,
     theta_star_novbc = as.numeric(theta_star),
     theta_star = as.numeric(theta_star),
+    theta_star_trans = theta_star_trans,
     Sigma_theta = Sigma_theta,
     R_star = R_star,
     vcov_x = vcov_x,

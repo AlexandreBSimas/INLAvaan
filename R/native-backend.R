@@ -1009,6 +1009,15 @@ native_lisrel_light_init <- function(lavargs) {
   if (isTRUE(lavargs$fixed.x) || isTRUE(lavargs$conditional.x)) {
     return(NULL)
   }
+  # Defer observed-variable regression tables to lavaan to preserve exogenous
+  # variable semantics. The numerical likelihood can still run in C++.
+  parsed_check <- tryCatch(lavaan::lavParseModelString(lavargs$model),
+                           error = function(e) NULL)
+  if (is.null(parsed_check)) return(NULL)
+  latent_names <- unique(parsed_check$lhs[parsed_check$op == "=~"])
+  regressions <- parsed_check$op == "~"
+  if (any(regressions & (!parsed_check$lhs %in% latent_names |
+                         !parsed_check$rhs %in% latent_names))) return(NULL)
   if (native_lisrel_input_has_ordered(lavargs$data, lavargs$ordered)) {
     return(NULL)
   }

@@ -2303,18 +2303,14 @@ NumericMatrix cpp_lisrel_hessian_theta(
     NumericVector x_free(n);
     for (int i = 0; i < n; ++i) x_free[i] = x_vec[i];
 
-    fval = 0.0;
-    NumericVector grad_x(n, 0.0);
-    for (int g = 0; g < ng; ++g) {
-      double ll_g = 0.0;
-      NumericVector gg(n, 0.0);
-      if (!lisrel_loglik_and_grad_group_impl(groups[g], x_free, n, ll_g, gg)) {
-        return false;
-      }
-      fval -= ll_g;
-      for (int i = 0; i < n; ++i) grad_x[i] -= gg[i];
+    List res = cpp_lisrel_loglik_and_grad(model, x_free);
+    fval = -as<double>(res["loglik"]);
+    NumericVector grad_x = as<NumericVector>(res["grad"]);
+    if (!R_finite(fval) || fval >= 1e40) return false;
+    for (int i = 0; i < n; ++i) {
+      if (!R_finite(grad_x[i])) return false;
+      grad_x[i] = -grad_x[i];
     }
-    if (!R_finite(fval)) return false;
 
     gval.resize(n);
     gval.setZero();
@@ -2396,12 +2392,15 @@ NumericMatrix cpp_lisrel_hessian_theta(
     double fp = 0.0;
     VectorXd gp(n);
     bool okp = fg(pp, fp, gp);
+    if (!ok0 || !okp || !g0.allFinite() || !gp.allFinite()) {
+      return NumericMatrix(n, n, NA_REAL);
+    }
     for (int i = 0; i < n; ++i) {
-      H_neg(i, j) = (ok0 && okp) ? (gp[i] - g0[i]) / h_hess : 0.0;
+      H_neg(i, j) = (gp[i] - g0[i]) / h_hess;
     }
   }
   // Symmetrize to reduce rounding asymmetry from the one-sided scheme
-  H_neg = 0.5 * (H_neg + H_neg.transpose());
+  H_neg = (0.5 * (H_neg + H_neg.transpose())).eval();
 
   return wrap(H_neg);
 }
@@ -3261,7 +3260,8 @@ inline bool twolevel_loglik_grad_cpp(
       const MatrixXd Vinv11 = sigma_zz_inv + nj * (BtSji * B); // nz x nz
 
       // Effective residual for sigma_j gradient
-      const MatrixXd M_j = Y2Yc_yy - 2.0 * Y2Yc_yz_m * B.transpose()
+      const MatrixXd cross = Y2Yc_yz_m * B.transpose();
+      const MatrixXd M_j = Y2Yc_yy - cross - cross.transpose()
                            + B * Y2Yc_zz * B.transpose();
       const MatrixXd G_j = 0.5 * ns_j * (nj * sigma_j_inv * M_j * sigma_j_inv - sigma_j_inv);
 
@@ -3287,8 +3287,9 @@ inline bool twolevel_loglik_grad_cpp(
   MatrixXd D_sigma_yz_final, D_sigma_zz_final;
   if (nz > 0) {
     D_sigma_yz_final = D_B * sigma_zz_inv - 2.0 * D_sigma_b_z * B;
+    const MatrixXd z_cross = B.transpose() * D_B * sigma_zz_inv;
     D_sigma_zz_final = B.transpose() * D_sigma_b_z * B
-                     + B.transpose() * D_B * sigma_zz_inv
+                     - 0.5 * (z_cross + z_cross.transpose())
                      + D_sigma_zz_direct;
   }
 
@@ -3319,8 +3320,8 @@ inline bool twolevel_loglik_grad_cpp(
       const int bz_l = tilde_to_bz[lp.ov_idx_b[l]-1];
       double val = 0.0;
       if      (nb_k>=0 && nb_l>=0) val = D_sigma_b_z(nb_k, nb_l);
-      else if (nz > 0 && nb_k>=0 && bz_l>=0) val = D_sigma_yz_final(nb_k, bz_l);
-      else if (nz > 0 && bz_k>=0 && nb_l>=0) val = D_sigma_yz_final(nb_l, bz_k);
+      else if (nz > 0 && nb_k>=0 && bz_l>=0) val = 0.5 * D_sigma_yz_final(nb_k, bz_l);
+      else if (nz > 0 && bz_k>=0 && nb_l>=0) val = 0.5 * D_sigma_yz_final(nb_l, bz_k);
       else if (nz > 0 && bz_k>=0 && bz_l>=0) val = D_sigma_zz_final(bz_k, bz_l);
       D_SigmaB(k, l) = val;
     }
@@ -3406,7 +3407,9 @@ bool twolevel_loglik_and_grad_impl(const List& model,
                                     double& total_ll, std::vector<double>& gv) {
   const std::vector<TwoLevelGroupData_> tgds = extract_twolevel_groups(model);
   for (const auto& gd : tgds) {
-    total_ll += twolevel_loglik_cpp(gd, xf);
+    const double ll = twolevel_loglik_cpp(gd, xf);
+    if (!std::isfinite(ll) || ll <= -1e40) return false;
+    total_ll += ll;
     if (!twolevel_loglik_grad_cpp(gd, xf, np, gv)) return false;
   }
   return true;
@@ -3808,10 +3811,13 @@ List cpp_lisrel_optimize(
       // Twolevel: use cpp_lisrel_loglik_and_grad (FD gradient in x-space)
       List res = cpp_lisrel_loglik_and_grad(model, x_free);
       double ll = as<double>(res["loglik"]);
-      if (!R_finite(ll)) return false;
+      if (!R_finite(ll) || ll <= -1e40) return false;
       fval = -ll;
       NumericVector gx = res["grad"];
-      for (int i = 0; i < n; ++i) grad_x[i] = -gx[i];
+      for (int i = 0; i < n; ++i) {
+        if (!R_finite(gx[i])) return false;
+        grad_x[i] = -gx[i];
+      }
     } else {
       fval = 0.0;
       for (int g = 0; g < ng; ++g) {
@@ -3996,10 +4002,10 @@ List cpp_lisrel_optimize(
     VectorXd gp(n);
     bool okp = fg(pp, fp, gp);
     for (int i = 0; i < n; ++i) {
-      H_neg(i, j) = okp ? (gp[i] - g0[i]) / h : 0.0;
+      H_neg(i, j) = (okp && gp.allFinite()) ? (gp[i] - g0[i]) / h : NA_REAL;
     }
   }
-  H_neg = 0.5 * (H_neg + H_neg.transpose());
+  H_neg = (0.5 * (H_neg + H_neg.transpose())).eval();
 
   NumericVector par_out(pars.data(), pars.data() + n);
   return List::create(
