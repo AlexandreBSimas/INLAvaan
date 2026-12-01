@@ -56,3 +56,10 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 - New experimental `R/binary-moment-proposal.R`: fresh mode/positive pilot, moment-oriented Student components and defensive mass, no reference-training dependence. Test `test-binary-moment-proposal.R`, local run pending.
 - New experimental `R/binary-missing-likelihood.R`: prepared observed response masks, full observed-data likelihood and embedded scientific scores, ignorable missingness; `test-binary-missing-likelihood.R`, local run pending. General public SEM integration remains pending.
 - Showcase: add v11 binary results only with clearly marked reference/approximation status, no speedup claim from reused proposal; future end-to-end benchmark and independent audit still required.
+
+## v12 / next checkpoint
+
+- v12: both two-factor reference gates now PASS (rare retained from v11, balanced extended). 976 full/414 focused passing expectations. Missing-data and moment-proposal tests pass. Fresh moment-oriented production approximation does **not** pass accuracy requirements; preserve negative results. See `local-verification-12.md`.
+- New `R/binary-warped-mode.R`: direct transformed-target mode and curvature, exact score including Jacobian, fresh positive proposal. Experimental; no local verification yet.
+- New `R/binary-recursive-sem.R`: restricted recursive latent SEM with pure anchors, cross-loadings, missing responses and disjoint correlated residuals; normalized declared priors and analytic score. Internal carrier only; end-to-end posterior checks pending. Tests in `test-binary-warped-sem.R`.
+- Freeze four CFA references for subsequent experiments; showcase must mark approximation errors and avoid speed claims until matched accuracy. Final independent target audit remains required.

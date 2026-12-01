@@ -12,7 +12,9 @@
 * Accelerate one/two-factor full-likelihood value evaluations by response-pattern contraction with log-domain fallback. Same-rule numerical agreement verified; reported speedups compare value-only to fused score evaluation, not end-to-end fits.
 * Add experimental weighted Student mixture refinement with a fixed defensive component; compiled regression tests passed, with mixed numerical gains. Maintain reproducible numerical audit records and outstanding release blockers in `docs/native-audit/IMPLEMENTATION_LEDGER.md`.
 
-* Prototype fresh moment-oriented proposal training and observed-data full binary likelihood for ignorable missingness, with explicit score support and prepared mask rules. Local validation pending; no public dispatch.
+* Prototype fresh moment-oriented proposal training and observed-data full binary likelihood for ignorable missingness, with explicit score support and prepared mask rules. Missing-likelihood and proposal unit tests passed; moment-oriented integration has inadequate tail accuracy in some benchmark cases; no public dispatch.
+
+* Prototype direct warped-coordinate Laplace initialization and restricted recursive binary latent SEM with cross-loadings, observed response masks and disjoint correlated residuals. Local validation pending.
 
 # INLAvaan 0.2.4
 
