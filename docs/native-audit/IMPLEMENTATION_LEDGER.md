@@ -83,3 +83,9 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v16: 1072 full / 510 focused passing assertions; all 11 stages zero. Masked analytical score validated with 3.85–7.70x median same-rule speedups, 3.89–5.23x mode+curvature speedups. Interwoven Gibbs mixing substantially improved but reference remains REVIEW; coordinate 6 SD gap .23728618. See `local-verification-16.md`.
 - New `R/binary-profile-importance.R`: normalized interpolated conditional-Laplace proposal density and positive full-target RQMC correction with full-support Student defense. `test-binary-profile-importance.R` prepared, local execution pending. No claim of production accuracy. Investigate second-moment uncertainty using existing Gibbs draws before extending reference simulation. Continue continuous-model transform/GCP audit and QMD benchmark work; no public dispatch or original PR changes.
+
+## v17 / next checkpoint
+
+- v17: archive verified; 1079 full/517 focused pass, one names-only assertion failure, one postprocessing scoping failure. All profile corrections REVIEW; no matched-accuracy speedup. Old loading 6 SD discrepancy is compatible with very large old-chain MCSE, not proof of reference convergence. See `local-verification-17.md`.
+- Fix names-only test; correct free covariance initialization to correlation scale, leave fixed covariance entries on scientific scale, correct inverse tanh second derivative and preserve sparse Jacobian matrix shape. New `test-covariance-start-audit.R`. Local validation pending. Native one-fixed-variance scaling and equality-index issues remain open; do not claim complete covariance support.
+- Resume interrupted independent structural tail audit and expanded continuous transform checks; no repeat of completed profile or MCMC experiments. Retain all negative results and original PR.

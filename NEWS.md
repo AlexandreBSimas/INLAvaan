@@ -24,6 +24,8 @@
 
 * Masked reverse-mode score passed same-rule regression checks and accelerated mode/curvature computations. Prototype full-target positive importance correction using conditional-Laplace carriers as frozen proposals with Student defense. Local validation pending; structural posterior reference remains under review.
 
+* Correct covariance initialization on the unrestricted scale, preserve fixed covariance starts, and use the exact second derivative of the inverse correlation transform. Local validation pending. Full-target profile correction remains experimental and did not meet production accuracy gates.
+
 # INLAvaan 0.2.4
 
 ## New features

@@ -126,7 +126,7 @@ partable_transform_funcs <- function(matrix) {
     g_prime <- function(x) 1 / (1 - x^2)
     ginv <- tanh
     ginv_prime <- function(x) 1 - tanh(x)^2
-    ginv_prime2 <- function(x) -2 * safe_tanh(x) * (1 - safe_tanh(x)^2)
+    ginv_prime2 <- function(x) -2 * tanh(x) * (1 - tanh(x)^2)
   }
 
   return(list(
@@ -136,6 +136,34 @@ partable_transform_funcs <- function(matrix) {
     ginv_prime = ginv_prime,
     ginv_prime2 = ginv_prime2
   ))
+}
+
+# A lavaan covariance start is on the scientific covariance scale.
+# Convert only free covariance entries to correlations before atanh.
+# Fixed covariance entries remain on their original scale.
+partable_covariance_starts <- function(pt) {
+  v <- pt$start
+  rows <- which(pt$free > 0L & pt$mat %in% c("theta_cov","psi_cov"))
+  for (i in rows) {
+    a <- which(pt$op == "~~" & pt$lhs == pt$lhs[i] &
+               pt$rhs == pt$lhs[i] & pt$group == pt$group[i])
+    b <- which(pt$op == "~~" & pt$lhs == pt$rhs[i] &
+               pt$rhs == pt$rhs[i] & pt$group == pt$group[i])
+    if (length(a) != 1L || length(b) != 1L ||
+        any(!is.finite(v[c(a,b)])) || any(v[c(a,b)] <= 0))
+      stop("Free covariance requires two positive variance starts: ",
+           pt$lhs[i], " ~~ ", pt$rhs[i])
+    rho <- (v[i] / sqrt(v[a])) / sqrt(v[b])
+    if (!is.finite(rho) || abs(rho) >= 1) {
+      # This is an initialization repair, not a modification of support,
+      # the scientific prior, or the likelihood.
+      warning("Infeasible covariance start; using zero correlation: ",
+              pt$lhs[i], " ~~ ", pt$rhs[i], call. = FALSE)
+      rho <- 0
+    }
+    v[i] <- rho
+  }
+  v
 }
 
 inlavaanify_partable <- function(
@@ -196,6 +224,8 @@ inlavaanify_partable <- function(
 
   # Add transformations to unrestricted parameter space
   tmp <- lapply(pt$mat, partable_transform_funcs)
+  fixed_cov <- which(pt$free == 0L & pt$mat %in% c("theta_cov","psi_cov"))
+  for (i in fixed_cov) tmp[[i]] <- partable_transform_funcs("lambda")
   pt$g <- lapply(tmp, `[[`, "g")
   pt$g_prime <- lapply(tmp, `[[`, "g_prime")
   pt$ginv <- lapply(tmp, `[[`, "ginv")
@@ -206,7 +236,7 @@ inlavaanify_partable <- function(
   pt$parstart <- mapply(
     function(fun, val) fun(val),
     pt$g,
-    pt$start,
+    partable_covariance_starts(pt),
     USE.NAMES = FALSE
   )
 

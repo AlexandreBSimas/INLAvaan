@@ -7,7 +7,7 @@ test_that("profile proposal density matches interpolated conditional law",{
   z<-rbind(m,c(m[1]+.25,m[2]+.15),c(m[1]+10,m[2]))
   ref<-apply(z[1:2,,drop=FALSE],1,function(x)
     target$evaluate(x)$value-log(2*pi)-log(det(S))/2)
-  expect_equal(binary_profile_logq(a,z)[1:2],ref,tolerance=1e-7)
+  expect_equal(binary_profile_logq(a,z)[1:2],unname(ref),tolerance=1e-7)
   expect_equal(binary_profile_logq(a,z)[3],-Inf)
 })
 test_that("positive profile mixture corrects the full joint target",{
