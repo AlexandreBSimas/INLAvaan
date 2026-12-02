@@ -38,6 +38,8 @@
 
 * Scientific support checks passed targeted invalid/valid-state and batch audits, but exposed nonstationary multigroup fits and rejected unconstrained reference states. Add an auxiliary dense correlation optimization chart (original target unchanged), explicit nonstationarity refusal, and separate observation-only diagnostics. Local validation pending.
 
+* Support-aware optimization restored the regression suite and resolved two stalled ordinary multigroup fits. Correct group-specific covariance classification under std.lv/std.ov when the associated variances are not both fixed to one. Local validation pending; two GCP alternative fits still under review.
+
 # INLAvaan 0.2.4
 
 ## New features

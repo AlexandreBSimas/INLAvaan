@@ -121,3 +121,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v23: support counterexample, 25-state grid and batch checks pass; full regression 1139 pass/4 fail/2 errors/4 warnings, focused 587 pass. Two unconstrained missing-data reference comparisons rejected; multigroup/equality modes nonstationary near support. Reporting script scoping failure after CSVs. See `local-verification-23.md`. No release acceptance.
 - New `R/dense-interior-optimization.R`: dense GCP as auxiliary optimization chart only, exact original tanh-coordinate objective and pullback; no prior/map change. Bounded retry and explicit refusal of high-score native modes. Separate internal observation-likelihood diagnostic, retain original missing-data numerical comparison and independent support check. New chart tests, local execution pending. Genuine boundary-mode posterior inference, sample support and evidence normalization remain unresolved.
+
+## v24 / next checkpoint
+
+- v24: 1161 full/597 focused pass, zero failures/errors/warnings. Missing-data reference estimates had negative latent variances; valid-state comparisons agree. Both ordinary multigroup fits recover interior stationarity, original GCP alternatives remain REVIEW. See `local-verification-24.md`.
+- Correct off-diagonal parameter classification using actual group-specific variance rows rather than std.lv/std.ov flags alone. Preserve GCP and correlation-coordinate priors; fixed off-diagonals remain scientific values. New tests in `test-actual-covariance-types.R`; numerical verification pending. Prior v24 mode values on affected maps are not corrected-target references. No new MCMC runs.

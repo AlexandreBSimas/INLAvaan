@@ -166,6 +166,28 @@ partable_covariance_starts <- function(pt) {
   v
 }
 
+# lavaan stores off-diagonal LISREL entries on the scientific
+# covariance scale. std.lv and std.ov are model/data options, not a
+# guarantee that both corresponding disturbance variances equal one.
+# In particular, std.lv with loading invariance frees latent variances
+# in subsequent groups. Reclassify only the apparent correlation rows
+# whose variance product is not structurally one. Keep the existing
+# prior on the correlation coordinate and all GCP block definitions.
+partable_resolve_covariance_types <- function(pt) {
+  out <- pt$mat
+  for (i in which(out %in% c("theta_cor","psi_cor"))) {
+    block <- sub("_cor$","",out[i])
+    vv <- vapply(c(pt$lhs[i],pt$rhs[i]),function(nm) {
+      j <- which(pt$group==pt$group[i] & pt$op=="~~" &
+                 pt$lhs==nm & pt$rhs==nm & out==paste0(block,"_var"))
+      if(length(j)!=1L)return(FALSE)
+      pt$free[j]==0L && is.finite(pt$start[j]) && pt$start[j]==1
+    },logical(1))
+    if(!all(vv))out[i] <- paste0(block,"_cov")
+  }
+  out
+}
+
 inlavaanify_partable <- function(
   pt,
   dp = priors_for(),
@@ -201,6 +223,7 @@ inlavaanify_partable <- function(
     )
   }
   pt$mat <- unlist(pt$mat)
+  pt$mat <- partable_resolve_covariance_types(pt)
 
   # Add priors
   # Note: Possible to add own non-standard priors, but the evaluation of
@@ -224,7 +247,7 @@ inlavaanify_partable <- function(
 
   # Add transformations to unrestricted parameter space
   tmp <- lapply(pt$mat, partable_transform_funcs)
-  fixed_cov <- which(pt$free == 0L & pt$mat %in% c("theta_cov","psi_cov"))
+  fixed_cov <- which(pt$free == 0L & pt$mat %in% c("theta_cov","psi_cov","theta_cor","psi_cor"))
   for (i in fixed_cov) tmp[[i]] <- partable_transform_funcs("lambda")
   pt$g <- lapply(tmp, `[[`, "g")
   pt$g_prime <- lapply(tmp, `[[`, "g_prime")
