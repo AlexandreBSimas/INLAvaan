@@ -17,9 +17,12 @@ pars_to_x <- function(theta, pt, compute_jac = TRUE) {
   #  (b) length == n_unique      — one value per unique free index (Hessian/VB/marginals)
   # Case (b) occurs when equality constraints share pt$free indices (n_unique < sum(idxfree)).
   # Use index-based assignment to fill duplicate-constrained rows correctly in both cases.
-  n_unique <- sum(idxfree & !duplicated(pt$free))
+  unique_ids <- unique(pt$free[idxfree])
+  n_unique <- length(unique_ids)
+  if (!length(theta) %in% c(n_unique,sum(idxfree)))
+    stop("Parameter vector length does not match packed or expanded free rows")
   if (length(theta) == n_unique && n_unique < sum(idxfree)) {
-    pars[idxfree] <- theta[pt$free[idxfree]]
+    pars[idxfree] <- theta[match(pt$free[idxfree],unique_ids)]
   } else {
     pars[idxfree] <- theta
   }
@@ -30,7 +33,7 @@ pars_to_x <- function(theta, pt, compute_jac = TRUE) {
   thidx <- integer(npt)
   if (length(theta) == n_unique && n_unique < sum(idxfree)) {
     # ceq.simple path: pt$free values are already 1...m_r unique indices
-    thidx[pt$free > 0] <- pt$free[pt$free > 0]
+    thidx[pt$free > 0] <- match(pt$free[pt$free > 0],unique_ids)
   } else {
     thidx[pt$free > 0] <- seq_len(sum(pt$free > 0))
   }

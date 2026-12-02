@@ -30,6 +30,8 @@
 
 * Fixed/non-unit variance native transform passed expanded ten-case audit; extend native posterior sample mapping to fixed variance factors and add safeguarded R-mode polishing with explicit stationarity diagnostics. Local validation of new changes pending.
 
+* R-mode polishing and native fixed-scale posterior sampling passed targeted validation, including direct VB/marginal checks. Correct packed equality likelihood gradients to differentiate the actual scientific parameter map; explicitly reject tied GCP coordinates until a constrained block transformation is available. Local validation of equality changes pending.
+
 # INLAvaan 0.2.4
 
 ## New features

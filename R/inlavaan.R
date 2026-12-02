@@ -202,6 +202,8 @@ inlavaan <- function(
   pt <- inlavaanify_partable(lavpartable, dp, lavdata, lavoptions,
                              use_gcp = use_gcp)
   has_gcp <- length(attr(pt, "gcp_blocks")) > 0L
+  validate_gcp_equalities(pt)
+  .packed_map <- if (isTRUE(ceq.simple)) packed_parameter_map(pt,ceq.K) else NULL
   PTFREEIDX <- which(pt$free > 0L)
   if (isTRUE(ceq.simple)) {
     # Note: Always work in the reduced space
@@ -281,9 +283,11 @@ inlavaan <- function(
     invisible(NULL)
   }
 
-  .r_loglik_grad <- function(x_plain) {
-    gll_r <- inlav_model_grad(x_plain, lavmodel, lavsamplestats, lavdata, lavcache)
-    if (anyNA(gll_r) || any(!is.finite(gll_r))) {
+  .r_loglik_grad <- function(x_plain, packed = FALSE) {
+    gll_r <- inlav_model_grad(x_plain, lavmodel, lavsamplestats, lavdata, lavcache,
+                              ceq_simple=packed)
+    if (anyNA(gll_r) || any(!is.finite(gll_r)) ||
+        (packed && length(gll_r)!=length(x_plain))) {
       gll_r <- fast_grad(
         function(z) model_loglik_dispatch(
           z,
@@ -334,6 +338,18 @@ inlavaan <- function(
   joint_lp_grad <- function(pars) {
     if (anyNA(pars) || any(!is.finite(pars))) {
       return(rep(0, length(pars)))
+    }
+    # For equalities, differentiate the packed scientific map directly.
+    # lavaan's ceq.simple gradient returns the sum of row derivatives.
+    if (isTRUE(ceq.simple)) {
+      x <- pars_to_x(as.numeric(ceq.K %*% pars),pt)
+      gx <- if (!is.null(native_backend)) {
+        .nb_compute_cached(as.numeric(x))
+        .nb_env$grad
+      } else .r_loglik_grad(x,packed=TRUE)
+      gl <- packed_likelihood_pullback(pars,pt,x,gx,.packed_map)
+      if (isTRUE(add_priors)) gl <- gl+prior_grad_full(pars,prior_cache)
+      return(as.numeric(gl))
     }
     # First, the likelihood gradient
     if (isTRUE(ceq.simple)) {

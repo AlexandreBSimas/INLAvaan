@@ -51,7 +51,8 @@ inlav_model_grad <- function(
   lavmodel,
   lavsamplestats,
   lavdata,
-  lavcache = NULL
+  lavcache = NULL,
+  ceq_simple = FALSE
 ) {
   # Group weights must match the likelihood convention. FIML, PML and
   # two-level objectives already aggregate the groups (upstream main).
@@ -64,7 +65,8 @@ inlav_model_grad <- function(
     lavsamplestats = lavsamplestats,
     lavdata = lavdata,
     lavcache = lavcache,
-    group.weight = group_weight
+    group.weight = group_weight,
+    ceq.simple = ceq_simple
   )
 
   out <-

@@ -101,3 +101,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v19: 1103 full/541 focused passing assertions, no warnings/errors/failures. All ten native covariance configurations pass, including GCP; four R stationarity REVIEW. See `local-verification-19.md`. Mode-level skewnorm/VB screens are not independent posterior-correction certifications.
 - Add `R/mode-polish.R` and R nlminb safeguarded Newton polishing; explicitly record stationarity outcome. Extend native skewnormal sampler with optional fixed variance-product scale, validate metadata, and check exact draw mapping. Tests in `test-native-fixed-covariance-sampling.R`; local execution pending. Audit direct VB and marginal batch targets. Equality covariance/GCP support still needs mathematical and numerical review. No changes to original PR.
+
+## v20 / next checkpoint
+
+- v20: all ten stages pass; 1113 full/551 focused assertions, four R covariance cases and eight direct correction-path cases PASS. Native sample mapping exact at reported precision for four non-GCP cases. See `local-verification-20.md`.
+- New `R/packed-parameter-map.R`: canonical packed likelihood gradient; differentiate representative output row and accumulate shared input derivatives. Request packed lavaan gradient explicitly and guard tied GCP coordinates. Preserve representative-row prior and scientific equality target; unresolved joint support/prior semantics noted. New `test-packed-covariance-map.R`; local validation pending. Do not claim general constrained GCP support.
