@@ -23,7 +23,7 @@ test_that("fixed covariance is not transformed and free start round-trips",{
   skip_if_not_installed("lavaan")
   # Use a lavaan-generated parameter table, replace starts with a
   # well-defined non-unit covariance example. No fitted target altered.
-  fit<-lavaan::cfa("f =~ x1+x2+x3\nx1 ~~ x2",lavaan::HolzingerSwineford1939)
+  fit<-lavaan::cfa("f =~ x1+x2+x3+x4+x5\nx1 ~~ x2",lavaan::HolzingerSwineford1939)
   p<-lavaan::parTable(fit)
   a<-which(p$lhs=="x1"&p$rhs=="x1"&p$op=="~~")
   b<-which(p$lhs=="x2"&p$rhs=="x2"&p$op=="~~")

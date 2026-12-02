@@ -414,10 +414,11 @@ inline bool theta_to_x_gcp_cpp(
   for (int i = 0; i < n; ++i) {
     switch (transforms[i]) {
       case 1: x_free[i] = std::exp(theta[i]); break;
-      case 2:
+      case 2: {
         const double rho = std::tanh(theta[i]);
           x_free[i] = rho * cov_sd_product(theta,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
         break;
+        }
       default:
         x_free[i] = theta[i];
         break;
@@ -2383,10 +2384,11 @@ NumericMatrix cpp_lisrel_hessian_theta(
       double chain;
       switch (transforms[i]) {
         case 1:  chain = x_free[i]; break;
-        case 2:
+        case 2: {
           const double rho = std::tanh(pars[i]);
             chain = (1.0 - rho * rho) * cov_sd_product(pars,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
           break;
+          }
         default: chain = 1.0;
       }
       gval[i] = grad_x[i] * chain;
@@ -3599,10 +3601,11 @@ List cpp_marginals_batch(
         double chain;
         switch (tr_v[i]) {
           case 1:  chain = xf[i]; break;
-          case 2:
+          case 2: {
             const double rho = std::tanh(theta[i]);
               chain = (1.0 - rho * rho) * cov_sd_product(theta,cvi1[i],cvi2[i],cov_scale[i]);
             break;
+            }
           case 3:
             chain = 0.0;
             break;
@@ -3656,10 +3659,11 @@ List cpp_marginals_batch(
         double chain;
         switch (tr_v[i]) {
           case 1:  chain = xf[i]; break;
-          case 2:
+          case 2: {
             const double rho  = std::tanh(theta[i]);
               chain = (1.0 - rho * rho) * cov_sd_product(theta,cvi1[i],cvi2[i],cov_scale[i]);
             break;
+            }
           case 3:
             chain = 0.0;
             break;
@@ -3879,10 +3883,11 @@ List cpp_lisrel_optimize(
       double chain;
       switch (transforms[i]) {
         case 1:  chain = x_free[i]; break;                            // exp
-        case 2:
+        case 2: {
           const double rho = std::tanh(pars[i]);
             chain = (1.0 - rho * rho) * cov_sd_product(pars,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
           break;
+          }
         default: chain = 1.0;
       }
       gval[i] = grad_x[i] * chain;
@@ -4852,10 +4857,11 @@ List cpp_vb_fg(
         double chain;
         switch (tr_v[i]) {
           case 1: chain = xf[i]; break;
-          case 2:
+          case 2: {
             const double rho = std::tanh(theta_full[i]);
               chain = (1.0 - rho*rho) * cov_sd_product(theta_full,cvi1[i],cvi2[i],cov_scale[i]);
             break;
+            }
           case 3: chain = 0.0; break;
           default: chain = 1.0;
         }
@@ -4937,10 +4943,11 @@ List cpp_vb_fg(
           double chain;
           switch (tr_v[i]) {
             case 1:  chain = xf[i]; break;
-            case 2:
+            case 2: {
               const double rho = std::tanh(theta_b_r[i]);
                 chain = (1.0 - rho*rho) * cov_sd_product(theta_b_r,cvi1[i],cvi2[i],cov_scale[i]);
               break;
+              }
             case 3:  chain = 0.0; break;
             default: chain = 1.0;
           }

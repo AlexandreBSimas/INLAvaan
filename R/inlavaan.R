@@ -594,6 +594,16 @@ inlavaan <- function(
       warning("Native optimisation did not converge; posterior accuracy is not certified.",
               call. = FALSE)
     theta_star <- cpp_res$par
+    # Guard the previously failing class by comparing the native mode's
+    # reported target and gradient to the independent R-coordinate map.
+    if (isTRUE(.covmeta$mixed)) {
+      check_lp <- joint_lp(theta_star)
+      check_grad <- .joint_lp_grad_safe(theta_star)
+      if (!is.finite(check_lp) || abs(check_lp-cpp_res$loglik) >
+          1e-8*(1+abs(check_lp)) || any(!is.finite(check_grad)) ||
+          max(abs(check_grad-cpp_res$grad)/(1+abs(check_grad))) > 1e-5)
+        stop("Native fixed-variance covariance transform failed mapped-target consistency check.")
+    }
     H_neg      <- cpp_res$hessian
     opt <- list(
       par        = theta_star,

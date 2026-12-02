@@ -94,3 +94,5 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v18: 1092 full/530 focused passing assertions, one warning, zero failed assertions; 11/12 stages zero. Critical native objective and gradient failure with fixed associated variances confirmed; two free/fixed covariance fixtures PASS. Independent structural tail likelihood sampled-state PASS. See `local-verification-18.md`.
 - Centralize fixed-variance product and free-index metadata for native model-based transforms and score pullbacks. Guard standalone batch sampling for mixed fixed/free scales, export analytical diagnostic closures. New metadata regression tests; full native compile and numerical verification pending. Equality-label scale semantics and R stationarity still open.
+
+- Preflight source review: scope all C++ switch-local variables, guard the fixed-variance class against mapped-target objective and gradient mismatch at the native mode, and avoid evaluating sampler metadata in pure R fits. The v18 start-roundtrip test used a potentially underidentified three-indicator fixture; enlarge to five indicators. Local compilation and regression validation still required.

@@ -136,7 +136,8 @@ sample_params <- function(
 
   has_gcp <- length(attr(pt, "gcp_blocks")) > 0
   # Standalone batch sampler has no fixed-scale argument yet.
-  .mixed_covariance <- native_covariance_meta(pt, which(pt$free > 0L & !duplicated(pt$free)))$mixed
+  .mixed_covariance <- !is.null(native_theta_transforms) &&
+    native_covariance_meta(pt, which(pt$free > 0L & !duplicated(pt$free)))$mixed
   have_native_sampler_meta <- (
     !.mixed_covariance &&
     !is.null(native_theta_transforms) &&
