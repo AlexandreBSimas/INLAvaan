@@ -82,3 +82,29 @@ shared_covariance_chart <- function(z,interval,shape1=1,shape2=1) {
        score_z=2*(shape1-(shape1+shape2)*u),
        interior=(u>0 & u<1))
 }
+
+# Production support predicate: PSD, including exact deterministic rows.
+# The stricter diagnostic above intentionally flags singular active blocks.
+# No covariance is clipped or modified. Only roundoff-scale negative
+# eigenvalues of the standardized block are tolerated.
+scientific_covariance_ok <- function(A) {
+  A<-as.matrix(A)
+  if(nrow(A)!=ncol(A)||any(!is.finite(A)))return(FALSE)
+  v<-diag(A)
+  if(any(v<0))return(FALSE)
+  z<-which(v==0)
+  if(length(z)&&(any(A[z,,drop=FALSE]!=0)||any(A[,z,drop=FALSE]!=0)))return(FALSE)
+  k<-which(v>0)
+  if(!length(k))return(TRUE)
+  C<-sweep(sweep(A[k,k,drop=FALSE],1,sqrt(v[k]),"/"),2,sqrt(v[k]),"/")
+  tol<-64*.Machine$double.eps*max(1,length(k))
+  if(any(!is.finite(C))||max(abs(C-t(C)))>tol)return(FALSE)
+  C<-(C+t(C))/2
+  if(!is.null(tryCatch(chol(C),error=function(e)NULL)))return(TRUE)
+  min(eigen(C,symmetric=TRUE,only.values=TRUE)$values)>=-tol
+}
+
+scientific_lavmodel_support <- function(lavmodel) {
+  G<-lavmodel@GLIST
+  all(vapply(G[names(G)%in%c("theta","psi")],scientific_covariance_ok,logical(1)))
+}

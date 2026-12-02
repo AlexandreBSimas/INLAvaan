@@ -7,6 +7,7 @@ inlav_model_loglik <- function(
   lavcache = NULL
 ) {
   lavmodel_x <- lavaan::lav_model_set_parameters(lavmodel, x)
+  if(!scientific_lavmodel_support(lavmodel_x))return(-1e40)
   lavimplied <- lavaan::lav_model_implied(lavmodel_x)
   Sigma <- lavimplied$cov[[1]]
 
@@ -59,8 +60,13 @@ inlav_model_grad <- function(
   group_weight <- !(isTRUE(lavsamplestats@missing.flag) ||
                       lavmodel@estimator == "PML" || lavdata@nlevels > 1L)
   # Gradient of fit function F_ML (not loglik yet)
+  lavmodel_x <- lavaan::lav_model_set_parameters(lavmodel,x)
+  if(!scientific_lavmodel_support(lavmodel_x)) {
+    n<-if(lavmodel@ceq.simple.only&&!ceq_simple)lavmodel@nx.unco else length(x)
+    return(rep(NA_real_,n))
+  }
   grad_F <- lavaan___lav_model_gradient(
-    lavmodel = lavaan::lav_model_set_parameters(lavmodel, x),
+    lavmodel = lavmodel_x,
     GLIST = NULL,
     lavsamplestats = lavsamplestats,
     lavdata = lavdata,

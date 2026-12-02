@@ -111,3 +111,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v21: 1121 full/559 focused assertions pass; 12/12 constrained fits and 2/2 tied-GCP guard tests PASS; all nine stages zero. See `local-verification-21.md`. Correctness at selected states, not global support or constrained prior normalization.
 - New `R/scientific-covariance-support.R`: diagnostic actual covariance support (including structural zero rows), exact conditional feasible interval for one shared scientific covariance, experimental normalized conditional beta chart. Tests in `test-scientific-covariance-support.R`. No production prior/map replacement; local execution pending. Test legacy sparse GCP projection and group-order prior sensitivity separately from regression pass/fail. Preserve original GCP and PR.
+
+## v22 / next checkpoint
+
+- v22: 1143 full / 581 focused pass; all nine stages zero. Sparse GCP projected scientific matrices invalid in 32/49 grid cases. Both likelihoods accept installed indefinite residual covariance with positive implied covariance. Conditional interval and illustrative prior checks pass. See local-verification-22.md.
+- Add scientific PSD support predicates to native/R likelihood paths, preserve implied diagnostic, reject invalid VB nodes and flag incomplete marginal derivative stencils. Permit deterministic zero rows and PSD to numerical roundoff; no repair, no map/prior change. Local compilation and regressions pending. Posterior draw support and normalized joint constrained prior remain open.

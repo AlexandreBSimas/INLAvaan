@@ -34,6 +34,8 @@
 
 * Packed scientific covariance equality gradients passed 12 constrained model comparisons; tied GCP guard passed. Add internal covariance support diagnostics and an experimental one-coordinate feasible interval chart for constrained prior research. No default prior change.
 
+* Reproduce sparse GCP scientific covariance counterexample. Enforce scientific covariance support in likelihood evaluation and flag invalid correction nodes; local validation pending. GCP map unchanged, prior normalization and approximate draw support remain open.
+
 # INLAvaan 0.2.4
 
 ## New features

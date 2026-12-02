@@ -1,6 +1,7 @@
 // [[Rcpp::depends(RcppEigen)]]
 // [[Rcpp::plugins(openmp)]]
 #include <RcppEigen.h>
+#include <limits>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -82,13 +83,45 @@ inline MatrixXd missing_pattern_cov_from_record(const List& rec) {
   return matrix_from_flat(sample_cov_vals, sy_nrow, sy_ncol);
 }
 
-inline MatrixXd lisrel_implied_cov_group_impl(const List& group, const NumericVector& x_free) {
+// Scientific covariance support: reject negative variances and genuine
+// indefiniteness, allow deterministic zero rows and PSD singular blocks.
+// Scale by standard deviations to avoid scale-dependent eigen tolerances.
+// Fast path: positive Cholesky, with eigenvalues only for boundary cases.
+inline bool scientific_covariance_ok_cpp(const MatrixXd& A) {
+  if(A.rows()!=A.cols()||!A.allFinite())return false;
+  const int n=A.rows();
+  std::vector<int> active;
+  for(int i=0;i<n;++i) {
+    if(A(i,i)<0)return false;
+    if(A(i,i)==0) {
+      for(int j=0;j<n;++j)if(A(i,j)!=0||A(j,i)!=0)return false;
+    } else active.push_back(i);
+  }
+  const int k=active.size();
+  if(!k)return true;
+  const double tol=64.0*std::numeric_limits<double>::epsilon()*std::max(1,k);
+  MatrixXd C(k,k);
+  for(int j=0;j<k;++j)for(int i=0;i<k;++i) {
+    C(i,j)=(A(active[i],active[j])/std::sqrt(A(active[i],active[i])))/
+             std::sqrt(A(active[j],active[j]));
+  }
+  if(!C.allFinite()||(C-C.transpose()).cwiseAbs().maxCoeff()>tol)return false;
+  C=(0.5*(C+C.transpose())).eval();
+  Eigen::LLT<MatrixXd> llt(C);
+  if(llt.info()==Eigen::Success)return true;
+  Eigen::SelfAdjointEigenSolver<MatrixXd> eig(C,Eigen::EigenvaluesOnly);
+  return eig.info()==Eigen::Success&&eig.eigenvalues().allFinite()&&
+         eig.eigenvalues().minCoeff()>=-tol;
+}
+
+inline MatrixXd lisrel_implied_cov_group_impl(const List& group, const NumericVector& x_free, bool check_support=false) {
   List matrices = group["matrices"];
   const bool has_beta = as<bool>(group["has_beta"]);
 
   const MatrixXd lambda = reconstruct_free_matrix(matrices["lambda"], x_free);
   const MatrixXd theta = reconstruct_free_matrix(matrices["theta"], x_free);
   const MatrixXd psi = reconstruct_free_matrix(matrices["psi"], x_free);
+  if(check_support&&(!scientific_covariance_ok_cpp(theta)||!scientific_covariance_ok_cpp(psi)))return MatrixXd();
 
   MatrixXd eta_cov = psi;
   if (has_beta) {
@@ -707,8 +740,8 @@ inline bool build_twolevel_implied(
   const List cluster_stats = group["cluster_stats"];
   const List lp = cluster_stats["lp"];
 
-  const MatrixXd SigmaW = lisrel_implied_cov_group_impl(within, x_free);
-  const MatrixXd SigmaB = lisrel_implied_cov_group_impl(between, x_free);
+  const MatrixXd SigmaW = lisrel_implied_cov_group_impl(within, x_free,true);
+  const MatrixXd SigmaB = lisrel_implied_cov_group_impl(between, x_free,true);
   if (SigmaW.size() == 0 || SigmaB.size() == 0) {
     return false;
   }
@@ -1958,6 +1991,7 @@ inline bool lisrel_loglik_and_grad_group_impl(
   const MatrixXd lambda = reconstruct_free_matrix(matrices["lambda"], x_free);
   const MatrixXd theta  = reconstruct_free_matrix(matrices["theta"],  x_free);
   const MatrixXd psi    = reconstruct_free_matrix(matrices["psi"],    x_free);
+  if(!scientific_covariance_ok_cpp(theta)||!scientific_covariance_ok_cpp(psi))return false;
   MatrixXd nu, alpha, beta;
   MatrixXd Ainv;
   MatrixXd veta = psi;
@@ -2181,7 +2215,7 @@ List cpp_lisrel_loglik_and_grad(List model, NumericVector x_free) {
     double total_ll = 0.0;
     std::vector<double> gv(np, 0.0);
     if (!twolevel_loglik_and_grad_impl(model, xf, np, total_ll, gv)) {
-      return List::create(Named("loglik") = total_ll,
+      return List::create(Named("loglik") = -1e40,
                           Named("grad")   = NumericVector(np, NA_REAL));
     }
     NumericVector grad(gv.begin(), gv.end());
@@ -2217,7 +2251,7 @@ double cpp_lisrel_loglik(List model, NumericVector x_free) {
     double total = 0.0;
     for (int g = 0; g < groups.size(); ++g) {
       const double ll_g = lisrel_loglik_twolevel_group_impl(groups[g], x_free);
-      if (!R_finite(ll_g)) return -1e40;
+      if (!R_finite(ll_g)||ll_g<=-1e40) return -1e40;
       total += ll_g;
     }
     return total;
@@ -2236,7 +2270,7 @@ double cpp_lisrel_loglik(List model, NumericVector x_free) {
   for (int g = 0; g < groups.size(); ++g) {
     const List group = groups[g];
     if (group.containsElementNamed("loglik_x")) total -= as<double>(group["loglik_x"]);
-    const MatrixXd sigma = lisrel_implied_cov_group_impl(group, x_free);
+    const MatrixXd sigma = lisrel_implied_cov_group_impl(group, x_free,true);
     if (sigma.size() == 0) {
       return -1e40;
     }
@@ -2549,6 +2583,7 @@ inline double group_loglik_from_data(const GroupData_& gd,
   const MatrixXd lambda = reconstruct_from_spec(gd.specs[0], x_free);
   const MatrixXd theta  = reconstruct_from_spec(gd.specs[1], x_free);
   const MatrixXd psi    = reconstruct_from_spec(gd.specs[2], x_free);
+  if(!scientific_covariance_ok_cpp(theta)||!scientific_covariance_ok_cpp(psi))return -1e40;
 
   MatrixXd Ainv_l = MatrixXd::Identity(psi.rows(), psi.cols());
   MatrixXd eta_cov = psi;
@@ -2623,6 +2658,7 @@ inline bool group_loglik_grad_from_data(const GroupData_& gd,
   const MatrixXd lambda  = reconstruct_from_spec(gd.specs[0], x_free);
   const MatrixXd theta_m = reconstruct_from_spec(gd.specs[1], x_free);
   const MatrixXd psi     = reconstruct_from_spec(gd.specs[2], x_free);
+  if(!scientific_covariance_ok_cpp(theta_m)||!scientific_covariance_ok_cpp(psi))return false;
 
   MatrixXd Ainv = MatrixXd::Identity(psi.rows(), psi.cols());
   MatrixXd eta_cov  = psi;
@@ -2880,10 +2916,11 @@ inline BlockSpec_ extract_block_spec(const List& block) {
 }
 
 inline MatrixXd block_implied_cov(const BlockSpec_& bs,
-                                   const std::vector<double>& x_free) {
+                                   const std::vector<double>& x_free, bool check_support=false) {
   const MatrixXd lambda = reconstruct_from_spec(bs.specs[0], x_free);
   const MatrixXd theta  = reconstruct_from_spec(bs.specs[1], x_free);
   const MatrixXd psi    = reconstruct_from_spec(bs.specs[2], x_free);
+  if(check_support&&(!scientific_covariance_ok_cpp(theta)||!scientific_covariance_ok_cpp(psi)))return MatrixXd();
   MatrixXd eta_cov = psi;
   if (bs.has_beta) {
     const MatrixXd beta = reconstruct_from_spec(bs.specs[3], x_free);
@@ -2917,8 +2954,8 @@ inline MatrixXd block_implied_mean(const BlockSpec_& bs,
 inline bool build_twolevel_implied_cpp(const TwoLevelGroupData_& gd,
                                         const std::vector<double>& x_free,
                                         TwoLevelImplied_& out) {
-  const MatrixXd SigmaW = block_implied_cov(gd.within,  x_free);
-  const MatrixXd SigmaB = block_implied_cov(gd.between, x_free);
+  const MatrixXd SigmaW = block_implied_cov(gd.within,  x_free,true);
+  const MatrixXd SigmaB = block_implied_cov(gd.between, x_free,true);
   if (SigmaW.size() == 0 || SigmaB.size() == 0) return false;
   MatrixXd MuWm = block_implied_mean(gd.within,  x_free);
   MatrixXd MuBm = block_implied_mean(gd.between, x_free);
@@ -3571,11 +3608,17 @@ List cpp_marginals_batch(
     if (!apply_tr(theta, xf)) return 1e40;
     double total = 0.0;
     if (mb_twolevel) {
-      for (int g = 0; g < ng; ++g)
-        total -= twolevel_loglik_cpp(tgds[g], xf);
+      for (int g = 0; g < ng; ++g) {
+        const double v=twolevel_loglik_cpp(tgds[g],xf);
+        if(!std::isfinite(v)||v<=-1e40)return 1e40;
+        total-=v;
+      }
     } else {
-      for (int g = 0; g < ng; ++g)
-        total -= group_loglik_from_data(gds[g], xf);
+      for (int g = 0; g < ng; ++g) {
+        const double v=group_loglik_from_data(gds[g],xf);
+        if(!std::isfinite(v)||v<=-1e40)return 1e40;
+        total-=v;
+      }
     }
     if (!std::isfinite(total)) return 1e40;
     return total;
@@ -3586,7 +3629,7 @@ List cpp_marginals_batch(
                      double& fval, std::vector<double>& gval) -> bool {
     if (mb_twolevel) {
       std::vector<double> xf(n);
-      apply_tr(theta, xf);
+      if(!apply_tr(theta,xf))return false;
       double ll_total = 0.0;
       std::vector<double> gx_ll(n, 0.0);
       for (int g = 0; g < ng; ++g) {
@@ -3594,7 +3637,7 @@ List cpp_marginals_batch(
         if (!twolevel_loglik_grad_cpp(tgds[g], xf, n, gx_ll)) return false;
       }
       fval = -ll_total;
-      if (!R_finite(fval)) return false;
+      if (!R_finite(fval)||fval>=1e40) return false;
       gval.assign(n, 0.0);
       // Chain rule: d(neg_ll)/d(theta[i]) = -d(ll)/d(xf[i]) * d(xf[i])/d(theta[i])
       for (int i = 0; i < n; ++i) {
@@ -3730,6 +3773,7 @@ List cpp_marginals_batch(
 
     // ---- 1. gamma1j (shortcut central-diff) ---------------------------------
     double trace_Hz1 = 0.0;
+    bool stencil_ok=true;
     for (int kk = 0; kk < n_lchol_cols; ++kk) {
       std::vector<double> Lk(n);
       for (int i = 0; i < n; ++i) Lk[i] = Lchol_v[i + kk*n];
@@ -3741,8 +3785,7 @@ List cpp_marginals_batch(
       }
       double f_fwd, f_bwd;
       std::vector<double> g_fwd, g_bwd;
-      if (!neg_fg2(th_fwd, f_fwd, g_fwd)) continue;
-      if (!neg_fg2(th_bwd, f_bwd, g_bwd)) continue;
+      if (!neg_fg2(th_fwd, f_fwd, g_fwd)||!neg_fg2(th_bwd, f_bwd, g_bwd)) {stencil_ok=false;break;}
       for (int i = 0; i < n; ++i)
         trace_Hz1 += Lk[i] * (g_fwd[i] - g_bwd[i]);
     }
@@ -3761,18 +3804,18 @@ List cpp_marginals_batch(
       for (int i = 0; i < n; ++i)
         vHv_1 += vj[i] * (gfv[i] - gbv[i]);
       vHv_1 /= (2.0 * h_inner);
-    }
+    } else stencil_ok=false;
 
     // n_lchol_cols replaces n here: the trace bias correction uses the number
     // of effective free parameters (= n_marginals = ncol(L_chol))
-    gamma1_v[j] = -0.5 * (trace_Hz1 - n_lchol_cols) / delta_outer + 0.5 * (vHv_1 - 1.0) / delta_outer;
+    gamma1_v[j] = stencil_ok ? -0.5 * (trace_Hz1 - n_lchol_cols) / delta_outer + 0.5 * (vHv_1 - 1.0) / delta_outer : std::numeric_limits<double>::quiet_NaN();
 
     // ---- 2. Loglik scan ------------------------------------------------------
     for (int k = 0; k < K; ++k) {
       std::vector<double> th_k(n);
       for (int i = 0; i < n; ++i) th_k[i] = ts_v[i] + vj[i] * z_v[k];
       double lp_k = -neg_ll(th_k);   // +loglik
-      if (!std::isfinite(lp_k)) {
+      if (!std::isfinite(lp_k)||lp_k<=-1e40) {
         loglik_flat[j + k*n_marginals] = -1e40;
         continue;
       }
@@ -4868,8 +4911,10 @@ List cpp_vb_fg(
 
       // Loglik + gradient in x-space (m_full)
       std::vector<double> gx(m_full, 0.0);
+      bool valid=true;
       for (int g2 = 0; g2 < ng; ++g2)
-        group_loglik_grad_from_data(gds[g2], xf, m_full, ll, gx);
+        if(!group_loglik_grad_from_data(gds[g2],xf,m_full,ll,gx)){valid=false;break;}
+      if(!valid){f_vec[b]=-1e30;continue;}
 
       // Chain rule: gl_full in theta_full space
       std::vector<double> gl_full(m_full, 0.0);
@@ -4937,6 +4982,7 @@ List cpp_vb_fg(
       if (is_twolevel) {
         for (int g2 = 0; g2 < ng; ++g2)
           ll += twolevel_loglik_cpp(tgds[g2], xf);
+        if(!std::isfinite(ll)||ll<=-1e40){f_vec[b]=-1e30;continue;}
         const double h_fd = 1e-5;
         for (int i = 0; i < m_full; ++i) {
           std::vector<double> th_p = theta_b_r, th_m2 = theta_b_r;
@@ -4956,8 +5002,10 @@ List cpp_vb_fg(
         }
       } else {
         std::vector<double> gx(m_full, 0.0);
+        bool valid=true;
         for (int g2 = 0; g2 < ng; ++g2)
-          group_loglik_grad_from_data(gds[g2], xf, m_full, ll, gx);
+          if(!group_loglik_grad_from_data(gds[g2],xf,m_full,ll,gx)){valid=false;break;}
+        if(!valid){f_vec[b]=-1e30;continue;}
 
         for (int i = 0; i < m_full; ++i) {
           double chain;
@@ -5014,6 +5062,7 @@ List cpp_vb_fg(
       f_vec[b] = -1e30;
       continue;
     }
+    if(!std::isfinite(ll)||ll<=-1e40){f_vec[b]=-1e30;continue;}
     for (int j2 = 0; j2 < m_r; ++j2) gl_r[j2] += gpr[j2];
 
     f_vec[b] = ll + pr_lp;
@@ -5021,6 +5070,12 @@ List cpp_vb_fg(
       g_mat[b * m_r + j2] = gl_r[j2];
   }
 
+  // Invalid support or failed target evaluation invalidates this QMC
+  // estimate, rather than averaging a sentinel and zero derivative.
+  int invalid=0;
+  for(double v:f_vec)if(!std::isfinite(v)||v<=-1e30)++invalid;
+  if(invalid)return List::create(Named("f")=R_PosInf,
+      Named("g")=NumericVector(m_r,NA_REAL),Named("invalid_nodes")=invalid);
   // Average and negate
   double f_avg = 0.0;
   std::vector<double> g_avg(m_r, 0.0);

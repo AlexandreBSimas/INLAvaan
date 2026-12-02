@@ -271,7 +271,7 @@ inlavaan <- function(
       .nb_env$x  <- x_plain
       .nb_env$ll <- res[["loglik"]]
       g <- res[["grad"]]
-      if (anyNA(g) || any(!is.finite(g))) {
+      if (.nb_env$ll > -1e40 && (anyNA(g) || any(!is.finite(g)))) {
         g <- cpp_fast_grad(
           function(z) cpp_lisrel_loglik(native_backend_eval, z),
           x_plain
@@ -326,6 +326,7 @@ inlavaan <- function(
         lavcache
       )
     }
+    if(!is.finite(ll)||ll<=-1e40)return(-1e40)
     pld <- 0
     if (isTRUE(add_priors)) {
       # Always take in packed version
@@ -890,7 +891,9 @@ inlavaan <- function(
         lp_total <- 0
         for (b in seq_len(ns)) {
           thetab <- mu_new + Z[b, , drop = TRUE]
-          lp_total <- lp_total + joint_lp(thetab)
+          value<-joint_lp(thetab)
+          if(!is.finite(value)||value<=-1e40)return(Inf)
+          lp_total <- lp_total + value
         }
         -1 * (lp_total / ns)
       }
@@ -900,6 +903,8 @@ inlavaan <- function(
         lpgrad_total <- numeric(length(mu0))
         for (b in seq_len(ns)) {
           thetab <- mu_new + Z[b, , drop = TRUE]
+          value<-joint_lp(thetab)
+          if(!is.finite(value)||value<=-1e40)return(rep(NA_real_,length(eta)))
           lpgrad_total <- lpgrad_total + joint_lp_grad(thetab)
         }
         lpgrad_avg <- -1 * lpgrad_total / ns
@@ -1040,6 +1045,7 @@ inlavaan <- function(
         )
         loglik_scan_mat <- batch_res$loglik_scan
         gamma1_cpp <- batch_res$gamma1
+        if(any(!is.finite(gamma1_cpp)))stop("Marginal curvature stencil left valid covariance support; correction is not certified.")
         if (isTRUE(add_priors) && !has_gcp) {
           prior_scan <- cpp_prior_logdens_scan(
             .theta_star_prior, .Vscan_prior, z_ag,
@@ -1126,6 +1132,7 @@ inlavaan <- function(
         )
         loglik_scan_mat <- batch_res$loglik_scan  # m x K (loglik only)
         gamma1_cpp      <- batch_res$gamma1        # m-vector (includes prior correction)
+        if(any(!is.finite(gamma1_cpp)))stop("Marginal curvature stencil left valid covariance support; correction is not certified.")
 
         # Add exact prior log-density to the scan (C++ only computed loglik part)
         if (isTRUE(add_priors) && !has_gcp) {
