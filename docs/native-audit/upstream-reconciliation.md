@@ -66,3 +66,8 @@ Commit `9479b80c` implements the exact Gaussian row contraction given supplied m
 ### Checkpoint 3A acceptance and 3B candidate
 
 v34 accepted: 41/41 actual R assertions, exit 0, no errors/failures/warnings/skips; verified archive and pins recorded in implementation ledger. Proceed to exact LISREL scientific-coordinate moment jets. For T=(I-B)^(-1), T_i=T B_i T and T_ij=T_i B_j T+T_j B_i T (affine B). Set A=lambda T, Sigma=A psi A^T+theta_residual and mu=nu+A alpha; apply exact second-order matrix product rule. v35 introduces dense bounded reference implementation and fitted single-level row bridge with explicit lavaan moment/likelihood equality checks. Fixed-x excluded until derivative target checks; no theta/GCP chain-rule claim. Local validation pending. Native efficient implementation remains a subsequent gate.
+
+
+### Checkpoint 3B acceptance / 3C ordinary map candidate
+
+v35 accepted: 142/142 R assertions, all three groups, exit 0; verified archive and pins in ledger. v36 implements exact ordinary packed parameter map jet J=dx/dtheta and H_k=d²x_k/dtheta², using actual per-row inverse transform functions, product/sqrt rules and first-representative scientific output. Pull back likelihood score by J^T s and Hessian by J^T H_x J + sum_k s_k H_k; applies also to summed rows. Explicitly reject GCP blocks and multilevel; supported single-level LISREL bridge still excludes fixed-x. Dense reference memory screen, no production performance claim. Tests pending actual R execution; GCP sparse-fill/inverse/normalization derivatives, fitted equality/missingness and native acceleration remain open.

@@ -60,6 +60,8 @@
 
 * The internal Gaussian pointwise derivative kernel passed v34 (41/41 assertions). Add a bounded scientific-coordinate LISREL moment derivative reference and fitted row bridge; local validation pending. No unconstrained-coordinate derivative or public predictive API claim.
 
+* Scientific-coordinate LISREL moment derivatives passed v35 (142/142 assertions). Add exact ordinary packed-coordinate likelihood score/Hessian pullback reference, including covariance scaling and representative equality semantics; local validation pending. GCP second derivatives and public predictive API remain pending.
+
 # INLAvaan 0.2.4
 
 ## New features
