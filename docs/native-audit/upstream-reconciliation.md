@@ -24,3 +24,28 @@ v30 multigroup simulations and raw comparison label PASS; evidence method experi
 ## Checkpoint 2: predictive scoring foundation
 
 Checkpoint 1 accepted in v31. Implement internal pointwise factorization and quadratic predictive integral primitives before integrating upstream LOO/WAIC. Grouped missing-pattern likelihood and complete fixed-x subtraction must sum to fitted target at every checked state. No-meanstructure factorization is not a deletion target; upstream centring/deletion convention needs explicit study. Reject unsupported weights, multilevel, conditional.x, PML and fixed-x FIML. Distinguish Gaussian surrogate existence from exact predictive accuracy. Future work: analytical score and Hessian transfer, native batch implementation, small independent refits, cluster likelihood decomposition, public API and tests.
+
+### Checkpoint 2 acceptance — v32 plus targeted v33 (2026-12-02)
+
+- v32 archive `inlavaan-local-results-20261202T200454Z-23186.zip`, SHA256 `ee4488849addbb1f344f4758b59c71846805444bee5ac203efe6f11c9c190877`, candidate `6541c929707e27528328b206571d57f6a89a0e18`: seven of nine stages passed, with a common focused/full quadrature-oracle error; full 1254 and focused 690 assertions passed, no failed assertions or warnings, two optional full skips. Seven row fixtures at three states each and the independent quadratic fixture passed. Max summed likelihood discrepancy 3.18323145620525e-12; max row discrepancy 7.105427357601e-15; independent quadratic integration discrepancy 4.44089209850063e-16. Preserve original failed oracle (separate exponentiation, Inf * 0).
+- Test-only repair `fb69492bb3e30d190ce2c2f285521d01442fac83`; only test-predictive-row-audit.R changed, no implementation or statistical target changes. v33 archive `INLAvaan-v33-20261202T201102Z.zip`, SHA256 `174cfff99c574f467f32ab85b370b14acdd5dfd9ff767343948ba20fb7a4686e`. ZIP CRC and all 8 manifest hashes verified, no unlisted substantive entries (macOS AppleDouble metadata excluded). Both pins match; corrected test blob `7a5e96a936c30e697194eed0460df6925db5a9bd` matches both archive and GitHub. R 4.6.1, lavaan 0.7-3, testthat 3.3.2, arm64 macOS.
+- Targeted replay passed all 14 assertions (8 quadratic, 6 row factorization), zero failures, errors, warnings or skips, 0.022 + 0.175 s test runtime. Wrapper exit 1 is preserved: final assertion incorrectly required sum(d$passed)==13, rather than 14. The complete corrected test results and log establish the scoped acceptance; no rerun of this wrapper or already accepted v32 experiments is warranted.
+- Decision: accept internal row factorization and Gaussian quadratic integral primitives within tested scope, not full upstream parity, native pointwise derivatives, original-posterior predictive accuracy or public LOO/WAIC. Do not claim a fresh clean full-suite run on the repaired commit. No rebase or original PR changes.
+
+### Checkpoint 3 design — exact pointwise derivatives (not implemented or validated)
+
+For each observed pattern use Sigma=L L^T, z=L^{-1}(y-mu), a_i=L^{-1} mu_i, B_i=L^{-1} Sigma_i L^{-T}, with analogous a_ij and B_ij for second derivatives in the fitted theta coordinates. The normalized Gaussian log likelihood has score
+
+    s_i = a_i^T z + (z^T B_i z - tr(B_i))/2
+
+and signed observed Hessian
+
+    H_ij = a_ij^T z - a_i^T a_j
+           - a_i^T B_j z - a_j^T B_i z
+           + tr(B_i B_j)/2
+           - z^T (B_i B_j + B_j B_i) z/2
+           + (z^T B_ij z - tr(B_ij))/2.
+
+This is the chain-rule target, not a Gauss-Newton or Fisher approximation. Transfer the existing scientific moment derivatives and exact theta map (including GCP second derivatives and equality packing), rather than changing prior coordinates. For complete fixed-x the empirical covariate marginal used by the checked factorization is parameter-independent; verify that premise and summed derivatives before accepting. Missing patterns require restriction before factorization; centered rows remain a fitted-likelihood factorization, not case deletion. Empty observed pattern contributes zero. Do not add prior/Jacobian terms to individual likelihoods.
+
+Gate: test a nonlinear moment map with independent finite differences and mixed directions; then compare per-case score/Hessian and their sums with independently evaluated fitted likelihood derivatives for ordinary and GCP CFA, multigroup equalities, FIML and fixed/random-x. Check multiple step sizes and off-mode points, signed Hessian (no clipping), symmetry, and exact case ordering. Only after validation, implement batched native contractions with one Cholesky per pattern, reusable whitened moments, and streamed row batches (avoid an N*p*p tensor where possible). Measure runtime/memory. Public LOO/WAIC additionally requires deletion-target semantics, independent refits and posterior predictive reference accuracy, especially near nonintegrable quadratic tails.
