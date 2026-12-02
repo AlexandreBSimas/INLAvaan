@@ -126,3 +126,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v24: 1161 full/597 focused pass, zero failures/errors/warnings. Missing-data reference estimates had negative latent variances; valid-state comparisons agree. Both ordinary multigroup fits recover interior stationarity, original GCP alternatives remain REVIEW. See `local-verification-24.md`.
 - Correct off-diagonal parameter classification using actual group-specific variance rows rather than std.lv/std.ov flags alone. Preserve GCP and correlation-coordinate priors; fixed off-diagonals remain scientific values. New tests in `test-actual-covariance-types.R`; numerical verification pending. Prior v24 mode values on affected maps are not corrected-target references. No new MCMC runs.
+
+## v25 / next checkpoint
+
+- v25: all nine stages pass, 1168 full/604 focused passing assertions, all six mapping and twelve fit cases PASS, including previously failing GCP multigroup configurations. See `local-verification-25.md`.
+- New `R/scientific-posterior-sampling.R`: scientific covariance support checks from packed lavaan matrix metadata, exact-count conditional carrier sampling and PSD Gaussian generation; no covariance projection. Wire native/R/grid sampling and retained-draw base summaries when rejection observed; internal rejection diagnostics. This is a conditional approximation, not exact posterior or normalized evidence; prior support/normalization and other predictive paths remain open. Tests pending local execution.

@@ -246,13 +246,8 @@ sample_latent_from_model <- function(x_row, lavmodel, strict = FALSE) {
 
     mu_eta <- as.numeric(IminB_inv %*% alpha)
     Phi <- IminB_inv %*% Psi %*% t(IminB_inv)
-    chol_Phi <- if (strict) {
-      t(chol(Phi)) # nocov - error propagates if non-PD
-    } else {
-      tryCatch(t(chol(Phi)), error = function(e) t(chol(make_pd(Phi))))
-    }
-
-    eta <- mu_eta + as.numeric(chol_Phi %*% stats::rnorm(length(mu_eta)))
+    if(!scientific_covariance_ok(Psi))stop("Invalid latent disturbance covariance")
+    eta <- mu_eta + scientific_gaussian_noise(Phi)
     names(eta) <- colnames(Psi)
     eta_list[[g]] <- eta
   }
@@ -279,12 +274,7 @@ sample_observed_from_model <- function(x_row, eta, lavmodel, strict = FALSE) {
     }
 
     mu_y <- as.numeric(Lambda %*% eta_g + nu)
-    chol_Theta <- if (strict) {
-      t(chol(Theta)) # nocov - error propagates if non-PD
-    } else {
-      tryCatch(t(chol(Theta)), error = function(e) t(chol(make_pd(Theta))))
-    }
-    y <- mu_y + as.numeric(chol_Theta %*% stats::rnorm(length(mu_y)))
+    y <- mu_y + scientific_gaussian_noise(Theta)
     names(y) <- rownames(Lambda)
     y_list[[g]] <- y
   }
@@ -543,6 +533,11 @@ sampling_impl <- function(
   xnames <- pt$names[pt$free > 0 & !duplicated(pt$free)]
   lavmodel <- int$lavmodel
 
+  if (!isTRUE(prior) && !is.null(samp$support) &&
+      samp$support$rejected>0L && !isTRUE(silent))
+    cli_inform("Posterior carrier: {samp$support$rejected} of {samp$support$proposed} proposals rejected by scientific covariance support.")
+  if(ncol(samp$theta_samp)!=length(xnames) && lavmodel@ceq.simple.only)
+    samp$theta_samp<-samp$theta_samp[,!duplicated(pt$free[pt$free>0L]),drop=FALSE]
   colnames(samp$x_samp) <- xnames
   colnames(samp$theta_samp) <- xnames
 

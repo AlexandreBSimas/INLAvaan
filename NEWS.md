@@ -40,6 +40,8 @@
 
 * Support-aware optimization restored the regression suite and resolved two stalled ordinary multigroup fits. Correct group-specific covariance classification under std.lv/std.ov when the associated variances are not both fixed to one. Local validation pending; two GCP alternative fits still under review.
 
+* Actual group-specific covariance classification passed all 12 ordinary/GCP native/R fits. Add bounded support-conditioned posterior carrier sampling, retained-draw summaries and PSD generative noise without covariance projection. Local validation pending; evidence normalization unchanged.
+
 # INLAvaan 0.2.4
 
 ## New features

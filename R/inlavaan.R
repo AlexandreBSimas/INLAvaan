@@ -1351,9 +1351,12 @@ inlavaan <- function(
   dimnames(vcov_x) <- list(parnames, parnames)
   timing <- add_timing(timing, "sampling")
 
-  if (marginal_method == "sampling") {
+  support_conditioned <- samp$support$rejected>0L
+  if (marginal_method == "sampling" || support_conditioned) {
     postmargres <- post_marg_sampling(x_samp)
   }
+  if(support_conditioned && isTRUE(verbose))
+    cli_alert_info("Posterior carrier: {samp$support$rejected} of {samp$support$proposed} proposals rejected by scientific covariance support; summaries use retained draws.")
 
   summ <- do.call(
     "rbind",
@@ -1376,7 +1379,7 @@ inlavaan <- function(
   summ$Prior <- pt$prior[PTFREEIDX]
 
   ## ----- Sampling for covariances and defined params -------------------------
-  if (sum(pt$free > 0 & grepl("cov", pt$mat)) > 0) {
+  if (!support_conditioned && sum(pt$free > 0 & grepl("cov", pt$mat)) > 0) {
     if (marginal_method == "sampling") {
       # Already covered by post_marg_sampling above
     } else {
@@ -1401,7 +1404,7 @@ inlavaan <- function(
   # post_marg uses ginv (identity for GCP), which reports raw GCP theta values
   # instead of actual correlations. For "psi_cov" GCP params, the covariance
   # section above already corrects this; here we handle "psi_cor" GCP params.
-  if (length(attr(pt, "gcp_blocks")) > 0) {
+  if (!support_conditioned && length(attr(pt, "gcp_blocks")) > 0) {
     gcp_cor_pt_idx <- unlist(lapply(attr(pt, "gcp_blocks"), `[[`, "pt_cor_idx"))
     is_cor <- grepl("_cor$", pt$mat[gcp_cor_pt_idx])
     gcp_cor_pt_idx <- gcp_cor_pt_idx[is_cor]
@@ -1523,6 +1526,8 @@ inlavaan <- function(
     vcov_x = vcov_x,
     approx_data = approx_data,
     nsamp = nsamp,
+    posterior_support = samp$support,
+    posterior_summary_source = if(support_conditioned || marginal_method=="sampling") "retained_draws" else "analytic_and_sampled_marginals",
     pdf_data = pdf_data,
     mloglik = mloglik,
     partable = pt,

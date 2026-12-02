@@ -42,7 +42,7 @@ summarise_samples <- function(y) {
 #   $theta_samp  - nsamp x m matrix in the internal (theta) parameterisation
 #   $x_samp      - nsamp x p matrix in the lavaan (x) parameterisation
 # ---------------------------------------------------------------------------
-sample_params <- function(
+sample_params_unchecked <- function(
   theta_star,
   Sigma_theta,
   method,
@@ -61,15 +61,11 @@ sample_params <- function(
     x_list <- lapply(seq_len(nrow(theta_mat)), function(i) {
       tryCatch(
         pars_to_x(theta_mat[i, ], pt = pt, compute_jac = FALSE),
-        error = function(e) rep(NA_real_, ncol(theta_mat))
+        error = function(e) rep(NA_real_, length(unique(pt$free[pt$free>0L])))
       )
     })
     x_mat <- do.call(rbind, x_list)
-    valid <- stats::complete.cases(x_mat)
-    list(
-      theta = theta_mat[valid, , drop = FALSE],
-      x = x_mat[valid, , drop = FALSE]
-    )
+    list(theta=theta_mat,x=x_mat)
   }
 
   align_approx_data <- function(approx_data, theta_star, Sigma_theta, R_use) {
@@ -245,8 +241,8 @@ sample_params <- function(
           sx <- safe_theta_to_x(theta)
           theta <- sx$theta
           x <- sx$x
-          colnames(theta) <- names(theta_star)
-          colnames(x) <- names(theta_star)
+          if(length(names(theta_star))==ncol(theta))colnames(theta)<-names(theta_star)
+          if(length(names(theta_star))==ncol(x))colnames(x)<-names(theta_star)
           return(list(theta_samp = theta, x_samp = x))
         }
       }
@@ -257,15 +253,11 @@ sample_params <- function(
   Lt <- chol(R_use)
   z_raw <- matrix(rnorm(nsamp * m), nrow = nsamp)
   z <- z_raw %*% Lt
-  u <- apply(z, 2, pnorm)
-  if (!is.matrix(u)) {
-    u <- matrix(u, nrow = 1)
-  } # nocov – nsamp == 1 edge case
+  u <- matrix(pnorm(z),nrow=nsamp,ncol=m)
 
   # Use marginals to get theta
   if (method == "sampling") {
-    D <- diag(sqrt(diag(Sigma_theta)))
-    theta <- t(D %*% qnorm(t(u)) + theta_star)
+    theta <- sweep(sweep(z,2,sqrt(diag(Sigma_theta)),"*"),2,theta_star,"+")
   } else {
     if (method == "skewnorm") {
       approx_data_use <- align_approx_data(
@@ -729,4 +721,16 @@ get_thetaparamerization_deltas <- function(x_samp, lavmodel) {
   })
 
   apply(delta_samp, 1, summarise_samples)
+}
+
+# All production posterior parameter draws pass through one support gate,
+# including native, R copula, Gaussian and discrete-grid carriers.
+sample_params <- function(theta_star,Sigma_theta,method,approx_data,pt,lavmodel,
+  nsamp=1000,R_star=NULL,integration_data=NULL,native_theta_transforms=NULL,
+  cov_var_idx1=NULL,cov_var_idx2=NULL,nthreads=1L) {
+  check<-scientific_draw_support_checker(lavmodel)
+  draw<-function(n)sample_params_unchecked(theta_star,Sigma_theta,method,
+    approx_data,pt,lavmodel,n,R_star,integration_data,native_theta_transforms,
+    cov_var_idx1,cov_var_idx2,nthreads)
+  support_conditioned_draws(draw,check,nsamp)
 }
