@@ -14,7 +14,7 @@
 #'
 #'   - **npar**: Number of free parameters.
 #'   - **Marg.Loglik**: Approximated marginal log-likelihood.
-#'   - **logBF**: Natural-log Bayes factor relative to the best model.
+#'   - **logBF**: Legacy raw log-integral difference relative to the best model; not a normalized Bayes factor unless prior masses and target normalizations agree.
 #'   - **DIC** / **pD**: Deviance Information Criterion and effective number
 #'     of parameters (when `test != "none"` was used during fitting).
 #'
@@ -184,6 +184,7 @@ compare_impl <- function(
   rownames(out) <- NULL
   attr(out, "fit_measures_used") <- !is.null(fit.measures)
   attr(out, "baseline_name") <- modnames[1]
+  attr(out, "evidence_normalization") <- "raw joint integrals; scientific prior normalization not applied"
   class(out) <- c("compare.inlavaan_internal", class(out))
   out
 }
@@ -191,6 +192,7 @@ compare_impl <- function(
 #' @exportS3Method print compare.inlavaan_internal
 print.compare.inlavaan_internal <- function(x, ...) {
   cat("Bayesian Model Comparison (INLAvaan)\n")
+  cat("Raw approximate joint integrals: logBF column is not normalized; see scientific_evidence().\n")
   if (isTRUE(attr(x, "fit_measures_used"))) {
     cat("Baseline model:", attr(x, "baseline_name"), "\n\n")
   } else {

@@ -78,7 +78,22 @@ setMethod(
     lavmodel <- int$lavmodel
 
     xnames <- pt$names[pt$free > 0 & !duplicated(pt$free)]
-    n <- if (is.null(sample.nobs)) object@SampleStats@ntotal else sample.nobs
+    ng <- lavmodel@ngroups
+    if(is.null(sample.nobs)) {
+      n <- as.integer(unlist(object@SampleStats@nobs))
+    } else {
+      if(!length(sample.nobs)%in%c(1L,ng) ||
+         any(!is.finite(sample.nobs)|sample.nobs<1|sample.nobs!=floor(sample.nobs)))
+        stop("sample.nobs must give one positive integer per group or a scalar")
+      n <- rep_len(as.integer(sample.nobs),ng)
+    }
+    if(length(n)!=ng)stop("Cannot recover group sample sizes")
+    packed_theta <- function(samp) {
+      if(ncol(samp$theta_samp)!=length(xnames)&&lavmodel@ceq.simple.only)
+        samp$theta_samp<-samp$theta_samp[,!duplicated(pt$free[pt$free>0L]),drop=FALSE]
+      stopifnot(ncol(samp$theta_samp)==length(xnames))
+      samp
+    }
 
     # Draw a generous batch of parameters upfront
     oversample <- nsim * 5L
@@ -87,6 +102,7 @@ setMethod(
     } else {
       samp <- sample_params_posterior(int, oversample, samp_copula)
     }
+    samp <- packed_theta(samp)
     colnames(samp$x_samp) <- xnames
     colnames(samp$theta_samp) <- xnames
 
@@ -107,6 +123,7 @@ setMethod(
         } else {
           samp <- sample_params_posterior(int, oversample, samp_copula)
         }
+        samp <- packed_theta(samp)
         colnames(samp$x_samp) <- xnames
         colnames(samp$theta_samp) <- xnames
         idx <- 1L
@@ -120,6 +137,7 @@ setMethod(
         lavmodel,
         as.numeric(x_draw)
       )
+      if(!scientific_lavmodel_support(lavmodel_x))next
       implied <- lavaan::lav_model_implied(lavmodel_x)
 
       all_pd <- TRUE
@@ -140,7 +158,7 @@ setMethod(
 
       # Generate data via lavaan's simulateData using the partable
       pt_sim <- lavaan::lav_partable_complete(lavaan::partable(object))
-      pt_sim$est[pt_sim$free > 0] <- as.numeric(x_draw)
+      pt_sim$est[pt_sim$free > 0] <- as.numeric(x_draw)[pt_sim$free[pt_sim$free > 0]]
 
       dat <- tryCatch(
         lavaan::simulateData(pt_sim, sample.nobs = n),

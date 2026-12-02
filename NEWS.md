@@ -48,6 +48,8 @@
 
 * Scientific prior sampling passed ten configurations including nonchordal GCP. Add native batched support checking and opt-in `scientific_evidence()` diagnostic for prior mass normalization of the existing approximate joint integral; default fit measures unchanged. Local validation pending.
 
+* Native batch support checker and opt-in evidence normalization passed v29. Begin selective upstream reconciliation: distinguish raw log joint integral from plug-in ML likelihood, provide deviance, fix multigroup simulation group sizes and packed equalities, and label legacy raw logBF comparisons. Local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features
