@@ -89,3 +89,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 - v17: archive verified; 1079 full/517 focused pass, one names-only assertion failure, one postprocessing scoping failure. All profile corrections REVIEW; no matched-accuracy speedup. Old loading 6 SD discrepancy is compatible with very large old-chain MCSE, not proof of reference convergence. See `local-verification-17.md`.
 - Fix names-only test; correct free covariance initialization to correlation scale, leave fixed covariance entries on scientific scale, correct inverse tanh second derivative and preserve sparse Jacobian matrix shape. New `test-covariance-start-audit.R`. Local validation pending. Native one-fixed-variance scaling and equality-index issues remain open; do not claim complete covariance support.
 - Resume interrupted independent structural tail audit and expanded continuous transform checks; no repeat of completed profile or MCMC experiments. Retain all negative results and original PR.
+
+## v18 / next checkpoint
+
+- v18: 1092 full/530 focused passing assertions, one warning, zero failed assertions; 11/12 stages zero. Critical native objective and gradient failure with fixed associated variances confirmed; two free/fixed covariance fixtures PASS. Independent structural tail likelihood sampled-state PASS. See `local-verification-18.md`.
+- Centralize fixed-variance product and free-index metadata for native model-based transforms and score pullbacks. Guard standalone batch sampling for mixed fixed/free scales, export analytical diagnostic closures. New metadata regression tests; full native compile and numerical verification pending. Equality-label scale semantics and R stationarity still open.

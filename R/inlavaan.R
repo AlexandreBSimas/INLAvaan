@@ -233,22 +233,10 @@ inlavaan <- function(
   # Cache partable for prior logdens and grad
   prior_cache <- prepare_priors_for_optim(pt)
   if (!is.null(native_backend)) {
-    .parstart_native <- pt$parstart[PTFREEIDX]
-    .x_pre <- pars_to_x(.parstart_native, pt)
-    .jcb_pre <- attr(.x_pre, "jcb_mat")
-    cov_var_idx1_pre <- integer(m)
-    cov_var_idx2_pre <- integer(m)
-    if (!is.null(.jcb_pre) && nrow(.jcb_pre) > 0L) {
-      for (.ci in unique(.jcb_pre[, 2L])) {
-        .rows <- which(.jcb_pre[, 2L] == .ci)
-        if (length(.rows) >= 2L) {
-          cov_var_idx1_pre[.ci] <- .jcb_pre[.rows[1L], 1L]
-          cov_var_idx2_pre[.ci] <- .jcb_pre[.rows[2L], 1L]
-        }
-      }
-    }
-    native_backend$cov_var_idx1 <- cov_var_idx1_pre
-    native_backend$cov_var_idx2 <- cov_var_idx2_pre
+    .covmeta <- native_covariance_meta(pt, PTFREEIDX)
+    native_backend$cov_var_idx1 <- .covmeta$a
+    native_backend$cov_var_idx2 <- .covmeta$b
+    native_backend$cov_fixed_scale <- .covmeta$scale
     native_backend$gcp_blocks <- gcp_native_blocks_from_pt(pt)
     native_backend$prior_cpp <- if (isTRUE(add_priors)) list(
       free_id0 = as.integer(prior_cache$free_id - 1L),
@@ -666,19 +654,8 @@ inlavaan <- function(
     if (!is.null(native_backend)) {
       # Compute covariance-param Jacobian indices so the Hessian uses the
       # same parameterisation as joint_lp_grad (sd1*sd2 correction for PSI cov).
-      .hs_x <- pars_to_x(theta_star, pt)
-      .hs_jcb <- attr(.hs_x, "jcb_mat")
-      .cov_var_idx1_hs <- integer(m)
-      .cov_var_idx2_hs <- integer(m)
-      if (!is.null(.hs_jcb) && nrow(.hs_jcb) > 0L) {
-        for (.ci in unique(.hs_jcb[, 2L])) {
-          .rows <- which(.hs_jcb[, 2L] == .ci)
-          if (length(.rows) >= 2L) {
-            .cov_var_idx1_hs[.ci] <- .hs_jcb[.rows[1L], 1L]
-            .cov_var_idx2_hs[.ci] <- .hs_jcb[.rows[2L], 1L]
-          }
-        }
-      }
+      .cov_var_idx1_hs <- .covmeta$a
+      .cov_var_idx2_hs <- .covmeta$b
       H_neg <- cpp_lisrel_hessian_theta(
         native_backend,
         theta_star,
@@ -794,23 +771,8 @@ inlavaan <- function(
 
   ## ----- Pre-compute covariance jacobian indices (needed by VB + marginals) --
   if (!is.null(native_backend)) {
-    .ts_pre <- pars_to_x(theta_star, pt)
-    .jcb_pre <- attr(.ts_pre, "jcb_mat")
-    if (!is.null(.jcb_pre) && nrow(.jcb_pre) > 0) {
-      .cov_th <- unique(.jcb_pre[, 2L])
-      cov_var_idx1 <- integer(m)
-      cov_var_idx2 <- integer(m)
-      for (.ci in .cov_th) {
-        .rows <- which(.jcb_pre[, 2L] == .ci)
-        if (length(.rows) >= 2L) {
-          cov_var_idx1[.ci] <- .jcb_pre[.rows[1L], 1L]
-          cov_var_idx2[.ci] <- .jcb_pre[.rows[2L], 1L]
-        }
-      }
-    } else {
-      cov_var_idx1 <- integer(m)
-      cov_var_idx2 <- integer(m)
-    }
+    cov_var_idx1 <- .covmeta$a
+    cov_var_idx2 <- .covmeta$b
   }
 
   ## ----- Resolve effective core count (needed by VB + marginals) ------------
@@ -1506,7 +1468,9 @@ inlavaan <- function(
     timing = timing[-1], # remove start.time
     visual_debug = visual_debug,
     vb = vb,
-    joint_lp = joint_lp
+    joint_lp = joint_lp,
+    joint_lp_grad = joint_lp_grad,
+    joint_lp_grad_vectorised = joint_lp_grad_vectorised
   )
   class(out) <- "inlavaan_internal"
 

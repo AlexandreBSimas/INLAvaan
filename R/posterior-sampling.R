@@ -135,7 +135,10 @@ sample_params <- function(
   R_use <- if (method == "skewnorm" && !is.null(R_star)) R_star else R
 
   has_gcp <- length(attr(pt, "gcp_blocks")) > 0
+  # Standalone batch sampler has no fixed-scale argument yet.
+  .mixed_covariance <- native_covariance_meta(pt, which(pt$free > 0L & !duplicated(pt$free)))$mixed
   have_native_sampler_meta <- (
+    !.mixed_covariance &&
     !is.null(native_theta_transforms) &&
       !is.null(cov_var_idx1) &&
       !is.null(cov_var_idx2) &&

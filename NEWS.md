@@ -26,6 +26,8 @@
 
 * Correct covariance initialization on the unrestricted scale, preserve fixed covariance starts, and use the exact second derivative of the inverse correlation transform. Local validation pending. Full-target profile correction remains experimental and did not meet production accuracy gates.
 
+* Correct native covariance scaling when either associated variance is fixed, including model-based derivatives. Use R coordinate mapping for affected standalone posterior sampling paths until native sampler support is verified. Local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features

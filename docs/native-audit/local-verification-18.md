@@ -1,0 +1,9 @@
+# Local verification 18 — 2026-12-02
+
+Candidate 18c17082eb816834ed6ce68818696794115cf4a4. Archive inlavaan-local-results-20261202T083540Z-63881.zip SHA256 44f1375a0f63451daa35431b5571a1bded70a1e753c7651decd50fb548b01eb6. CRC and all 43 manifest entries pass. Full 1092 / focused 530 passing assertions, zero failures/errors, one warning in both suites, two optional skipped cases in full plus legacy files. Nine model/four initialization PASS. 11/12 stages zero; covariance audit REVIEW.
+
+Native free nonunit objective gap 5.593392e-10, scaled score 5.685045e-8, stationarity 6.002665e-6; fixed nonzero covariance gap 9.094947e-13, score 8.530378e-8, stationarity 7.703012e-6. One fixed variance: objective gap 1927.338811, score .999774209, numerical stationarity 4427.878220; both fixed: 1345.361739, .999629443, 2697.640777. Clear correctness failures, despite native convergence. R objectives exact to reported precision and scaled score gaps 8.12e-8–1.08e-7; stationarity .001335–.007156 exceeds gate. Off-mode analytic gradient unavailable in internal output; previous run cannot certify off-mode derivatives.
+
+Structural tail audit completes: ten selected states from old/interwoven chain including loading6 5.97626; 40 native/independent GH81/121/161/201 evaluations, max absolute gap 4.206413e-12; max independent161/201 gap 1.606245e-7. PASS_SAMPLED_STATES only; structural posterior reference remains REVIEW. No new MCMC needed.
+
+Next: central fixed-variance scaling metadata and guarded chain rule in model-based native paths (optimizer, Hessian, batch marginal and VB); standalone posterior sampler uses R coordinate mapping for any free covariance with fixed associated variance until its interface is extended. Export analytical diagnostic closures. Native verification pending; packed/repeated covariance label semantics remain open. Preserve failures and original PR.

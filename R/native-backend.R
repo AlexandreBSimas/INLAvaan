@@ -492,6 +492,36 @@ native_lisrel_build_options <- function(lavargs, meanstructure = FALSE) {
   opt
 }
 
+# Covariance transform metadata in native packed free-row order.
+# Fixed variances contribute their actual standard deviations; only free
+# variances generate chain-rule indices. Never infer from derivative rows.
+native_covariance_meta <- function(pt, rows) {
+  n<-length(rows);a<-b<-integer(n);scale<-rep(1,n);mixed<-FALSE
+  group<-if("level" %in% names(pt))pt$level else pt$group
+  for(h in seq_along(rows)) {
+    j<-rows[h]
+    if(!pt$mat[j] %in% c("theta_cov","psi_cov"))next
+    ij<-vapply(c(pt$lhs[j],pt$rhs[j]),function(v) {
+      i<-which(pt$op=="~~"&pt$lhs==v&pt$rhs==v&group==group[j])
+      if(length(i)!=1L)stop("Ambiguous covariance variance row")
+      i
+    },integer(1))
+    for(k in 1:2) {
+      i<-ij[k]
+      if(pt$free[i]>0L) {
+        f<-match(pt$free[i],pt$free[rows])
+        if(is.na(f))stop("Missing free variance coordinate")
+        if(k==1L)a[h]<-f else b[h]<-f
+      } else {
+        v<-pt$ginv[[i]](pt$parstart[i])
+        if(!is.finite(v)||v<=0)stop("Free covariance requires positive fixed variance")
+        scale[h]<-scale[h]*sqrt(v);mixed<-TRUE
+      }
+    }
+  }
+  list(a=a,b=b,scale=scale,mixed=mixed)
+}
+
 native_lisrel_theta_transforms <- function(pt, ptfreeidx) {
   mats <- pt$mat[ptfreeidx]
   transforms <- integer(length(ptfreeidx))

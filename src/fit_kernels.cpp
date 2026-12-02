@@ -380,12 +380,32 @@ inline GcpBlockEvalCpp eval_gcp_block_cpp(const VectorXd& theta_blk, const GcpBl
   return out;
 }
 
+// Fixed variance factors are stored separately from free indices.
+// Zero indices mean no derivative with respect to that variance.
+inline std::vector<double> extract_cov_scale_cpp(const List& model, int n) {
+  std::vector<double> s(n,1.0);
+  if(model.containsElementNamed("cov_fixed_scale")) {
+    NumericVector v=model["cov_fixed_scale"];
+    if(v.size()!=n) stop("Invalid fixed covariance scale length");
+    for(int i=0;i<n;++i) {
+      if(!std::isfinite(v[i])||v[i]<=0) stop("Invalid fixed covariance scale");
+      s[i]=v[i];
+    }
+  }
+  return s;
+}
+template<class T>
+inline double cov_sd_product(const T& theta,int a,int b,double fixed) {
+  return fixed*std::exp(.5*((a>0?theta[a-1]:0.0)+(b>0?theta[b-1]:0.0)));
+}
+
 inline bool theta_to_x_gcp_cpp(
     const std::vector<double>& theta,
     const std::vector<int>& transforms,
     const std::vector<int>& cov_var_idx1,
     const std::vector<int>& cov_var_idx2,
     const std::vector<GcpBlockCpp>& gcp_blocks,
+    const std::vector<double>& cov_scale,
     std::vector<double>& x_free,
     std::vector<GcpBlockEvalCpp>* gcp_eval = nullptr
 ) {
@@ -395,14 +415,8 @@ inline bool theta_to_x_gcp_cpp(
     switch (transforms[i]) {
       case 1: x_free[i] = std::exp(theta[i]); break;
       case 2:
-        if (cov_var_idx1[i] > 0) {
-          const double rho = std::tanh(theta[i]);
-          const double sd1 = std::sqrt(std::exp(theta[cov_var_idx1[i] - 1]));
-          const double sd2 = std::sqrt(std::exp(theta[cov_var_idx2[i] - 1]));
-          x_free[i] = rho * sd1 * sd2;
-        } else {
-          x_free[i] = std::tanh(theta[i]);
-        }
+        const double rho = std::tanh(theta[i]);
+          x_free[i] = rho * cov_sd_product(theta,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
         break;
       default:
         x_free[i] = theta[i];
@@ -420,13 +434,7 @@ inline bool theta_to_x_gcp_cpp(
     for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
       const int idx = blk.theta_idx0[k];
       const double rho = ev.C(blk.row_idx0[k], blk.col_idx0[k]);
-      if (cov_var_idx1[idx] > 0) {
-        const double sd1 = std::sqrt(std::exp(theta[cov_var_idx1[idx] - 1]));
-        const double sd2 = std::sqrt(std::exp(theta[cov_var_idx2[idx] - 1]));
-        x_free[idx] = rho * sd1 * sd2;
-      } else {
-        x_free[idx] = rho;
-      }
+      x_free[idx] = rho * cov_sd_product(theta,cov_var_idx1[idx],cov_var_idx2[idx],cov_scale[idx]);
     }
     if (gcp_eval) (*gcp_eval)[b] = ev;
   }
@@ -2343,6 +2351,7 @@ NumericMatrix cpp_lisrel_hessian_theta(
   List groups = model["groups"];
   const int ng = groups.size();
   const std::vector<GcpBlockCpp> gcp_blocks = extract_gcp_blocks_cpp(model);
+  const auto cov_scale = extract_cov_scale_cpp(model, n);
   const PriorMetaCpp prior_meta = extract_prior_meta_cpp(model);
 
   auto fg = [&](const VectorXd& pars, double& fval, VectorXd& gval) -> bool {
@@ -2355,7 +2364,7 @@ NumericMatrix cpp_lisrel_hessian_theta(
       cvi2[i] = cov_var_idx2[i];
     }
     std::vector<GcpBlockEvalCpp> gcp_eval;
-    if (!theta_to_x_gcp_cpp(theta_v, tr_v, cvi1, cvi2, gcp_blocks, x_vec, &gcp_eval)) return false;
+    if (!theta_to_x_gcp_cpp(theta_v, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, x_vec, &gcp_eval)) return false;
     NumericVector x_free(n);
     for (int i = 0; i < n; ++i) x_free[i] = x_vec[i];
 
@@ -2375,24 +2384,18 @@ NumericMatrix cpp_lisrel_hessian_theta(
       switch (transforms[i]) {
         case 1:  chain = x_free[i]; break;
         case 2:
-          if (cov_var_idx1[i] > 0) {
-            const double rho = std::tanh(pars[i]);
-            const double sd1 = std::sqrt(std::exp(pars[cov_var_idx1[i] - 1]));
-            const double sd2 = std::sqrt(std::exp(pars[cov_var_idx2[i] - 1]));
-            chain = (1.0 - rho * rho) * sd1 * sd2;
-          } else {
-            chain = 1.0 - x_free[i] * x_free[i];
-          }
+          const double rho = std::tanh(pars[i]);
+            chain = (1.0 - rho * rho) * cov_sd_product(pars,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
           break;
         default: chain = 1.0;
       }
       gval[i] = grad_x[i] * chain;
     }
     for (int i = 0; i < n; ++i) {
-      if (transforms[i] == 2 && cov_var_idx1[i] > 0) {
+      if (transforms[i] == 2 && (cov_var_idx1[i] > 0 || cov_var_idx2[i] > 0)) {
         const double half_cov = 0.5 * x_free[i];
-        gval[cov_var_idx1[i] - 1] += grad_x[i] * half_cov;
-        gval[cov_var_idx2[i] - 1] += grad_x[i] * half_cov;
+        if (cov_var_idx1[i] > 0) gval[cov_var_idx1[i]-1] += grad_x[i] * half_cov;
+        if (cov_var_idx2[i] > 0) gval[cov_var_idx2[i]-1] += grad_x[i] * half_cov;
       }
     }
     for (int b = 0; b < (int)gcp_blocks.size(); ++b) {
@@ -2401,13 +2404,7 @@ NumericMatrix cpp_lisrel_hessian_theta(
       VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         const int idx = blk.theta_idx0[k];
-        if (cov_var_idx1[idx] > 0) {
-          const double sd1 = std::sqrt(std::exp(pars[cov_var_idx1[idx] - 1]));
-          const double sd2 = std::sqrt(std::exp(pars[cov_var_idx2[idx] - 1]));
-          rho_grad[k] = grad_x[idx] * sd1 * sd2;
-        } else {
-          rho_grad[k] = grad_x[idx];
-        }
+        rho_grad[k] = grad_x[idx] * cov_sd_product(pars,cov_var_idx1[idx],cov_var_idx2[idx],cov_scale[idx]);
       }
       const VectorXd theta_grad = gcp_eval[b].J.transpose() * rho_grad;
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
@@ -2415,10 +2412,10 @@ NumericMatrix cpp_lisrel_hessian_theta(
       }
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         const int idx = blk.theta_idx0[k];
-        if (cov_var_idx1[idx] > 0) {
+        if (cov_var_idx1[idx] > 0 || cov_var_idx2[idx] > 0) {
           const double half_cov = 0.5 * x_free[idx];
-          gval[cov_var_idx1[idx] - 1] += grad_x[idx] * half_cov;
-          gval[cov_var_idx2[idx] - 1] += grad_x[idx] * half_cov;
+          if (cov_var_idx1[idx] > 0) gval[cov_var_idx1[idx]-1] += grad_x[idx] * half_cov;
+          if (cov_var_idx2[idx] > 0) gval[cov_var_idx2[idx]-1] += grad_x[idx] * half_cov;
         }
       }
     }
@@ -3517,6 +3514,7 @@ List cpp_marginals_batch(
   const int n_lchol_cols = L_chol.ncol();      // columns of L used for trace computation
   const int K            = z_grid.size();
   const std::vector<GcpBlockCpp> gcp_blocks = extract_gcp_blocks_cpp(model);
+  const auto cov_scale = extract_cov_scale_cpp(model, n);
   const PriorMetaCpp prior_meta = extract_prior_meta_cpp(model);
 
   // Pre-extract all R data into C++ structs (thread-safe; done before parallel)
@@ -3562,7 +3560,7 @@ List cpp_marginals_batch(
 
   // Thread-local helpers: theta → x_free (lavaan-scale covariances for type-2)
   auto apply_tr = [&](const std::vector<double>& theta, std::vector<double>& xf) -> bool {
-    return theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, xf, nullptr);
+    return theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xf, nullptr);
   };
 
   // neg_ll: returns -loglik (no prior), thread-safe
@@ -3602,14 +3600,8 @@ List cpp_marginals_batch(
         switch (tr_v[i]) {
           case 1:  chain = xf[i]; break;
           case 2:
-            if (cvi1[i] > 0) {
-              const double rho = std::tanh(theta[i]);
-              const double sd1 = std::sqrt(std::exp(theta[cvi1[i]-1]));
-              const double sd2 = std::sqrt(std::exp(theta[cvi2[i]-1]));
-              chain = (1.0 - rho * rho) * sd1 * sd2;
-            } else {
-              chain = 1.0 - xf[i] * xf[i];
-            }
+            const double rho = std::tanh(theta[i]);
+              chain = (1.0 - rho * rho) * cov_sd_product(theta,cvi1[i],cvi2[i],cov_scale[i]);
             break;
           case 3:
             chain = 0.0;
@@ -3619,37 +3611,31 @@ List cpp_marginals_batch(
         gval[i] = -gx_ll[i] * chain;
       }
       for (int i = 0; i < n; ++i) {
-        if (tr_v[i] == 2 && cvi1[i] > 0) {
+        if (tr_v[i] == 2 && (cvi1[i] > 0 || cvi2[i] > 0)) {
           const double half_cov = 0.5 * xf[i];
-          gval[cvi1[i] - 1] += -gx_ll[i] * half_cov;
-          gval[cvi2[i] - 1] += -gx_ll[i] * half_cov;
+          if (cvi1[i] > 0) gval[cvi1[i]-1] += -gx_ll[i] * half_cov;
+          if (cvi2[i] > 0) gval[cvi2[i]-1] += -gx_ll[i] * half_cov;
         }
       }
       if (!gcp_blocks.empty()) {
         std::vector<GcpBlockEvalCpp> gcp_eval;
         std::vector<double> xf_gcp;
-        if (!theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, xf_gcp, &gcp_eval)) return false;
+        if (!theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xf_gcp, &gcp_eval)) return false;
         for (int b = 0; b < (int)gcp_blocks.size(); ++b) {
           const auto& blk = gcp_blocks[b];
           VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
             const int idx = blk.theta_idx0[k];
-            if (cvi1[idx] > 0) {
-              const double sd1 = std::sqrt(std::exp(theta[cvi1[idx] - 1]));
-              const double sd2 = std::sqrt(std::exp(theta[cvi2[idx] - 1]));
-              rho_grad[k] = -gx_ll[idx] * sd1 * sd2;
-            } else {
-              rho_grad[k] = -gx_ll[idx];
-            }
+            rho_grad[k] = -gx_ll[idx] * cov_sd_product(theta,cvi1[idx],cvi2[idx],cov_scale[idx]);
           }
           const VectorXd theta_grad = gcp_eval[b].J.transpose() * rho_grad;
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) gval[blk.theta_idx0[k]] += theta_grad[k];
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
             const int idx = blk.theta_idx0[k];
-            if (cvi1[idx] > 0) {
+            if (cvi1[idx] > 0 || cvi2[idx] > 0) {
               const double half_cov = 0.5 * xf_gcp[idx];
-              gval[cvi1[idx] - 1] += -gx_ll[idx] * half_cov;
-              gval[cvi2[idx] - 1] += -gx_ll[idx] * half_cov;
+              if (cvi1[idx] > 0) gval[cvi1[idx]-1] += -gx_ll[idx] * half_cov;
+              if (cvi2[idx] > 0) gval[cvi2[idx]-1] += -gx_ll[idx] * half_cov;
             }
           }
         }
@@ -3657,7 +3643,7 @@ List cpp_marginals_batch(
     } else {
       std::vector<double> xf(n);
       std::vector<GcpBlockEvalCpp> gcp_eval;
-      if (!theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, xf, &gcp_eval)) return false;
+      if (!theta_to_x_gcp_cpp(theta, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xf, &gcp_eval)) return false;
       fval = 0.0;
       std::vector<double> gx(n, 0.0);
       for (int g = 0; g < ng; ++g) {
@@ -3671,14 +3657,8 @@ List cpp_marginals_batch(
         switch (tr_v[i]) {
           case 1:  chain = xf[i]; break;
           case 2:
-            if (cvi1[i] > 0) {
-              const double rho  = std::tanh(theta[i]);
-              const double sd1  = std::sqrt(std::exp(theta[cvi1[i]-1]));
-              const double sd2  = std::sqrt(std::exp(theta[cvi2[i]-1]));
-              chain = (1.0 - rho * rho) * sd1 * sd2;
-            } else {
-              chain = 1.0 - xf[i] * xf[i];
-            }
+            const double rho  = std::tanh(theta[i]);
+              chain = (1.0 - rho * rho) * cov_sd_product(theta,cvi1[i],cvi2[i],cov_scale[i]);
             break;
           case 3:
             chain = 0.0;
@@ -3689,10 +3669,10 @@ List cpp_marginals_batch(
       }
       // Off-diagonal jcb_mat corrections
       for (int i = 0; i < n; ++i) {
-        if (tr_v[i] == 2 && cvi1[i] > 0) {
+        if (tr_v[i] == 2 && (cvi1[i] > 0 || cvi2[i] > 0)) {
           const double half_cov = 0.5 * xf[i];
-          gval[cvi1[i] - 1] += gx[i] * half_cov;
-          gval[cvi2[i] - 1] += gx[i] * half_cov;
+          if (cvi1[i] > 0) gval[cvi1[i]-1] += gx[i] * half_cov;
+          if (cvi2[i] > 0) gval[cvi2[i]-1] += gx[i] * half_cov;
         }
       }
       for (int b = 0; b < (int)gcp_blocks.size(); ++b) {
@@ -3700,22 +3680,16 @@ List cpp_marginals_batch(
         VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
           const int idx = blk.theta_idx0[k];
-          if (cvi1[idx] > 0) {
-            const double sd1 = std::sqrt(std::exp(theta[cvi1[idx] - 1]));
-            const double sd2 = std::sqrt(std::exp(theta[cvi2[idx] - 1]));
-            rho_grad[k] = gx[idx] * sd1 * sd2;
-          } else {
-            rho_grad[k] = gx[idx];
-          }
+          rho_grad[k] = gx[idx] * cov_sd_product(theta,cvi1[idx],cvi2[idx],cov_scale[idx]);
         }
         const VectorXd theta_grad = gcp_eval[b].J.transpose() * rho_grad;
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) gval[blk.theta_idx0[k]] += theta_grad[k];
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
           const int idx = blk.theta_idx0[k];
-          if (cvi1[idx] > 0) {
+          if (cvi1[idx] > 0 || cvi2[idx] > 0) {
             const double half_cov = 0.5 * xf[idx];
-            gval[cvi1[idx] - 1] += gx[idx] * half_cov;
-            gval[cvi2[idx] - 1] += gx[idx] * half_cov;
+            if (cvi1[idx] > 0) gval[cvi1[idx]-1] += gx[idx] * half_cov;
+            if (cvi2[idx] > 0) gval[cvi2[idx]-1] += gx[idx] * half_cov;
           }
         }
       }
@@ -3845,6 +3819,7 @@ List cpp_lisrel_optimize(
   List groups  = model["groups"];
   const int ng = groups.size();
   const std::vector<GcpBlockCpp> gcp_blocks = extract_gcp_blocks_cpp(model);
+  const auto cov_scale = extract_cov_scale_cpp(model, n);
   const PriorMetaCpp prior_meta = extract_prior_meta_cpp(model);
   std::vector<int> cov_var_idx1, cov_var_idx2;
   extract_cov_idx_cpp(model, n, cov_var_idx1, cov_var_idx2);
@@ -3865,7 +3840,7 @@ List cpp_lisrel_optimize(
     }
     std::vector<GcpBlockEvalCpp> gcp_eval;
     std::vector<double> x_vec;
-    if (!theta_to_x_gcp_cpp(theta_v, tr_v, cov_var_idx1, cov_var_idx2, gcp_blocks, x_vec, &gcp_eval)) {
+    if (!theta_to_x_gcp_cpp(theta_v, tr_v, cov_var_idx1, cov_var_idx2, gcp_blocks, cov_scale, x_vec, &gcp_eval)) {
       return false;
     }
     NumericVector x_free(n);
@@ -3905,24 +3880,18 @@ List cpp_lisrel_optimize(
       switch (transforms[i]) {
         case 1:  chain = x_free[i]; break;                            // exp
         case 2:
-          if (cov_var_idx1[i] > 0) {
-            const double rho = std::tanh(pars[i]);
-            const double sd1 = std::sqrt(std::exp(pars[cov_var_idx1[i] - 1]));
-            const double sd2 = std::sqrt(std::exp(pars[cov_var_idx2[i] - 1]));
-            chain = (1.0 - rho * rho) * sd1 * sd2;
-          } else {
-            chain = 1.0 - x_free[i] * x_free[i];
-          }
+          const double rho = std::tanh(pars[i]);
+            chain = (1.0 - rho * rho) * cov_sd_product(pars,cov_var_idx1[i],cov_var_idx2[i],cov_scale[i]);
           break;
         default: chain = 1.0;
       }
       gval[i] = grad_x[i] * chain;
     }
     for (int i = 0; i < n; ++i) {
-      if (transforms[i] == 2 && cov_var_idx1[i] > 0) {
+      if (transforms[i] == 2 && (cov_var_idx1[i] > 0 || cov_var_idx2[i] > 0)) {
         const double half_cov = 0.5 * x_free[i];
-        gval[cov_var_idx1[i] - 1] += grad_x[i] * half_cov;
-        gval[cov_var_idx2[i] - 1] += grad_x[i] * half_cov;
+        if (cov_var_idx1[i] > 0) gval[cov_var_idx1[i]-1] += grad_x[i] * half_cov;
+        if (cov_var_idx2[i] > 0) gval[cov_var_idx2[i]-1] += grad_x[i] * half_cov;
       }
     }
     for (int b = 0; b < (int)gcp_blocks.size(); ++b) {
@@ -3931,13 +3900,7 @@ List cpp_lisrel_optimize(
       VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         const int idx = blk.theta_idx0[k];
-        if (cov_var_idx1[idx] > 0) {
-          const double sd1 = std::sqrt(std::exp(pars[cov_var_idx1[idx] - 1]));
-          const double sd2 = std::sqrt(std::exp(pars[cov_var_idx2[idx] - 1]));
-          rho_grad[k] = grad_x[idx] * sd1 * sd2;
-        } else {
-          rho_grad[k] = grad_x[idx];
-        }
+        rho_grad[k] = grad_x[idx] * cov_sd_product(pars,cov_var_idx1[idx],cov_var_idx2[idx],cov_scale[idx]);
       }
       const VectorXd theta_grad = gcp_eval[b].J.transpose() * rho_grad;
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
@@ -3945,10 +3908,10 @@ List cpp_lisrel_optimize(
       }
       for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
         const int idx = blk.theta_idx0[k];
-        if (cov_var_idx1[idx] > 0) {
+        if (cov_var_idx1[idx] > 0 || cov_var_idx2[idx] > 0) {
           const double half_cov = 0.5 * x_free[idx];
-          gval[cov_var_idx1[idx] - 1] += grad_x[idx] * half_cov;
-          gval[cov_var_idx2[idx] - 1] += grad_x[idx] * half_cov;
+          if (cov_var_idx1[idx] > 0) gval[cov_var_idx1[idx]-1] += grad_x[idx] * half_cov;
+          if (cov_var_idx2[idx] > 0) gval[cov_var_idx2[idx]-1] += grad_x[idx] * half_cov;
         }
       }
     }
@@ -4429,7 +4392,7 @@ List cpp_sample_batch(
     }
     // Second pass: covariance scaling
     for (int j = 0; j < m; ++j) {
-      if (tr_v[j] == 2 && cvi1[j] > 0) {
+      if (tr_v[j] == 2 && cvi1[j] > 0 && cvi2[j] > 0) {
         double rho = x_s[j];  // tanh(theta[j])
         double sd1 = std::sqrt(x_s[cvi1[j]-1]);
         double sd2 = std::sqrt(x_s[cvi2[j]-1]);
@@ -4829,6 +4792,7 @@ List cpp_vb_fg(
   prior_meta.is_sd_prior = psd;
   prior_meta.is_prec_prior = pprec;
   const std::vector<GcpBlockCpp> gcp_blocks = extract_gcp_blocks_cpp(model);
+  const auto cov_scale = extract_cov_scale_cpp(model, m_full);
 
   // Extract group data into thread-safe C++ structs
   const std::string model_type =
@@ -4872,7 +4836,7 @@ List cpp_vb_fg(
       // Apply transforms (m_full)
       std::vector<double> xf(m_full);
       std::vector<GcpBlockEvalCpp> gcp_eval;
-      if (!theta_to_x_gcp_cpp(theta_full, tr_v, cvi1, cvi2, gcp_blocks, xf, &gcp_eval)) {
+      if (!theta_to_x_gcp_cpp(theta_full, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xf, &gcp_eval)) {
         f_vec[b] = -1e30;
         continue;
       }
@@ -4889,14 +4853,8 @@ List cpp_vb_fg(
         switch (tr_v[i]) {
           case 1: chain = xf[i]; break;
           case 2:
-            if (cvi1[i] > 0) {
-              const double rho = std::tanh(theta_full[i]);
-              const double sd1 = std::sqrt(std::exp(theta_full[cvi1[i]-1]));
-              const double sd2 = std::sqrt(std::exp(theta_full[cvi2[i]-1]));
-              chain = (1.0 - rho*rho) * sd1 * sd2;
-            } else {
-              chain = 1.0 - xf[i]*xf[i];
-            }
+            const double rho = std::tanh(theta_full[i]);
+              chain = (1.0 - rho*rho) * cov_sd_product(theta_full,cvi1[i],cvi2[i],cov_scale[i]);
             break;
           case 3: chain = 0.0; break;
           default: chain = 1.0;
@@ -4905,10 +4863,10 @@ List cpp_vb_fg(
       }
       // Off-diagonal covariance chain-rule corrections
       for (int i = 0; i < m_full; ++i) {
-        if (tr_v[i] == 2 && cvi1[i] > 0) {
+        if (tr_v[i] == 2 && (cvi1[i] > 0 || cvi2[i] > 0)) {
           const double xc = xf[i];
-          gl_full[cvi1[i]-1] -= gx[i] * 0.5 * xc;
-          gl_full[cvi2[i]-1] -= gx[i] * 0.5 * xc;
+          if (cvi1[i] > 0) gl_full[cvi1[i]-1] -= gx[i] * 0.5 * xc;
+          if (cvi2[i] > 0) gl_full[cvi2[i]-1] -= gx[i] * 0.5 * xc;
         }
       }
       for (int gb = 0; gb < (int)gcp_blocks.size(); ++gb) {
@@ -4920,22 +4878,16 @@ List cpp_vb_fg(
         VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
           const int idx = blk.theta_idx0[k];
-          if (cvi1[idx] > 0) {
-            const double sd1 = std::sqrt(std::exp(theta_full[cvi1[idx] - 1]));
-            const double sd2 = std::sqrt(std::exp(theta_full[cvi2[idx] - 1]));
-            rho_grad[k] = -gx[idx] * sd1 * sd2;
-          } else {
-            rho_grad[k] = -gx[idx];
-          }
+          rho_grad[k] = -gx[idx] * cov_sd_product(theta_full,cvi1[idx],cvi2[idx],cov_scale[idx]);
         }
         const VectorXd theta_grad = gcp_eval[gb].J.transpose() * rho_grad;
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) gl_full[blk.theta_idx0[k]] += theta_grad[k];
         for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
           const int idx = blk.theta_idx0[k];
-          if (cvi1[idx] > 0) {
+          if (cvi1[idx] > 0 || cvi2[idx] > 0) {
             const double xc = xf[idx];
-            gl_full[cvi1[idx] - 1] -= gx[idx] * 0.5 * xc;
-            gl_full[cvi2[idx] - 1] -= gx[idx] * 0.5 * xc;
+            if (cvi1[idx] > 0) gl_full[cvi1[idx]-1] -= gx[idx] * 0.5 * xc;
+            if (cvi2[idx] > 0) gl_full[cvi2[idx]-1] -= gx[idx] * 0.5 * xc;
           }
         }
       }
@@ -4950,7 +4902,7 @@ List cpp_vb_fg(
       // Standard path (no ceq expansion): m_full == m_r
       std::vector<double> xf(m_full);
       std::vector<GcpBlockEvalCpp> gcp_eval;
-      if (!theta_to_x_gcp_cpp(theta_b_r, tr_v, cvi1, cvi2, gcp_blocks, xf, &gcp_eval)) {
+      if (!theta_to_x_gcp_cpp(theta_b_r, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xf, &gcp_eval)) {
         f_vec[b] = -1e30;
         continue;
       }
@@ -4965,8 +4917,8 @@ List cpp_vb_fg(
           th_p[i]  += h_fd;
           th_m2[i] -= h_fd;
           std::vector<double> xfp(m_full), xfm(m_full);
-          if (!theta_to_x_gcp_cpp(th_p, tr_v, cvi1, cvi2, gcp_blocks, xfp, nullptr) ||
-              !theta_to_x_gcp_cpp(th_m2, tr_v, cvi1, cvi2, gcp_blocks, xfm, nullptr)) {
+          if (!theta_to_x_gcp_cpp(th_p, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xfp, nullptr) ||
+              !theta_to_x_gcp_cpp(th_m2, tr_v, cvi1, cvi2, gcp_blocks, cov_scale, xfm, nullptr)) {
             continue;
           }
           double llp = 0.0, llm = 0.0;
@@ -4986,14 +4938,8 @@ List cpp_vb_fg(
           switch (tr_v[i]) {
             case 1:  chain = xf[i]; break;
             case 2:
-              if (cvi1[i] > 0) {
-                const double rho = std::tanh(theta_b_r[i]);
-                const double sd1 = std::sqrt(std::exp(theta_b_r[cvi1[i]-1]));
-                const double sd2 = std::sqrt(std::exp(theta_b_r[cvi2[i]-1]));
-                chain = (1.0 - rho*rho) * sd1 * sd2;
-              } else {
-                chain = 1.0 - xf[i]*xf[i];
-              }
+              const double rho = std::tanh(theta_b_r[i]);
+                chain = (1.0 - rho*rho) * cov_sd_product(theta_b_r,cvi1[i],cvi2[i],cov_scale[i]);
               break;
             case 3:  chain = 0.0; break;
             default: chain = 1.0;
@@ -5001,10 +4947,10 @@ List cpp_vb_fg(
           gl[i] = -gx[i] * chain;
         }
         for (int i = 0; i < m_full; ++i) {
-          if (tr_v[i] == 2 && cvi1[i] > 0) {
+          if (tr_v[i] == 2 && (cvi1[i] > 0 || cvi2[i] > 0)) {
             const double xc = xf[i];
-            gl[cvi1[i]-1] -= gx[i] * 0.5 * xc;
-            gl[cvi2[i]-1] -= gx[i] * 0.5 * xc;
+            if (cvi1[i] > 0) gl[cvi1[i]-1] -= gx[i] * 0.5 * xc;
+            if (cvi2[i] > 0) gl[cvi2[i]-1] -= gx[i] * 0.5 * xc;
           }
         }
         for (int gb = 0; gb < (int)gcp_blocks.size(); ++gb) {
@@ -5016,22 +4962,16 @@ List cpp_vb_fg(
           VectorXd rho_grad = VectorXd::Zero(blk.theta_idx0.size());
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
             const int idx = blk.theta_idx0[k];
-            if (cvi1[idx] > 0) {
-              const double sd1 = std::sqrt(std::exp(theta_b_r[cvi1[idx] - 1]));
-              const double sd2 = std::sqrt(std::exp(theta_b_r[cvi2[idx] - 1]));
-              rho_grad[k] = -gx[idx] * sd1 * sd2;
-            } else {
-              rho_grad[k] = -gx[idx];
-            }
+            rho_grad[k] = -gx[idx] * cov_sd_product(theta_b_r,cvi1[idx],cvi2[idx],cov_scale[idx]);
           }
           const VectorXd theta_grad = gcp_eval[gb].J.transpose() * rho_grad;
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) gl[blk.theta_idx0[k]] += theta_grad[k];
           for (int k = 0; k < (int)blk.theta_idx0.size(); ++k) {
             const int idx = blk.theta_idx0[k];
-            if (cvi1[idx] > 0) {
+            if (cvi1[idx] > 0 || cvi2[idx] > 0) {
               const double xc = xf[idx];
-              gl[cvi1[idx] - 1] -= gx[idx] * 0.5 * xc;
-              gl[cvi2[idx] - 1] -= gx[idx] * 0.5 * xc;
+              if (cvi1[idx] > 0) gl[cvi1[idx]-1] -= gx[idx] * 0.5 * xc;
+              if (cvi2[idx] > 0) gl[cvi2[idx]-1] -= gx[idx] * 0.5 * xc;
             }
           }
         }
