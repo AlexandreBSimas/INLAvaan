@@ -61,3 +61,8 @@ The full closure checklist is in IMPLEMENTATION_LEDGER.md, section "Multi-pass c
 ### Checkpoint 3A candidate — reference derivative contraction
 
 Commit `9479b80c` implements the exact Gaussian row contraction given supplied moment jets in a common coordinate system. It is not yet a fitted SEM derivative provider. The independent Python implementation of the formulas passed the deterministic nonlinear fixture at all three states and two finite-difference steps (maximum score 2.09612e-7, Hessian 1.13272e-6). Separate random fixture also passed. R execution and fitted-model transfer remain pending; the targeted v34 test will exercise the actual R source. No changes to GCP or likelihood. Subsequent gates: exact moment jet construction and theta chain rule, case and sum comparisons at fitted/off-mode states, native batch acceleration, independent deletion/refit accuracy and public interface.
+
+
+### Checkpoint 3A acceptance and 3B candidate
+
+v34 accepted: 41/41 actual R assertions, exit 0, no errors/failures/warnings/skips; verified archive and pins recorded in implementation ledger. Proceed to exact LISREL scientific-coordinate moment jets. For T=(I-B)^(-1), T_i=T B_i T and T_ij=T_i B_j T+T_j B_i T (affine B). Set A=lambda T, Sigma=A psi A^T+theta_residual and mu=nu+A alpha; apply exact second-order matrix product rule. v35 introduces dense bounded reference implementation and fitted single-level row bridge with explicit lavaan moment/likelihood equality checks. Fixed-x excluded until derivative target checks; no theta/GCP chain-rule claim. Local validation pending. Native efficient implementation remains a subsequent gate.

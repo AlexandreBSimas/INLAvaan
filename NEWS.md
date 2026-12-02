@@ -58,6 +58,8 @@
 
 * Add an internal exact Gaussian pointwise score and observed Hessian reference kernel given supplied moment derivatives, with missing-pattern reuse and aggregate curvature mode. Independent formula checks passed; local R validation, fitted-coordinate derivative transfer and native acceleration pending. No public predictive API.
 
+* The internal Gaussian pointwise derivative kernel passed v34 (41/41 assertions). Add a bounded scientific-coordinate LISREL moment derivative reference and fitted row bridge; local validation pending. No unconstrained-coordinate derivative or public predictive API claim.
+
 # INLAvaan 0.2.4
 
 ## New features
