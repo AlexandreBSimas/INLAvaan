@@ -1,8 +1,11 @@
 # Exact second-order reference for the ordinary packed parameter map.
 # Reproduce pars_to_x, including representative-row equality semantics.
 # GCP blocks deliberately refused until their second-order map is audited.
-predictive_ordinary_map_jet <- function(theta,pt,max_bytes=128*1024^2) {
-  if(length(attr(pt,"gcp_blocks"))) stop("GCP derivative jet not yet supported")
+predictive_packed_map_jet <- function(theta,pt,max_bytes=128*1024^2,
+                                      gcp_jet=NULL) {
+  blocks<-attr(pt,"gcp_blocks")
+  if(length(blocks)&&is.null(gcp_jet)) stop("GCP derivative jet not yet supported")
+  if(length(blocks)) validate_gcp_equalities(pt)
   if("level"%in%names(pt)) stop("Multilevel parameter jet not yet supported")
   rows<-which(pt$free>0L); rr<-rows[!duplicated(pt$free[rows])]
   q<-length(rr);n<-length(pt$free)
@@ -22,6 +25,27 @@ predictive_ordinary_map_jet <- function(theta,pt,max_bytes=128*1024^2) {
     }
     list(v=y,g=g,H=H)
   })
+  if(length(blocks)) {
+    used<-integer()
+    for(blk in blocks) {
+      r<-blk$pt_cor_idx; ids<-ix[r]
+      if(anyNA(ids)||any(ids<=0L)||anyDuplicated(ids)||any(ids%in%used))
+        stop("Invalid GCP block coordinate map")
+      used<-c(used,ids)
+      lo<-pmax(match(pt$lhs[r],blk$var_names),match(pt$rhs[r],blk$var_names))
+      hi<-pmin(match(pt$lhs[r],blk$var_names),match(pt$rhs[r],blk$var_names))
+      if(anyNA(c(lo,hi))||!identical(as.integer(lo+(hi-1L)*blk$p),
+                                     as.integer(blk$iLtheta)))
+        stop("GCP edge ordering mismatch")
+      z<-gcp_jet(v[r],blk$p,blk$iLtheta,blk$d0,max_bytes)
+      for(k in seq_along(r)) {
+        g<-numeric(q);H<-matrix(0,q,q)
+        g[ids]<-z$J[k,]
+        H[ids,ids]<-matrix(z$H[k,,],length(ids),length(ids))
+        a[[r[k]]]<-list(v=z$rho[k],g=g,H=H)
+      }
+    }
+  }
   prodjet<-function(a,b)list(v=a$v*b$v,g=a$g*b$v+b$g*a$v,
     H=a$H*b$v+b$H*a$v+tcrossprod(a$g,b$g)+tcrossprod(b$g,a$g))
   sqrtjet<-function(a) {
@@ -48,8 +72,12 @@ predictive_ordinary_map_jet <- function(theta,pt,max_bytes=128*1024^2) {
   ref<-as.numeric(pars_to_x(theta,pt,compute_jac=FALSE))
   if(any(!is.finite(c(x,J,H,ref)))||length(ref)!=q||
      max(abs(x-ref)/(1+abs(ref)))>1e-10)
-    stop("Ordinary reference map does not match pars_to_x")
+    stop("Reference map does not match pars_to_x")
   list(x=x,J=J,H=H)
+}
+
+predictive_ordinary_map_jet <- function(theta,pt,max_bytes=128*1024^2) {
+  predictive_packed_map_jet(theta,pt,max_bytes)
 }
 
 # Given an exact x-coordinate likelihood jet, apply the complete chain

@@ -62,6 +62,8 @@
 
 * Scientific-coordinate LISREL moment derivatives passed v35 (142/142 assertions). Add exact ordinary packed-coordinate likelihood score/Hessian pullback reference, including covariance scaling and representative equality semantics; local validation pending. GCP second derivatives and public predictive API remain pending.
 
+* Ordinary packed-coordinate predictive derivatives passed v36 (75/75 assertions). Add an internal second-order legacy GCP reference jet and fitted derivative bridge, preserving the existing GCP parameterization; local validation pending. No public predictive API.
+
 # INLAvaan 0.2.4
 
 ## New features
