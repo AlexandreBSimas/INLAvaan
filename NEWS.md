@@ -42,6 +42,8 @@
 
 * Actual group-specific covariance classification passed all 12 ordinary/GCP native/R fits. Add bounded support-conditioned posterior carrier sampling, retained-draw summaries and PSD generative noise without covariance projection. Local validation pending; evidence normalization unchanged.
 
+* Posterior support conditioning passed 20 targeted checks. Add experimental scientific-support prior mass diagnostic using legacy GCP edge coordinates and actual ordinary correlation prior scaling, with randomized integration and explicit uncertainty. No automatic evidence correction or default prior change.
+
 # INLAvaan 0.2.4
 
 ## New features

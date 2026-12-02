@@ -131,3 +131,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v25: all nine stages pass, 1168 full/604 focused passing assertions, all six mapping and twelve fit cases PASS, including previously failing GCP multigroup configurations. See `local-verification-25.md`.
 - New `R/scientific-posterior-sampling.R`: scientific covariance support checks from packed lavaan matrix metadata, exact-count conditional carrier sampling and PSD Gaussian generation; no covariance projection. Wire native/R/grid sampling and retained-draw base summaries when rejection observed; internal rejection diagnostics. This is a conditional approximation, not exact posterior or normalized evidence; prior support/normalization and other predictive paths remain open. Tests pending local execution.
+
+## v26 / next checkpoint
+
+- v26: 1180 full/616 focused assertions pass, all nine stages zero, 20/20 support checks pass, 15360 retained valid draws, no classification mismatch. Stress-test conditioned native sampling 2.11–2.50x faster than R. See `local-verification-26.md`.
+- `R/prior-support-mass.R`: diagnostic prior mass in edge/scientific coordinates using complete proper priors, beta correlations and simple equalities, actual ordinary safe-tanh scale, positive RQMC/IID estimates with replicate diagnostics. Mathematical argument and scope in `scientific-prior-normalization.md`. Tests and local verification pending. No change to prior/evidence, no general normalization certification. Prior representative-row semantics, general constraints, full generative support and constrained GCP remain open. Native support performance optimization deferred.
