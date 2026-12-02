@@ -5097,3 +5097,50 @@ List cpp_vb_fg(
   for (int j = 0; j < m_r; ++j) r_g[j] = g_step[j];
   return List::create(Named("f") = -f_avg, Named("g") = r_g);
 }
+
+// Scientific support in packed scientific sample coordinates. Reuse the
+// likelihood's covariance predicate; no model reconstruction or R calls
+// in the per-draw linear algebra. Validate metadata once per batch.
+// [[Rcpp::export]]
+LogicalVector cpp_scientific_draw_support(NumericMatrix X, List specs) {
+  const int n=X.nrow(), m=X.ncol();
+  LogicalVector ok(n,true);
+  for(int j=0;j<m;++j)for(int i=0;i<n;++i)
+    if(!std::isfinite(X(i,j)))ok[i]=false;
+  for(int h=0;h<specs.size();++h) {
+    List b=specs[h];
+    NumericMatrix base=b["A"];
+    IntegerVector pos=b["pos"], ix=b["ix"];
+    int d=base.nrow();
+    if(base.ncol()!=d||pos.size()!=ix.size())stop("Malformed scientific covariance metadata");
+    MatrixXd A(d,d);
+    for(int j=0;j<d;++j)for(int i=0;i<d;++i)A(i,j)=base(i,j);
+    for(int k=0;k<pos.size();++k)
+      if(pos[k]==NA_INTEGER||ix[k]==NA_INTEGER||pos[k]<1||pos[k]>A.size()||ix[k]<1||ix[k]>m)
+        stop("Scientific support index outside packed sample");
+    if(d==0)continue;
+    if(pos.size()==0) {
+      if(!scientific_covariance_ok_cpp(A))return LogicalVector(n,false);
+      continue;
+    }
+    bool diagonal=true;
+    for(int j=0;j<d;++j)for(int i=0;i<d;++i)
+      if(i!=j&&A(i,j)!=0)diagonal=false;
+    for(int k=0;k<pos.size();++k)
+      if((pos[k]-1)%d!=(pos[k]-1)/d)diagonal=false;
+    if(diagonal) {
+      std::vector<bool> free(d,false);
+      for(int k=0;k<pos.size();++k)free[(pos[k]-1)%d]=true;
+      for(int j=0;j<d;++j)if(!free[j]&&(!std::isfinite(A(j,j))||A(j,j)<0))
+        return LogicalVector(n,false);
+      for(int k=0;k<ix.size();++k)for(int i=0;i<n;++i)
+        if(X(i,ix[k]-1)<0)ok[i]=false;
+    } else {
+      for(int i=0;i<n;++i)if(ok[i]) {
+        for(int k=0;k<pos.size();++k)A.data()[pos[k]-1]=X(i,ix[k]-1);
+        ok[i]=scientific_covariance_ok_cpp(A);
+      }
+    }
+  }
+  return ok;
+}

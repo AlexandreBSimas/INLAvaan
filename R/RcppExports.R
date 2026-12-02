@@ -137,3 +137,7 @@ cpp_binary_masked_factor_value <- function(B, threshold, patterns, counts, nodes
 cpp_binary_masked_factor_score <- function(B, threshold, patterns, counts, nodes, weights) {
     .Call(`_INLAvaan_cpp_binary_masked_factor_score`, B, threshold, patterns, counts, nodes, weights)
 }
+
+cpp_scientific_draw_support <- function(X, specs) {
+    .Call(`_INLAvaan_cpp_scientific_draw_support`, X, specs)
+}

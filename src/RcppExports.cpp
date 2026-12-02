@@ -554,7 +554,20 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// cpp_scientific_draw_support
+LogicalVector cpp_scientific_draw_support(NumericMatrix X, List specs);
+RcppExport SEXP _INLAvaan_cpp_scientific_draw_support(SEXP XSEXP, SEXP specsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type X(XSEXP);
+    Rcpp::traits::input_parameter< List >::type specs(specsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_scientific_draw_support(X,specs));
+    return rcpp_result_gen;
+END_RCPP
+}
+
 static const R_CallMethodDef CallEntries[] = {
+    {"_INLAvaan_cpp_scientific_draw_support", (DL_FUNC) &_INLAvaan_cpp_scientific_draw_support, 2},
     {"_INLAvaan_cpp_binary_factor_laplace", (DL_FUNC) &_INLAvaan_cpp_binary_factor_laplace, 7},
     {"_INLAvaan_cpp_binary_rectangle_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_rectangle_likelihood, 6},
     {"_INLAvaan_cpp_binary_factor_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_factor_likelihood, 7},

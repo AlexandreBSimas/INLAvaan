@@ -141,3 +141,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v27: 1194 full/630 focused assertions pass, nine stages zero, eight prior mass fixtures PASS; max RQMC exact gap 3.18903e-4. Selected GCP inverse and Jacobian checks pass. See `local-verification-27.md`. Not a general normalization certificate.
 - Add `R/scientific-prior-draws.R`: exact rejection in supported scientific prior coordinates, checked legacy GCP maxdet completion inverse, packed output and roundtrip diagnostics. Wire supported public prior sampler; unsupported ordinary retains explicitly warned legacy route, unsupported GCP stops. New tests pending local execution. No automatic evidence normalization. No PR changes.
+
+## v28 / next checkpoint
+
+- v28: 1212 full/648 focused pass, all nine stages zero, ten prior sampling fixtures PASS, 18560 valid retained draws. Nonchordal max completion residual 9.90e-11. Shared asymmetric priors remain representative-dependent even normalized. See `local-verification-28.md`.
+- Native batched scientific support checker reuses likelihood PSD predicate; R checker selectable for independent comparison. New opt-in `scientific_evidence()` with provenance, randomized refinement, independent IID binomial interval, explicit normalizer gate and unchanged raw evidence. No posterior-integral certification or automatic fit measure correction. Local compilation/tests pending. Original PR preserved.

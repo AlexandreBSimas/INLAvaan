@@ -1530,6 +1530,8 @@ inlavaan <- function(
     posterior_summary_source = if(support_conditioned || marginal_method=="sampling") "retained_draws" else "analytic_and_sampled_marginals",
     pdf_data = pdf_data,
     mloglik = mloglik,
+    evidence_prior_included = isTRUE(add_priors),
+    evidence_kernel = "R prior_logdens_vectorized; scientific covariance support",
     partable = pt,
     init_method = init_method,
     lavmodel = lavmodel,

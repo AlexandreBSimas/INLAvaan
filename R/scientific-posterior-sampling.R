@@ -2,7 +2,7 @@
 # Use a batch diagonal fast path and a two-dimensional scalar PSD test;
 # general blocks use the existing scientific covariance predicate.
 # No per-draw lavaan model reconstruction is required.
-scientific_draw_support_checker <- function(lavmodel) {
+scientific_draw_support_checker <- function(lavmodel, native = !inlavaan_force_r_path()) {
   G<-lavmodel@GLIST
   ids<-which(names(G)%in%c("theta","psi"))
   specs<-lapply(ids,function(i) {
@@ -15,6 +15,7 @@ scientific_draw_support_checker <- function(lavmodel) {
     diagonal<-all(A[row(A)!=col(A)]==0)&&!any(free[row(A)!=col(A)])
     list(A=A,pos=pos,ix=ix,n=n,diagonal=diagonal)
   })
+  if(isTRUE(native))return(function(X)cpp_scientific_draw_support(as.matrix(X),specs))
   function(X) {
     X<-as.matrix(X)
     ok<-rowSums(!is.finite(X))==0L

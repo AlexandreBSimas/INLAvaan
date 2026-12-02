@@ -46,6 +46,8 @@
 
 * Restricted prior mass diagnostics passed eight exact/integrated fixtures. Repair prior draws for supported scientific covariance priors using checked maximum-determinant completion to invert legacy GCP; unsupported GCP prior draws stop explicitly. Local validation pending. Marginal likelihood normalization unchanged.
 
+* Scientific prior sampling passed ten configurations including nonchordal GCP. Add native batched support checking and opt-in `scientific_evidence()` diagnostic for prior mass normalization of the existing approximate joint integral; default fit measures unchanged. Local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features
