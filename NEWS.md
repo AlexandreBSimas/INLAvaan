@@ -56,6 +56,8 @@
 
 * Internal pointwise ML likelihood factorization and Gaussian quadratic predictive integrals passed the v32 independent numerical checks and v33 corrected test replay (14/14 assertions). Fix the test oracle's exponential overflow without changing the fitted target. The v33 wrapper's erroneous assertion-count check is documented; no fresh full-suite pass or public LOO/WAIC claim. Analytical pointwise derivatives and predictive validation remain pending.
 
+* Add an internal exact Gaussian pointwise score and observed Hessian reference kernel given supplied moment derivatives, with missing-pattern reuse and aggregate curvature mode. Independent formula checks passed; local R validation, fitted-coordinate derivative transfer and native acceleration pending. No public predictive API.
+
 # INLAvaan 0.2.4
 
 ## New features
