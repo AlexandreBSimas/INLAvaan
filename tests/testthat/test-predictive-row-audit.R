@@ -2,7 +2,11 @@ test_that("quadratic predictive integrals agree with independent quadrature",{
   l0<--2;s<-.7;H<-matrix(-.4,1);O<-matrix(.6,1)
   a<-predictive_quadratic_unit(l0,s,H,O)
   ll<-function(x)l0+s*x+.5*H[1]*x^2
-  z<-function(sign)log(integrate(function(x)exp(sign*ll(x))*dnorm(x,sd=sqrt(O[1])),
+  # v32: separate exponentiation overflowed for the inverse likelihood
+  # while the Gaussian density underflowed. Keep the same integrand,
+  # infinite domain and tolerances; combine log factors before exp().
+  z<-function(sign)log(integrate(function(x)
+       exp(sign*ll(x)+dnorm(x,sd=sqrt(O[1]),log=TRUE)),
        -Inf,Inf,rel.tol=1e-11)$value)
   expect_equal(a$lpd,z(1),tolerance=1e-10)
   expect_equal(a$log_cpo,-z(-1),tolerance=1e-10)
