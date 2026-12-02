@@ -36,6 +36,8 @@
 
 * Reproduce sparse GCP scientific covariance counterexample. Enforce scientific covariance support in likelihood evaluation and flag invalid correction nodes; local validation pending. GCP map unchanged, prior normalization and approximate draw support remain open.
 
+* Scientific support checks passed targeted invalid/valid-state and batch audits, but exposed nonstationary multigroup fits and rejected unconstrained reference states. Add an auxiliary dense correlation optimization chart (original target unchanged), explicit nonstationarity refusal, and separate observation-only diagnostics. Local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features

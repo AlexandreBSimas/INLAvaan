@@ -116,3 +116,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v22: 1143 full / 581 focused pass; all nine stages zero. Sparse GCP projected scientific matrices invalid in 32/49 grid cases. Both likelihoods accept installed indefinite residual covariance with positive implied covariance. Conditional interval and illustrative prior checks pass. See local-verification-22.md.
 - Add scientific PSD support predicates to native/R likelihood paths, preserve implied diagnostic, reject invalid VB nodes and flag incomplete marginal derivative stencils. Permit deterministic zero rows and PSD to numerical roundoff; no repair, no map/prior change. Local compilation and regressions pending. Posterior draw support and normalized joint constrained prior remain open.
+
+## v23 / next checkpoint
+
+- v23: support counterexample, 25-state grid and batch checks pass; full regression 1139 pass/4 fail/2 errors/4 warnings, focused 587 pass. Two unconstrained missing-data reference comparisons rejected; multigroup/equality modes nonstationary near support. Reporting script scoping failure after CSVs. See `local-verification-23.md`. No release acceptance.
+- New `R/dense-interior-optimization.R`: dense GCP as auxiliary optimization chart only, exact original tanh-coordinate objective and pullback; no prior/map change. Bounded retry and explicit refusal of high-score native modes. Separate internal observation-likelihood diagnostic, retain original missing-data numerical comparison and independent support check. New chart tests, local execution pending. Genuine boundary-mode posterior inference, sample support and evidence normalization remain unresolved.

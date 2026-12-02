@@ -8,6 +8,15 @@ inlav_model_loglik <- function(
 ) {
   lavmodel_x <- lavaan::lav_model_set_parameters(lavmodel, x)
   if(!scientific_lavmodel_support(lavmodel_x))return(-1e40)
+  inlav_observation_loglik(lavmodel_x,lavsamplestats,lavdata,lavoptions,lavcache)
+}
+
+# Diagnostic observation-only objective. A positive implied covariance
+# is insufficient to define a valid generative SEM. This function is
+# never dispatched in place of the scientific-support likelihood.
+inlav_observation_loglik <- function(lavmodel_x,lavsamplestats,lavdata,
+                                     lavoptions,lavcache=NULL) {
+  lavmodel<-lavmodel_x
   lavimplied <- lavaan::lav_model_implied(lavmodel_x)
   Sigma <- lavimplied$cov[[1]]
 

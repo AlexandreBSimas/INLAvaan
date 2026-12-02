@@ -110,7 +110,19 @@ test_that("Missing data", {
     fit@Data,
     fit@Options
   )
-  expect_equal(output, target, tolerance = 1e-5)
+  lm<-lavaan::lav_model_set_parameters(fit@Model,coef(fit))
+  # Preserve the original observation likelihood comparison even if the
+  # unconstrained lavaan MLE is outside the scientific SEM support.
+  raw<-inlav_observation_loglik(lm,fit@SampleStats,fit@Data,fit@Options,fit@Cache)
+  expect_equal(raw,target,tolerance=1e-5)
+  # Independent eigenvalue check of actual scientific blocks, not just
+  # the implied covariance. Negative eigenvalues cannot be normalized
+  # as a latent Gaussian model.
+  G<-lm@GLIST
+  eig<-vapply(G[names(G)%in%c("theta","psi")],function(A)
+     if(length(A))min(eigen(A,symmetric=TRUE,only.values=TRUE)$values) else 0,numeric(1))
+  if(any(eig< -1e-8))expect_equal(output,-1e40)
+  else expect_equal(output,target,tolerance=1e-5)
 
   # FIML
   suppressWarnings(fit <- lavaan::sem(mod, dat, missing = "ML"))
@@ -122,5 +134,17 @@ test_that("Missing data", {
     fit@Data,
     fit@Options
   )
-  expect_equal(output, target, tolerance = 1e-5)
+  lm<-lavaan::lav_model_set_parameters(fit@Model,coef(fit))
+  # Preserve the original observation likelihood comparison even if the
+  # unconstrained lavaan MLE is outside the scientific SEM support.
+  raw<-inlav_observation_loglik(lm,fit@SampleStats,fit@Data,fit@Options,fit@Cache)
+  expect_equal(raw,target,tolerance=1e-5)
+  # Independent eigenvalue check of actual scientific blocks, not just
+  # the implied covariance. Negative eigenvalues cannot be normalized
+  # as a latent Gaussian model.
+  G<-lm@GLIST
+  eig<-vapply(G[names(G)%in%c("theta","psi")],function(A)
+     if(length(A))min(eigen(A,symmetric=TRUE,only.values=TRUE)$values) else 0,numeric(1))
+  if(any(eig< -1e-8))expect_equal(output,-1e40)
+  else expect_equal(output,target,tolerance=1e-5)
 })

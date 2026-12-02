@@ -594,6 +594,32 @@ inlavaan <- function(
       max_ls    = 40L,
       h         = as.numeric(control$hessian.step %||% 1e-5)
     )
+    .interior_retry <- NULL
+    # Feasible dense chart is an optimization aid only: evaluate the
+    # original log joint, including its original prior, at every step.
+    if (!isTRUE(cpp_res$converged) && !has_gcp) {
+      starts <- list(parstart)
+      if (length(cpp_res$par)==length(parstart) && all(is.finite(cpp_res$par)))
+        starts <- c(starts,list(cpp_res$par))
+      .interior_retry <- inlavaan_interior_retry(ob,gr,pt,starts,
+                      tol=as.numeric(control$grad.tol %||% 1e-5))
+      if (!is.null(.interior_retry$par) && is.finite(.interior_retry$value)) {
+        old_value <- -cpp_res$loglik
+        if (!is.finite(old_value) ||
+            .interior_retry$value<=old_value+1e-8) {
+          rr <- cpp_lisrel_optimize(native_backend,.interior_retry$par,
+            native_theta_transforms,max_iter=as.integer(control$iter.max %||% 1000L),
+            grad_tol=as.numeric(control$grad.tol %||% 1e-5),m_bfgs=10L,max_ls=40L,
+            h=as.numeric(control$hessian.step %||% 1e-5))
+          if (is.finite(rr$loglik) && all(is.finite(rr$grad)) &&
+              (!is.finite(cpp_res$loglik) ||
+               (rr$loglik>=cpp_res$loglik-1e-8 &&
+                (isTRUE(rr$converged) ||
+                 max(abs(rr$grad))<max_abs_or_inf(cpp_res$grad)))))
+            cpp_res<-rr
+        }
+      }
+    }
     if (length(cpp_res$par) != length(parstart) ||
         length(cpp_res$grad) != length(parstart) ||
         !all(is.finite(cpp_res$par)) || !all(is.finite(cpp_res$grad)) ||
@@ -604,6 +630,12 @@ inlavaan <- function(
            paste(parnames[!is.finite(parstart)],collapse=", "),
            "; initial R-mapped log joint: ",
            tryCatch(format(joint_lp(parstart),digits=16),error=function(e) conditionMessage(e)))
+    if (!isTRUE(cpp_res$converged) && max_abs_or_inf(cpp_res$grad)>1e-3)
+      stop("No verified interior stationary posterior mode; covariance support may be active. ",
+           "Ordinary Gaussian/Laplace curvature is not certified. Raw score: ",
+           format(max_abs_or_inf(cpp_res$grad)), "; auxiliary chart: ",
+           if(is.null(.interior_retry))"not attempted" else .interior_retry$status,
+           call.=FALSE)
     if (!isTRUE(cpp_res$converged))
       warning("Native optimisation did not converge; posterior accuracy is not certified.",
               call. = FALSE)
@@ -624,6 +656,7 @@ inlavaan <- function(
       objective  = -cpp_res$loglik,
       converged  = cpp_res$converged,
       iterations = cpp_res$n_iter,
+      interior_retry = .interior_retry,
       dx         = -cpp_res$grad,       # analytic grad of -loglik at optimum
       dx_analytic = -cpp_res$grad
     )
