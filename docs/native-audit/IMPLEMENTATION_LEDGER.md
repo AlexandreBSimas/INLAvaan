@@ -106,3 +106,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v20: all ten stages pass; 1113 full/551 focused assertions, four R covariance cases and eight direct correction-path cases PASS. Native sample mapping exact at reported precision for four non-GCP cases. See `local-verification-20.md`.
 - New `R/packed-parameter-map.R`: canonical packed likelihood gradient; differentiate representative output row and accumulate shared input derivatives. Request packed lavaan gradient explicitly and guard tied GCP coordinates. Preserve representative-row prior and scientific equality target; unresolved joint support/prior semantics noted. New `test-packed-covariance-map.R`; local validation pending. Do not claim general constrained GCP support.
+
+## v21 / next checkpoint
+
+- v21: 1121 full/559 focused assertions pass; 12/12 constrained fits and 2/2 tied-GCP guard tests PASS; all nine stages zero. See `local-verification-21.md`. Correctness at selected states, not global support or constrained prior normalization.
+- New `R/scientific-covariance-support.R`: diagnostic actual covariance support (including structural zero rows), exact conditional feasible interval for one shared scientific covariance, experimental normalized conditional beta chart. Tests in `test-scientific-covariance-support.R`. No production prior/map replacement; local execution pending. Test legacy sparse GCP projection and group-order prior sensitivity separately from regression pass/fail. Preserve original GCP and PR.
