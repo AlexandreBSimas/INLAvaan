@@ -50,6 +50,8 @@
 
 * Native batch support checker and opt-in evidence normalization passed v29. Begin selective upstream reconciliation: distinguish raw log joint integral from plug-in ML likelihood, provide deviance, fix multigroup simulation group sizes and packed equalities, and label legacy raw logBF comparisons. Local validation pending.
 
+* Multigroup simulation reconciliation passed v30, but evidence methods exposed stats S3 versus lavaan S4 dispatch errors. Register both INLAvaan-specific entry points and use fitted sample counts directly. Local validation pending.
+
 # INLAvaan 0.2.4
 
 ## New features

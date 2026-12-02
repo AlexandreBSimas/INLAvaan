@@ -16,3 +16,7 @@ Base: b1874b96dd32ee42d30f00ffe88fd65f89c81fd9 (Haziq cpp_port); original fork P
 6. Final showcase: same-target posterior agreement and timing, not comparing distinct likelihoods/priors. Full upstream reconciliation and binary posterior inference remain open.
 
 Do not push to original cpp_port or rebase onto main. All substantive changes remain in the audit branch until independent review and explicit approval of the final single PR commit.
+
+## Checkpoint 1 local results and dispatch repair
+
+v30 multigroup simulations and raw comparison label PASS; evidence method experiments ERROR before arithmetic because stats::logLik is S3 and the package only registered S4 methods. Plain lavaan has the same namespace-qualified failure. Preserve the original failures and accepted simulations. Register INLAvaan-specific S3 and S4 methods sharing implementation; plain lavaan remains on its own API. Numeric verification pending; full upstream parity remains open.
