@@ -156,3 +156,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v30: 1220 full/656 focused assertions pass, two new test errors in each suite; 6/9 stages pass. All three multigroup simulation/comparison-label experiments PASS (including 34000 observations per prior/posterior fixture); three evidence API cases ERROR due to S3/S4 dispatch, including plain lavaan stats::logLik. See `local-verification-30.md`. No release acceptance for evidence methods.
 - Register both stats S3 and package S4 methods for INLAvaan, share implementation, obtain nobs from fitted sample statistics, verify plain lavaan using its own generic. New targeted rerun excludes completed large simulation experiments. No GCP/target change, no original PR change. R validation pending.
+
+## v31 / predictive scoring foundation
+
+- v31: 1247 full/683 focused assertions pass, all nine stages zero, all three evidence method experiments PASS; maximum independent plug-in likelihood gap 4.55e-13. First upstream reconciliation checkpoint accepted within tested scope. See `local-verification-31.md`.
+- New `R/predictive-row-audit.R`: internal pointwise ML likelihood factorization with explicit fitted-total check, missing-pattern grouping, complete fixed-x subtraction and scope guards; quadratic Gaussian LOO/WAIC integrals with independent existence flags. No public predictive API, no claim of deletion validity for centred likelihoods, local validation pending. Preserve GCP, original PR and all previous evidence.

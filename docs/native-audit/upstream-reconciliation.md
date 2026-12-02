@@ -20,3 +20,7 @@ Do not push to original cpp_port or rebase onto main. All substantive changes re
 ## Checkpoint 1 local results and dispatch repair
 
 v30 multigroup simulations and raw comparison label PASS; evidence method experiments ERROR before arithmetic because stats::logLik is S3 and the package only registered S4 methods. Plain lavaan has the same namespace-qualified failure. Preserve the original failures and accepted simulations. Register INLAvaan-specific S3 and S4 methods sharing implementation; plain lavaan remains on its own API. Numeric verification pending; full upstream parity remains open.
+
+## Checkpoint 2: predictive scoring foundation
+
+Checkpoint 1 accepted in v31. Implement internal pointwise factorization and quadratic predictive integral primitives before integrating upstream LOO/WAIC. Grouped missing-pattern likelihood and complete fixed-x subtraction must sum to fitted target at every checked state. No-meanstructure factorization is not a deletion target; upstream centring/deletion convention needs explicit study. Reject unsupported weights, multilevel, conditional.x, PML and fixed-x FIML. Distinguish Gaussian surrogate existence from exact predictive accuracy. Future work: analytical score and Hessian transfer, native batch implementation, small independent refits, cluster likelihood decomposition, public API and tests.

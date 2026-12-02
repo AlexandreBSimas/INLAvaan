@@ -52,6 +52,8 @@
 
 * Multigroup simulation reconciliation passed v30, but evidence methods exposed stats S3 versus lavaan S4 dispatch errors. Register both INLAvaan-specific entry points and use fitted sample counts directly. Local validation pending.
 
+* Evidence-method dispatch and independent arithmetic passed v31. Begin internal predictive-scoring reconciliation with checked pointwise continuous ML likelihood and Gaussian quadratic LOO/WAIC primitives; public predictive interface not yet enabled.
+
 # INLAvaan 0.2.4
 
 ## New features
