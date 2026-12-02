@@ -44,6 +44,8 @@
 
 * Posterior support conditioning passed 20 targeted checks. Add experimental scientific-support prior mass diagnostic using legacy GCP edge coordinates and actual ordinary correlation prior scaling, with randomized integration and explicit uncertainty. No automatic evidence correction or default prior change.
 
+* Restricted prior mass diagnostics passed eight exact/integrated fixtures. Repair prior draws for supported scientific covariance priors using checked maximum-determinant completion to invert legacy GCP; unsupported GCP prior draws stop explicitly. Local validation pending. Marginal likelihood normalization unchanged.
+
 # INLAvaan 0.2.4
 
 ## New features

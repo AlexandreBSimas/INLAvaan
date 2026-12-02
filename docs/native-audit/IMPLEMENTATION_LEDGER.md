@@ -136,3 +136,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v26: 1180 full/616 focused assertions pass, all nine stages zero, 20/20 support checks pass, 15360 retained valid draws, no classification mismatch. Stress-test conditioned native sampling 2.11–2.50x faster than R. See `local-verification-26.md`.
 - `R/prior-support-mass.R`: diagnostic prior mass in edge/scientific coordinates using complete proper priors, beta correlations and simple equalities, actual ordinary safe-tanh scale, positive RQMC/IID estimates with replicate diagnostics. Mathematical argument and scope in `scientific-prior-normalization.md`. Tests and local verification pending. No change to prior/evidence, no general normalization certification. Prior representative-row semantics, general constraints, full generative support and constrained GCP remain open. Native support performance optimization deferred.
+
+## v27 / next checkpoint
+
+- v27: 1194 full/630 focused assertions pass, nine stages zero, eight prior mass fixtures PASS; max RQMC exact gap 3.18903e-4. Selected GCP inverse and Jacobian checks pass. See `local-verification-27.md`. Not a general normalization certificate.
+- Add `R/scientific-prior-draws.R`: exact rejection in supported scientific prior coordinates, checked legacy GCP maxdet completion inverse, packed output and roundtrip diagnostics. Wire supported public prior sampler; unsupported ordinary retains explicitly warned legacy route, unsupported GCP stops. New tests pending local execution. No automatic evidence normalization. No PR changes.

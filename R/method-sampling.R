@@ -140,6 +140,21 @@ sample_params_posterior <- function(int, nsamp, samp_copula) {
 
 # Draw from the prior: independent draws per free parameter, map to x-space.
 sample_params_prior <- function(int, nsamp) {
+  plan<-tryCatch(prior_support_plan(int$partable,int$lavmodel),error=identity)
+  if(inherits(plan,"error")) {
+    # Keep the historical ordinary path for unsupported specifications,
+    # but do not misrepresent it as the normalized restricted prior.
+    if(length(attr(int$partable,"gcp_blocks")))
+      stop("GCP prior sampling is unsupported for this specification: ",
+           conditionMessage(plan),call.=FALSE)
+    warning("Using legacy ordinary prior sampler outside verified scientific prior scope: ",
+            conditionMessage(plan),call.=FALSE)
+    return(sample_params_prior_legacy(int,nsamp))
+  }
+  scientific_prior_draws(int$partable,int$lavmodel,nsamp,plan)
+}
+
+sample_params_prior_legacy <- function(int, nsamp) {
   pt <- int$partable
   lavmodel <- int$lavmodel
 
