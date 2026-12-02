@@ -360,8 +360,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_sample_batch
-List cpp_sample_batch(NumericMatrix z_raw, NumericMatrix R_chol_ut, NumericVector sn_xi, NumericVector sn_omega, NumericVector sn_alpha, NumericVector transforms, IntegerVector cov_var_idx1, IntegerVector cov_var_idx2, int nthreads, int n_grid);
-RcppExport SEXP _INLAvaan_cpp_sample_batch(SEXP z_rawSEXP, SEXP R_chol_utSEXP, SEXP sn_xiSEXP, SEXP sn_omegaSEXP, SEXP sn_alphaSEXP, SEXP transformsSEXP, SEXP cov_var_idx1SEXP, SEXP cov_var_idx2SEXP, SEXP nthreadsSEXP, SEXP n_gridSEXP) {
+List cpp_sample_batch(NumericMatrix z_raw, NumericMatrix R_chol_ut, NumericVector sn_xi, NumericVector sn_omega, NumericVector sn_alpha, NumericVector transforms, IntegerVector cov_var_idx1, IntegerVector cov_var_idx2, int nthreads, int n_grid, Nullable<NumericVector> cov_fixed_scale);
+RcppExport SEXP _INLAvaan_cpp_sample_batch(SEXP z_rawSEXP, SEXP R_chol_utSEXP, SEXP sn_xiSEXP, SEXP sn_omegaSEXP, SEXP sn_alphaSEXP, SEXP transformsSEXP, SEXP cov_var_idx1SEXP, SEXP cov_var_idx2SEXP, SEXP nthreadsSEXP, SEXP n_gridSEXP, SEXP cov_fixed_scaleSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -375,7 +375,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type cov_var_idx2(cov_var_idx2SEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
     Rcpp::traits::input_parameter< int >::type n_grid(n_gridSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_sample_batch(z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads, n_grid));
+    Rcpp::traits::input_parameter< Nullable<NumericVector> >::type cov_fixed_scale(cov_fixed_scaleSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_sample_batch(z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads, n_grid, cov_fixed_scale));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -581,7 +582,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_INLAvaan_cpp_marginals_batch", (DL_FUNC) &_INLAvaan_cpp_marginals_batch, 12},
     {"_INLAvaan_cpp_lisrel_optimize", (DL_FUNC) &_INLAvaan_cpp_lisrel_optimize, 8},
     {"_INLAvaan_cpp_norta_adjust", (DL_FUNC) &_INLAvaan_cpp_norta_adjust, 10},
-    {"_INLAvaan_cpp_sample_batch", (DL_FUNC) &_INLAvaan_cpp_sample_batch, 10},
+    {"_INLAvaan_cpp_sample_batch", (DL_FUNC) &_INLAvaan_cpp_sample_batch, 11},
     {"_INLAvaan_cpp_prior_logdens_scan", (DL_FUNC) &_INLAvaan_cpp_prior_logdens_scan, 11},
     {"_INLAvaan_cpp_prior_logdens_vec", (DL_FUNC) &_INLAvaan_cpp_prior_logdens_vec, 9},
     {"_INLAvaan_cpp_vb_fg", (DL_FUNC) &_INLAvaan_cpp_vb_fg, 17},

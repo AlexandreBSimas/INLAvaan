@@ -28,6 +28,8 @@
 
 * Correct native covariance scaling when either associated variance is fixed, including model-based derivatives. Use R coordinate mapping for affected standalone posterior sampling paths until native sampler support is verified. Local validation pending.
 
+* Fixed/non-unit variance native transform passed expanded ten-case audit; extend native posterior sample mapping to fixed variance factors and add safeguarded R-mode polishing with explicit stationarity diagnostics. Local validation of new changes pending.
+
 # INLAvaan 0.2.4
 
 ## New features

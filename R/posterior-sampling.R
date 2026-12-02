@@ -135,11 +135,7 @@ sample_params <- function(
   R_use <- if (method == "skewnorm" && !is.null(R_star)) R_star else R
 
   has_gcp <- length(attr(pt, "gcp_blocks")) > 0
-  # Standalone batch sampler has no fixed-scale argument yet.
-  .mixed_covariance <- !is.null(native_theta_transforms) &&
-    native_covariance_meta(pt, which(pt$free > 0L & !duplicated(pt$free)))$mixed
   have_native_sampler_meta <- (
-    !.mixed_covariance &&
     !is.null(native_theta_transforms) &&
       !is.null(cov_var_idx1) &&
       !is.null(cov_var_idx2) &&
@@ -174,6 +170,10 @@ sample_params <- function(
   # }
 
   if (use_cpp_sample) {
+    meta <- native_covariance_meta(pt, which(pt$free > 0L & !duplicated(pt$free)))
+    if (!identical(as.integer(cov_var_idx1),meta$a) ||
+        !identical(as.integer(cov_var_idx2),meta$b))
+      stop("Native sampler covariance indices do not match parameter table")
     approx_data_use <- align_approx_data(
       approx_data = approx_data,
       theta_star = theta_star,
@@ -193,7 +193,8 @@ sample_params <- function(
       cov_var_idx1 = as.integer(cov_var_idx1),
       cov_var_idx2 = as.integer(cov_var_idx2),
       nthreads     = nthreads,
-      n_grid       = max(2000L, 2L * as.integer(nsamp))
+      n_grid       = max(2000L, 2L * as.integer(nsamp)),
+      cov_fixed_scale = meta$scale
     )
 
     theta <- res$theta

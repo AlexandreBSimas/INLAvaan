@@ -553,11 +553,8 @@ inlavaan <- function(
   parstart <- pt$parstart[PTFREEIDX]
 
   max_abs_or_inf <- function(x) {
-    xf <- x[is.finite(x)]
-    if (length(xf) == 0L) {
-      return(Inf)
-    }
-    max(abs(xf))
+    if (!length(x) || any(!is.finite(x))) return(Inf)
+    max(abs(x))
   }
 
   # For the native backend without priors or equality constraints, the main
@@ -641,9 +638,9 @@ inlavaan <- function(
       opt_retry_dx <- if (is.null(gr)) fast_grad(ob, opt_retry$par) else gr(opt_retry$par)
       retry_better <- isTRUE(opt_retry$convergence == 0L) &&
         (
-          !isTRUE(opt$convergence == 0L) ||
-          max_abs_or_inf(opt_retry_dx) < max_abs_or_inf(opt_dx) ||
-          opt_retry$value <= opt$objective + 1e-8
+          is.finite(opt_retry$value) &&
+          opt_retry$value <= opt$objective + 64*.Machine$double.eps*(1+abs(opt$objective)) &&
+          max_abs_or_inf(opt_retry_dx) < max_abs_or_inf(opt_dx)
         )
       if (retry_better) {
         opt <- list(
@@ -656,6 +653,16 @@ inlavaan <- function(
           value = opt_retry$value
         )
       }
+    }
+    # A small objective change is not a stationarity criterion. Polish
+    # analytic-gradient R fits before computing posterior curvature.
+    if (!is.null(gr)) {
+      polish <- inlavaan_polish_mode(ob,gr,opt$par,
+                                    tol=as.numeric(control$grad.tol %||% 1e-5))
+      opt$par <- polish$par
+      opt$objective <- polish$value
+      opt$stationarity_pass <- polish$converged
+      opt$polish <- polish
     }
     theta_star <- opt$par
     if (isTRUE(verbose)) {

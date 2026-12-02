@@ -97,8 +97,8 @@ cpp_norta_adjust <- function(z1, ww_flat, q1_all, R_in, mu_sn, sd_sn, alphas, u_
     .Call(`_INLAvaan_cpp_norta_adjust`, z1, ww_flat, q1_all, R_in, mu_sn, sd_sn, alphas, u_grid, q_grids, nthreads)
 }
 
-cpp_sample_batch <- function(z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads = 1L, n_grid = 2000L) {
-    .Call(`_INLAvaan_cpp_sample_batch`, z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads, n_grid)
+cpp_sample_batch <- function(z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads = 1L, n_grid = 2000L, cov_fixed_scale = NULL) {
+    .Call(`_INLAvaan_cpp_sample_batch`, z_raw, R_chol_ut, sn_xi, sn_omega, sn_alpha, transforms, cov_var_idx1, cov_var_idx2, nthreads, n_grid, cov_fixed_scale)
 }
 
 cpp_prior_logdens_scan <- function(theta_star, Vscan, z_grid, free_id, trans_type, prior_type, p1, p2, is_sd_prior, is_prec_prior, nthreads = 1L) {

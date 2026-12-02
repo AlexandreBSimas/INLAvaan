@@ -96,3 +96,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 - Centralize fixed-variance product and free-index metadata for native model-based transforms and score pullbacks. Guard standalone batch sampling for mixed fixed/free scales, export analytical diagnostic closures. New metadata regression tests; full native compile and numerical verification pending. Equality-label scale semantics and R stationarity still open.
 
 - Preflight source review: scope all C++ switch-local variables, guard the fixed-variance class against mapped-target objective and gradient mismatch at the native mode, and avoid evaluating sampler metadata in pure R fits. The v18 start-roundtrip test used a potentially underidentified three-indicator fixture; enlarge to five indicators. Local compilation and regression validation still required.
+
+## v19 / next checkpoint
+
+- v19: 1103 full/541 focused passing assertions, no warnings/errors/failures. All ten native covariance configurations pass, including GCP; four R stationarity REVIEW. See `local-verification-19.md`. Mode-level skewnorm/VB screens are not independent posterior-correction certifications.
+- Add `R/mode-polish.R` and R nlminb safeguarded Newton polishing; explicitly record stationarity outcome. Extend native skewnormal sampler with optional fixed variance-product scale, validate metadata, and check exact draw mapping. Tests in `test-native-fixed-covariance-sampling.R`; local execution pending. Audit direct VB and marginal batch targets. Equality covariance/GCP support still needs mathematical and numerical review. No changes to original PR.

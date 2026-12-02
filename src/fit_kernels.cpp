@@ -4308,7 +4308,8 @@ List cpp_sample_batch(
     IntegerVector cov_var_idx1,
     IntegerVector cov_var_idx2,
     int nthreads = 1,
-    int n_grid   = 2000
+    int n_grid   = 2000,
+    Nullable<NumericVector> cov_fixed_scale = R_NilValue
 ) {
   const int nsamp = z_raw.nrow();
   const int m     = z_raw.ncol();
@@ -4321,6 +4322,26 @@ List cpp_sample_batch(
     stop("Native posterior sampler: sn_xi/omega/alpha must have length m.");
   if (transforms.size() != m || cov_var_idx1.size() != m || cov_var_idx2.size() != m)
     stop("Native posterior sampler: transforms/cov_var_idx must have length m.");
+  std::vector<double> fixed_scale(m,1.0);
+  if (cov_fixed_scale.isNotNull()) {
+    NumericVector s(cov_fixed_scale.get());
+    if(s.size()!=m) stop("Native posterior sampler: fixed covariance scale must have length m.");
+    for(int j=0;j<m;++j) {
+      if(!std::isfinite(s[j])||s[j]<=0) stop("Invalid fixed covariance scale");
+      fixed_scale[j]=s[j];
+    }
+  }
+  // Validate metadata before entering the parallel loop.
+  for(int j=0;j<m;++j) {
+    if(!(transforms[j]==0||transforms[j]==1||transforms[j]==2))
+      stop("Unsupported native sampler transform");
+    int a=cov_var_idx1[j],b=cov_var_idx2[j];
+    if(a<0||a>m||b<0||b>m) stop("Invalid covariance variance index");
+    if((a>0&&transforms[a-1]!=1)||(b>0&&transforms[b-1]!=1))
+      stop("Covariance variance index must refer to log variance");
+    if(transforms[j]!=2&&(a>0||b>0||fixed_scale[j]!=1))
+      stop("Covariance scale supplied for non-covariance coordinate");
+  }
 
   // Build uniform u-grid in (eps, 1-eps)
   std::vector<double> ug_v(K);
@@ -4397,11 +4418,10 @@ List cpp_sample_batch(
     }
     // Second pass: covariance scaling
     for (int j = 0; j < m; ++j) {
-      if (tr_v[j] == 2 && cvi1[j] > 0 && cvi2[j] > 0) {
-        double rho = x_s[j];  // tanh(theta[j])
-        double sd1 = std::sqrt(x_s[cvi1[j]-1]);
-        double sd2 = std::sqrt(x_s[cvi2[j]-1]);
-        x_s[j] = rho * sd1 * sd2;
+      if (tr_v[j] == 2) {
+        const double sd1=cvi1[j]>0?std::sqrt(x_s[cvi1[j]-1]):1.0;
+        const double sd2=cvi2[j]>0?std::sqrt(x_s[cvi2[j]-1]):1.0;
+        x_s[j] *= fixed_scale[j]*sd1*sd2;
       }
     }
     for (int j = 0; j < m; ++j) x_v[s + j*nsamp] = x_s[j];
