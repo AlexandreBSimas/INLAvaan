@@ -79,17 +79,39 @@ predictive_lisrel_moment_jet <- function(group,x,max_bytes=128*1024^2) {
        dSigma=S$g,ddmu=array(mu$h,c(p,q,q)),ddSigma=S$h)
 }
 
+# Complete fixed-x likelihood subtracts the empirical covariate density.
+# Its derivatives vanish in the fitted scientific coordinates only when
+# the implied covariate marginal is fixed. Check value and BOTH derivative
+# orders before allowing the existing conditional-likelihood factorization.
+predictive_fixed_x_constant <- function(Y,jet,k,mx,sx,tol=1e-10) {
+  if(!length(k))return(numeric(nrow(Y)))
+  if(anyNA(Y)||anyNA(k)||anyDuplicated(k)||!all(k%in%seq_len(ncol(Y)))||
+     length(mx)!=length(k)||!identical(dim(sx),c(length(k),length(k)))||
+     any(!is.finite(c(mx,sx))))stop("Invalid complete fixed-x marginal")
+  # Drop array dimensions only after slicing. A single covariate is valid.
+  d<-c(jet$dmu[k,,drop=FALSE],jet$dSigma[k,k,,drop=FALSE],
+       jet$ddmu[k,,,drop=FALSE],jet$ddSigma[k,k,,,drop=FALSE])
+  if(any(!is.finite(d))||max(abs(d))>tol)
+    stop("Fixed-x implied marginal has nonzero scientific derivatives")
+  gap<-max(abs(jet$mu[k]-mx)/(1+abs(mx)),
+           abs(jet$Sigma[k,k,drop=FALSE]-sx)/(1+abs(sx)))
+  if(!is.finite(gap)||gap>tol)stop("Fixed-x implied marginal differs from empirical marginal")
+  predictive_mvn_rows(Y[,k,drop=FALSE],mx,sx)
+}
+
 # Fit-level scientific-coordinate bridge. Match fitted moments to lavaan
-# at each evaluated state before using the jet. Scope excludes fixed-x
-# until its parameter-independent subtraction is independently verified
-# in scientific coordinates; centered likelihood is factorization only.
+# at each evaluated state before using the jet. Complete fixed-x is
+# allowed only after a zero-derivative and empirical-marginal check.
+# Centered likelihood is factorization only.
 predictive_lisrel_x_derivatives <- function(int,x,plan=predictive_row_plan(int),
     row_hessian=FALSE,max_bytes=128*1024^2,check_tol=1e-8) {
   lm<-int$lavmodel;ss<-int$lavsamplestats;ld<-int$lavdata
   stopifnot(length(check_tol)==1L,is.finite(check_tol),check_tol>0)
   if(!native_lisrel_backend_supported_components(lm,ss,ld)||
-     ld@nlevels!=1L||any(lengths(plan$fixed)>0L))
-    stop("Scientific-coordinate derivative bridge requires supported single-level LISREL without fixed-x")
+     ld@nlevels!=1L)
+    stop("Scientific-coordinate derivative bridge requires supported single-level LISREL")
+  if(isTRUE(ss@missing.flag)&&any(lengths(plan$fixed)>0L))
+    stop("Fixed-x FIML derivative target not yet supported")
   x<-as.numeric(x)
   lx<-lavaan::lav_model_set_parameters(lm,x)
   if(!scientific_lavmodel_support(lx))stop("Invalid scientific covariance support")
@@ -105,8 +127,14 @@ predictive_lisrel_x_derivatives <- function(int,x,plan=predictive_row_plan(int),
     gap<-max(abs(jet$Sigma-imp$cov[[g]])/(1+abs(imp$cov[[g]])),
              abs(jet$mu-mu)/(1+abs(mu)))
     if(!is.finite(gap)||gap>check_tol)stop("LISREL moment jet does not match lavaan")
-    do.call(predictive_mvn_row_derivatives,c(list(Y=plan$Y[[g]],
+    a<-do.call(predictive_mvn_row_derivatives,c(list(Y=plan$Y[[g]],
       patterns=plan$patterns[[g]],row_hessian=row_hessian),jet))
+    k<-plan$fixed[[g]]
+    if(length(k)) {
+      mx<-if(plan$centred)rep(0,length(k)) else as.numeric(ss@mean.x[[g]])
+      a$loglik<-a$loglik-predictive_fixed_x_constant(plan$Y[[g]],jet,k,mx,ss@cov.x[[g]])
+    }
+    a
   })
   ll<-unlist(lapply(out,function(a)a$loglik),use.names=FALSE)
   target<-model_loglik_dispatch(x,lm,ss,ld,int$lavoptions,int$lavcache,

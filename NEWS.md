@@ -64,6 +64,8 @@
 
 * Ordinary packed-coordinate predictive derivatives passed v36 (75/75 assertions). Add an internal second-order legacy GCP reference jet and fitted derivative bridge, preserving the existing GCP parameterization; local validation pending. No public predictive API.
 
+* Exact legacy GCP predictive-coordinate reference derivatives and ordinary regression tests passed v37 (549/549 assertions). Extend the internal reference bridge to checked complete fixed-x marginal subtraction and expand fitted-model derivative verification; local validation pending. No fixed-x FIML or public predictive API claim.
+
 # INLAvaan 0.2.4
 
 ## New features
