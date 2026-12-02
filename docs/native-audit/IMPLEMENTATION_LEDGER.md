@@ -78,3 +78,8 @@ User requested one QMD/Rmd covering model examples, posterior density agreement 
 
 - v15: 1030 full/468 focused assertions pass, profile stage partial failure, all completed profiles REVIEW. Extended Gibbs remains REVIEW despite 160000 draws; see `local-verification-15.md`. Conditional Laplace is retained as research carrier, not production default.
 - New `src/binary_masked_factor_score.cpp`: reverse differentiation through shared pattern products with no division by item probabilities; same quadrature, threshold/loading derivatives, explicit fallback and opt-out. `R/binary-recursive-sem.R` integration; tests in `test-binary-masked-score.R`. Profile CDF normalization made monotone with explicit interval checks. Await local execution.
+
+## v16 / next checkpoint
+
+- v16: 1072 full / 510 focused passing assertions; all 11 stages zero. Masked analytical score validated with 3.85–7.70x median same-rule speedups, 3.89–5.23x mode+curvature speedups. Interwoven Gibbs mixing substantially improved but reference remains REVIEW; coordinate 6 SD gap .23728618. See `local-verification-16.md`.
+- New `R/binary-profile-importance.R`: normalized interpolated conditional-Laplace proposal density and positive full-target RQMC correction with full-support Student defense. `test-binary-profile-importance.R` prepared, local execution pending. No claim of production accuracy. Investigate second-moment uncertainty using existing Gibbs draws before extending reference simulation. Continue continuous-model transform/GCP audit and QMD benchmark work; no public dispatch or original PR changes.

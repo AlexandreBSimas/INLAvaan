@@ -22,6 +22,8 @@
 
 * Conditional-Laplace prototype passed unit tests but showed substantial posterior bias; not selected as a default. Add experimental reverse-mode masked factor score and robust profile CDF normalization; local validation pending.
 
+* Masked reverse-mode score passed same-rule regression checks and accelerated mode/curvature computations. Prototype full-target positive importance correction using conditional-Laplace carriers as frozen proposals with Student defense. Local validation pending; structural posterior reference remains under review.
+
 # INLAvaan 0.2.4
 
 ## New features
