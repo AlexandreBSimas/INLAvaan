@@ -54,6 +54,8 @@
 
 * Evidence-method dispatch and independent arithmetic passed v31. Begin internal predictive-scoring reconciliation with checked pointwise continuous ML likelihood and Gaussian quadratic LOO/WAIC primitives; public predictive interface not yet enabled.
 
+* Internal pointwise ML likelihood factorization and Gaussian quadratic predictive integrals passed the v32 independent numerical checks and v33 corrected test replay (14/14 assertions). Fix the test oracle's exponential overflow without changing the fitted target. The v33 wrapper's erroneous assertion-count check is documented; no fresh full-suite pass or public LOO/WAIC claim. Analytical pointwise derivatives and predictive validation remain pending.
+
 # INLAvaan 0.2.4
 
 ## New features
