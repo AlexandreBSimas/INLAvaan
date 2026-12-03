@@ -84,6 +84,8 @@
 
 * v46 targeted predictive integration refinement passed the unchanged consistency gate. Add a research pilot for low-rank signed deletion updates and safeguarded mode adaptation, with independent multivariate regression references; validation pending. No public scoring claim.
 
+* v47 signed low-rank regression deletion pilot passed 252 cases; retain single-step failures. Add experimental actual fitted SEM deletion/refit equivalence pilot v48, validation pending. No public predictive API.
+
 # INLAvaan 0.2.4
 
 ## New features
