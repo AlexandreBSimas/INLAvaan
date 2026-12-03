@@ -88,6 +88,8 @@
 
 * v48 actual fitted SEM deletion targets agree in six cases, with one BFGS stationarity failure retained. Add targeted stationarity-aware Newton polishing (v49), validation pending; no public predictive claim.
 
+* v49 targeted Newton polishing passed all original SEM refit-equivalence gates. Resume binary posterior correction with positive conditional Student integration (v50 research prototype); no public API or posterior accuracy claim.
+
 # INLAvaan 0.2.4
 
 ## New features

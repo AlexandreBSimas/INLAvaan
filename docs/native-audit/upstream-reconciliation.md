@@ -134,3 +134,7 @@ v47 passed 252 cases; refined Laplace pilot max error .0192572, one-step outlier
 ### Checkpoint 5F target equivalence / stationarity REVIEW / 5G targeted polish
 
 v48 all six target comparisons pass; five full refit-equivalence gates pass, ordinary case9 stationarity 1.5296883e-4 misses unchanged 1e-4 gate despite BFGS convergence. Preserve exit1. v49 reconstructs only case9 and checks raw-curvature safeguarded Newton polishing against unmodified independent refit and frozen v48 evidence. See report section 16. Actual R pending; binary correction work remains next priority.
+
+### Checkpoint 5G accepted / binary posterior correction resumes
+
+v49 passes unchanged stationarity/refit gates; combined v48/v49 six accepted. v50 isolates positive conditional Student integration inside frozen mixture RQMC and validates actual binary target slices before end-to-end frozen posterior comparisons. No new public predictive or binary release claim.
