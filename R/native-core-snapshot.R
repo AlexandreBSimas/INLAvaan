@@ -4,3 +4,9 @@
 ivc_snapshot_score <- function(B, threshold, patterns, counts, nodes, weights) {
   .Call(ivc_snapshot_probe, B, threshold, patterns, counts, nodes, weights)
 }
+
+# Development-only saturated-means curvature component.
+ivc_snapshot_inverse <- function(A) {
+  storage.mode(A) <- "double"
+  .Call(ivc_snapshot_spd, A)
+}

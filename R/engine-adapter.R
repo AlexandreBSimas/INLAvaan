@@ -78,7 +78,14 @@ engine_hess_mode <- function(
   if (is.null(fastpath) && method == "central") {
     return(NULL)
   }
-  function(theta) {
+  use_native <- isTRUE(getOption("inlavaan.native_curvature", FALSE))
+  route <- if (use_native) new.env(parent = emptyenv()) else NULL
+  if (use_native) {
+    route$native_calls <- 0L
+    route$unsupported_calls <- 0L
+    route$scope <- if (is.null(fastpath)) "unsupported" else "saturated-means"
+  }
+  fun <- function(theta) {
     theta <- as.numeric(theta)
     if (is.null(fastpath)) {
       return(fast_jacobian(joint_lp_grad, theta, method = method))
@@ -89,11 +96,31 @@ engine_hess_mode <- function(
     H[cc, fp] <- t(H[fp, cc, drop = FALSE])
     prec <- if (isTRUE(add_priors)) fastpath$prec else 0
     sp <- fastpath$sigma_pos
-    H[fp, fp] <- -(n *
-      chol2inv(chol(implied_cov(theta)))[sp, sp, drop = FALSE] +
-      diag(prec, length(fp)))
+    # Keep the exact default expression and the same statistical target.
+    if (!use_native) {
+      H[fp, fp] <- -(n *
+        chol2inv(chol(implied_cov(theta)))[sp, sp, drop = FALSE] +
+        diag(prec, length(fp)))
+    } else {
+      Sigma <- implied_cov(theta)
+      if (nrow(Sigma) > 64L) {
+        route$unsupported_calls <- route$unsupported_calls + 1L
+        P <- chol2inv(chol(Sigma))
+      } else {
+        res <- ivc_snapshot_inverse(Sigma)
+        if (res$status != 0L) {
+          cli_abort("Native curvature inverse failed (status {res$status}).",
+                    class = "inlavaan_native_curvature_error")
+        }
+        route$native_calls <- route$native_calls + 1L
+        P <- res$inverse
+      }
+      H[fp, fp] <- -(n * P[sp, sp, drop = FALSE] + diag(prec, length(fp)))
+    }
     H
   }
+  if (use_native) attr(fun, "ivc_native_curvature") <- route
+  fun
 }
 
 # The log-posterior at the start values must be finite, or the fit cannot
@@ -126,7 +153,7 @@ engine_check_start <- function(joint_lp, init) {
 # the arguments of inla_vanilla(), so engine_hessian_warning() raises them
 # again in INLAvaan's words, and the engine's warning is muffled.
 engine_call <- function(...) {
-  tryCatch(
+  ans <- tryCatch(
     withCallingHandlers(
       vanilla_core(...),
       inlavanilla_vb_check_warning = function(w) {
@@ -151,6 +178,13 @@ engine_call <- function(...) {
       stop(e)
     }
   )
+  if (isTRUE(getOption("inlavaan.native_curvature", FALSE))) {
+    route <- attr(list(...)$hess_mode, "ivc_native_curvature")
+    ans$native_curvature <- if (is.null(route)) {
+      list(scope = "unsupported", native_calls = 0L, unsupported_calls = 0L)
+    } else as.list(route)
+  }
+  ans
 }
 
 # The engine's note that a stage runs serially because the log-posterior
@@ -350,7 +384,7 @@ engine_fields <- function(core, loglik_x_adj = 0) {
     names(rows) <- parnames
     approx_data <- approx_data_rows(rows)
   }
-  list(
+  fields <- list(
     theta_star = unname(core$mean_vb),
     theta_star_novbc = unname(core$mode),
     Omega = core$cov,
@@ -395,6 +429,10 @@ engine_fields <- function(core, loglik_x_adj = 0) {
       as.list(engine_lock())
     )
   )
+  if (!is.null(core$native_curvature)) {
+    fields$engine$native_curvature <- core$native_curvature
+  }
+  fields
 }
 
 # The scans in the layout of INLAvaan 0.3.x, for plot(type = "sn_fit"): per

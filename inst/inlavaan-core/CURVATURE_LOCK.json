@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "development-only additional curvature snapshot",
+  "repository": "AlexandreBSimas/INLAvaanCore",
+  "commit": "1176b3c2e264d06e64284b97cb72e131f6a50807",
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/research/dense_newton.hpp": "f10fcc9d98c6c52fb91bbf2e5a7bceedb39b93f5",
+    "src/ivc_snapshot/include/inlavaan/research/spd_inverse.hpp": "1dc3f8a797a35eb2ea04ecfc4269972956d32ba1"
+  }
+}

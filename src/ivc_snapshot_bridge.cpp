@@ -7,6 +7,7 @@
 #include <R_ext/Visibility.h>
 #include <R_ext/Utils.h>
 #include "inlavaan/core.h"
+#include "inlavaan/research/spd_inverse.hpp"
 #include <type_traits>
 static_assert(std::is_same<int,int32_t>::value,"R integer ABI mismatch");
 extern "C" SEXP ivc_snapshot_probe(SEXP B,SEXP t,SEXP pat,SEXP c,SEXP z,SEXP w) {
@@ -26,5 +27,19 @@ extern "C" SEXP ivc_snapshot_probe(SEXP B,SEXP t,SEXP pat,SEXP c,SEXP z,SEXP w) 
  }
  INTEGER(st)[0]=status;UNPROTECT(3);return ans;
 }
-static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{nullptr,nullptr,0}};
+extern "C" SEXP ivc_snapshot_spd(SEXP A) {
+ if(TYPEOF(A)!=REALSXP||!Rf_isMatrix(A)||Rf_nrows(A)!=Rf_ncols(A)||Rf_nrows(A)<1)
+  Rf_error("Invalid covariance matrix");
+ int n=Rf_nrows(A);
+ SEXP ans=PROTECT(Rf_allocVector(VECSXP,2)),nm=PROTECT(Rf_allocVector(STRSXP,2)),st=PROTECT(Rf_allocVector(INTSXP,1));
+ SET_STRING_ELT(nm,0,Rf_mkChar("status"));SET_STRING_ELT(nm,1,Rf_mkChar("inverse"));Rf_setAttrib(ans,R_NamesSymbol,nm);SET_VECTOR_ELT(ans,0,st);
+ int status=4;
+ if(n<=64){
+  SEXP P=PROTECT(Rf_allocMatrix(REALSXP,n,n));R_CheckUserInterrupt();
+  status=inlavaan::research::spd_inverse(n,REAL(A),REAL(P));
+  R_CheckUserInterrupt();if(status==0)SET_VECTOR_ELT(ans,1,P);UNPROTECT(1);
+ }
+ INTEGER(st)[0]=status;UNPROTECT(3);return ans;
+}
+static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{nullptr,nullptr,0}};
 extern "C" void attribute_visible R_init_INLAvaan(DllInfo*dll){R_registerRoutines(dll,nullptr,entries,nullptr,nullptr);R_useDynamicSymbols(dll,FALSE);R_forceSymbols(dll,TRUE);}
