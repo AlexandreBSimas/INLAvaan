@@ -181,3 +181,9 @@
 # INLAvaan 0.1
 
 * Used `rgeneric` functionality of R-INLA to implement a basic SEM framework.
+
+
+### Development audit: standalone core continuation (not a release)
+
+- Independent INLAvaanCore research-only log-domain score candidate passed bounded high-precision synthetic checks on GCC and Clang; existing R and public fast path unchanged.
+- Hardened offline snapshot verification and preserved fixed-ladder SMC synthetic nonpasses; no CRAN or posterior release claim. v61 Political Democracy initialization replay remains pending.

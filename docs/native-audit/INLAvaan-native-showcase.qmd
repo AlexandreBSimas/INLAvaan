@@ -276,6 +276,22 @@ All 42 fresh-process workers completed on Linux; six of seven configurations mee
 
 Political Democracy common-state log joint gap 5.479395; light initialization normalization defect identified in source, v61 verification pending. Binary figures are mode/curvature fits, not full posterior correction timings. Original archive SHA256 77b7ad9d4cf3738fd6890cdce28b89764a262c3584f3933760f4e01eeeda0d0f.
 
+
+## Standalone engine development and synthetic negative result (Round 1)
+
+The independent INLAvaanCore repository now contains a guarded fast masked-factor score and a separately tested research-only log-domain candidate. The latter passed a high-precision finite-rule oracle on GCC and Clang (625 scalar points, 24 masked three-factor fixtures; ordinary/tail scaled likelihood-score errors 4.04e-15 / 1.51e-12). No frozen R equivalence, fitted-model, standalone end-to-end, or posterior speed claim yet. The production R path is unchanged.
+
+A new matched-call synthetic posterior study compared direct importance and fixed-ladder tempered SMC using 8704 target evaluations per replicate and eight independent replicates. The metrics below are pooled analytic synthetic reference errors, NOT results on the binary CFA and NOT MCMC comparisons.
+
+| Synthetic target | Method | Max standardized mean | Max relative SD | Max marginal grid CDF | Status |
+|---|---|---:|---:|---:|---|
+| Gaussian | Direct importance | .008912 | .007825 | .006669 | PASS_PILOT |
+| Gaussian | Tempered SMC | .026375 | .029435 | .022656 | REVIEW |
+| Tail mixture | Direct importance | .219970 | .371098 | .071855 | REVIEW |
+| Tail mixture | Tempered SMC | .221332 | .295454 | .074797 | REVIEW |
+
+The new SMC protocol is not selected; original balanced/rare v54-v58 statuses are unchanged. See [standalone evidence and coordination ledger](https://github.com/AlexandreBSimas/INLAvaanCore/tree/3fdd6f0811da712b5ed36b31a5aa65b7e72619ef/research_ledger). Upstream PR #21 closed unmerged; original four-source comparison remains incomplete (corr unavailable). Pending v61 targeted Political Democracy replay. Standalone actual timing, independent full posterior gates and the rendered HTML remain pending. 
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.
