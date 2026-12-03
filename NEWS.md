@@ -72,6 +72,8 @@
 
 * The fitted native derivative bridge passed v40 (408/408 assertions). Add an experimental analytical C++ LISREL moment-jet provider with pairwise mixed derivative construction; compilation and validation pending. No public scoring or end-to-end inference speed claim.
 
+* Native analytical LISREL moment derivatives passed v41 (510/510 assertions). Add an experimental structured packed-coordinate map and exact group pullback without a global cubic coordinate Hessian tensor; local validation pending. No public predictive API claim.
+
 # INLAvaan 0.2.4
 
 ## New features

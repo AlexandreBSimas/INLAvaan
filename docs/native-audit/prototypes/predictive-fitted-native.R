@@ -21,14 +21,18 @@ predictive_fitted_native_reference <- function(int,theta,
     plan=predictive_row_plan(int),row_hessian=FALSE,
     max_bytes=128*1024^2,check_tol=1e-8,
     contraction=predictive_native_rows_cpp,
-    moment_jet=predictive_lisrel_moment_jet) {
+    moment_jet=predictive_lisrel_moment_jet,
+    map_provider=NULL,pullback_provider=NULL) {
   lm<-int$lavmodel;ss<-int$lavsamplestats;ld<-int$lavdata
   stopifnot(is.numeric(theta),all(is.finite(theta)),
     length(theta)==length(int$theta_star),
     is.logical(row_hessian),length(row_hessian)==1L,!is.na(row_hessian),
     length(max_bytes)==1L,is.finite(max_bytes),max_bytes>0,
     length(check_tol)==1L,is.finite(check_tol),check_tol>0,
-    is.function(contraction),is.function(moment_jet))
+    is.function(contraction),is.function(moment_jet),
+    is.null(map_provider)||is.function(map_provider),
+    is.null(pullback_provider)||is.function(pullback_provider),
+    is.null(map_provider)==is.null(pullback_provider))
   if(!native_lisrel_backend_supported_components(lm,ss,ld)||ld@nlevels!=1L)
     stop("Native reference bridge requires supported single-level LISREL")
   if(isTRUE(ss@missing.flag)&&any(lengths(plan$fixed)>0L))
@@ -38,8 +42,9 @@ predictive_fitted_native_reference <- function(int,theta,
         if(row_hessian) 3*as.double(n)*q^2 else 0)>max_bytes)
     stop("Fitted native output exceeds memory budget")
   gcp<-length(attr(int$partable,"gcp_blocks"))>0L
-  map<-if(gcp)predictive_gcp_map_jet(theta,int$partable,max_bytes) else
-    predictive_ordinary_map_jet(theta,int$partable,max_bytes)
+  map<-if(!is.null(map_provider))map_provider(theta,int$partable,max_bytes) else
+    if(gcp)predictive_gcp_map_jet(theta,int$partable,max_bytes) else
+      predictive_ordinary_map_jet(theta,int$partable,max_bytes)
   x<-as.numeric(map$x)
   lx<-lavaan::lav_model_set_parameters(lm,x)
   if(!scientific_lavmodel_support(lx))stop("Invalid scientific covariance support")
@@ -69,8 +74,9 @@ predictive_fitted_native_reference <- function(int,theta,
     }
     a$group_hessian<-if(row_hessian)list(a$hessian) else NULL
     a$hessian<-NULL
-    predictive_pullback_derivatives(a,list(J=map$J[ids,,drop=FALSE],
-                                          H=map$H[ids,,,drop=FALSE]))
+    if(!is.null(pullback_provider))pullback_provider(a,map,ids,max_bytes) else
+      predictive_pullback_derivatives(a,list(J=map$J[ids,,drop=FALSE],
+                                            H=map$H[ids,,,drop=FALSE]))
   })
   ll<-unlist(lapply(out,function(a)a$loglik),use.names=FALSE)
   target<-model_loglik_dispatch(x,lm,ss,ld,int$lavoptions,int$lavcache,
