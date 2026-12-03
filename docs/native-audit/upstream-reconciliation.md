@@ -138,3 +138,7 @@ v48 all six target comparisons pass; five full refit-equivalence gates pass, ord
 ### Checkpoint 5G accepted / binary posterior correction resumes
 
 v49 passes unchanged stationarity/refit gates; combined v48/v49 six accepted. v50 isolates positive conditional Student integration inside frozen mixture RQMC and validates actual binary target slices before end-to-end frozen posterior comparisons. No new public predictive or binary release claim.
+
+### Binary posterior component v50 accepted / v51 adaptive slice refinement
+
+v50 numerical contract passes, conditional SD/skew improve at all tested matched budgets but mean/normalizer trade-offs and slow balanced_5 slice convergence retained. Frozen v11/v12/v17 archives missing from Downloads; full posterior gate blocked on recovery. v51 tests adaptive positive panels on one frozen difficult slice and a new analytic mixture, with full evaluation counts. See technical report section 18. No production claim.

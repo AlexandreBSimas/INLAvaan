@@ -90,6 +90,8 @@
 
 * v49 targeted Newton polishing passed all original SEM refit-equivalence gates. Resume binary posterior correction with positive conditional Student integration (v50 research prototype); no public API or posterior accuracy claim.
 
+* v50 positive conditional Student integration numerical contract passed; retain mixed accuracy and difficult slice results. Add experimental adaptive positive panel refinement v51 and frozen-reference recovery inventory. No full binary posterior accuracy claim.
+
 # INLAvaan 0.2.4
 
 ## New features
