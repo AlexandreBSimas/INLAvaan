@@ -10,11 +10,6 @@
   object,
   fit.measures = "all",
   baseline.model = NULL,
-  h1.model = NULL,
-  fm.args = list(standard.test = "default", scaled.test = "default", rmsea.ci.level =
-    0.9, rmsea.close.h0 = 0.05, rmsea.notclose.h0 = 0.08, robust = TRUE, cat.check.pd =
-    TRUE),
-  output = "vector",
   ...
 )
 
@@ -22,11 +17,6 @@
   object,
   fit.measures = "all",
   baseline.model = NULL,
-  h1.model = NULL,
-  fm.args = list(standard.test = "default", scaled.test = "default", rmsea.ci.level =
-    0.9, rmsea.close.h0 = 0.05, rmsea.notclose.h0 = 0.08, robust = TRUE, cat.check.pd =
-    TRUE),
-  output = "vector",
   ...
 )
 }
@@ -41,16 +31,7 @@ computed and returned.}
 baseline (null) model. Required for incremental fit indices (BCFI, BTLI,
 BNFI). Must have been fitted with \code{test != "none"}.}
 
-\item{h1.model}{Ignored (included for compatibility with the lavaan
-generic).}
-
-\item{fm.args}{Ignored (included for compatibility with the lavaan
-generic).}
-
-\item{output}{Ignored (included for compatibility with the lavaan
-generic).}
-
-\item{...}{Additional arguments. Currently supports:
+\item{...}{Additional arguments. The lavaan compatibility arguments \code{h1.model}, \code{fm.args} and \code{output} are ignored. Currently supports:
 \describe{
 \item{\code{rescale}}{Character string controlling how the Bayesian chi-square
 is computed, following \code{blavaan::blavFitIndices()}. Options are \code{"devM"}

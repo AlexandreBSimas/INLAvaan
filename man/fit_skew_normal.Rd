@@ -17,6 +17,12 @@ fit_skew_normal(
 )
 }
 \arguments{
+\item{max_iter}{Maximum number of native optimizer iterations.}
+\item{grad_tol}{Gradient stopping tolerance.}
+\item{m_bfgs}{Number of limited-memory BFGS updates retained.}
+\item{max_ls}{Maximum line-search attempts.}
+\item{h}{Finite-difference step control passed to the native optimizer.}
+
 \item{x}{A numeric vector of points where the density is evaluated.}
 
 \item{y}{A numeric vector of log-density evaluations at points x.}

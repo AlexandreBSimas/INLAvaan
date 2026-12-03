@@ -31,6 +31,11 @@
 #'  Note that `logC` and `k` are not used when fitting from a sample.
 #'
 #' @example inst/examples/ex-skewnorm-fit.R
+#' @param max_iter Maximum number of native optimizer iterations.
+#' @param grad_tol Gradient stopping tolerance.
+#' @param m_bfgs Number of limited-memory BFGS updates retained.
+#' @param max_ls Maximum line-search attempts.
+#' @param h Finite-difference step control passed to the native optimizer.
 #' @export
 fit_skew_normal <- function(
   x,
@@ -225,6 +230,7 @@ dsnorm <- function(x, xi, omega, alpha, logC = 0, log = FALSE) {
 #' @details Uses maximum likelihood estimation to fit a skew normal distribution
 #' to the provided numeric vector `x`.
 #'
+#' @param ... Reserved for compatibility; currently unused.
 #' @param x A numeric vector of sample data.
 #'
 #' @inherit fit_skew_normal return

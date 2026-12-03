@@ -4,10 +4,12 @@
 \alias{gcp_fill_chol}
 \title{Fill in Cholesky elements determined by the sparsity structure.}
 \usage{
-gcp_fill_chol(L)
+gcp_fill_chol(L, iLtheta = which(lower.tri(L) & L != 0))
 }
 \arguments{
 \item{L}{Lower-triangular matrix with diagonal d0 and free params placed.}
+
+\item{iLtheta}{Column-major indices of free strict-lower entries, including free entries whose value is zero.}
 }
 \value{
 L with fill-in elements computed.

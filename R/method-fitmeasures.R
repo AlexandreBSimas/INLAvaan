@@ -507,13 +507,8 @@ print.fitmeasures.inlavaan_internal <- function(x, ...) {
 #' @param baseline.model An optional [INLAvaan] object representing the
 #'   baseline (null) model. Required for incremental fit indices (BCFI, BTLI,
 #'   BNFI). Must have been fitted with `test != "none"`.
-#' @param h1.model Ignored (included for compatibility with the lavaan
-#'   generic).
-#' @param fm.args Ignored (included for compatibility with the lavaan
-#'   generic).
-#' @param output Ignored (included for compatibility with the lavaan
-#'   generic).
-#' @param ... Additional arguments. Currently supports:
+#' @param ... Additional arguments. The lavaan compatibility arguments
+#'   `h1.model`, `fm.args` and `output` are ignored. Currently supports:
 #' \describe{
 #'   \item{`rescale`}{Character string controlling how the Bayesian chi-square
 #'     is computed, following `blavaan::blavFitIndices()`. Options are `"devM"`

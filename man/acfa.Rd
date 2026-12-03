@@ -30,6 +30,8 @@ acfa(
 )
 }
 \arguments{
+\item{use_gcp}{Logical. Use the experimental graphical correlation parameterization for supported correlation blocks; the default is FALSE.}
+
 \item{model}{A description of the user-specified model. Typically, the model
     is described using the lavaan model syntax. See 
     \code{\link[lavaan]{model.syntax}} for more information. Alternatively, a

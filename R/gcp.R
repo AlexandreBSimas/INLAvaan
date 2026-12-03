@@ -17,6 +17,8 @@
 #' entries that arise from the Cholesky recursion.
 #'
 #' @param L Lower-triangular matrix with diagonal d0 and free params placed.
+#' @param iLtheta Column-major indices of free strict-lower entries, including
+#'   free entries whose value is zero.
 #' @return L with fill-in elements computed.
 #' @keywords internal
 gcp_fill_chol <- function(L, iLtheta = which(lower.tri(L) & L != 0)) {

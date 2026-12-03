@@ -54,6 +54,8 @@
 #' @param optim_method The optimisation method to use for finding the posterior
 #'   mode. Options include `"nlminb"` (default), `"ucminf"`, and `"optim"`
 #'   (BFGS).
+#' @param use_gcp Logical. Use the experimental graphical correlation parameterization
+#'   for supported correlation blocks; the default is FALSE.
 #' @param numerical_grad Logical indicating whether to use numerical gradients
 #'   for the optimisation. Defaults to `FALSE` to use analytical gradients.
 #' @param cores Integer or `NULL`. Number of cores for parallel marginal
@@ -930,14 +932,14 @@ inlavaan <- function(
         }
         -1 * (lp_total / ns)
       }
-      vb_gr <- function(eta, mu0, Z) {
-        mu_new <- mu0 + as.numeric(L %*% eta)
+      vb_gr <- function(delta, mu0, Z) {
+        mu_new <- mu0 + as.numeric(L %*% delta)
         ns <- nrow(Z)
         lpgrad_total <- numeric(length(mu0))
         for (b in seq_len(ns)) {
           thetab <- mu_new + Z[b, , drop = TRUE]
           value<-joint_lp(thetab)
-          if(!is.finite(value)||value<=-1e40)return(rep(NA_real_,length(eta)))
+          if(!is.finite(value)||value<=-1e40)return(rep(NA_real_,length(delta)))
           lpgrad_total <- lpgrad_total + joint_lp_grad(thetab)
         }
         lpgrad_avg <- -1 * lpgrad_total / ns

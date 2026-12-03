@@ -13,6 +13,7 @@ test_that("Plot method works", {
 })
 
 test_that("Plot with use_ggplot = TRUE returns ggplot object", {
+  skip_if_not_installed("ggplot2")
   dat <- lavaan::HolzingerSwineford1939
   mod <- "
     visual  =~ x1 + x2 + x3
@@ -44,4 +45,15 @@ test_that("Plot with use_ggplot = FALSE uses base graphics", {
 
   res_truth <- plot(fit, truth = coef(fit), use_ggplot = FALSE)
   expect_null(res_truth)
+})
+
+# Preserve the documented optional-dependency fallback, rather than expecting
+# a ggplot from a configuration without ggplot2.
+test_that("Plot falls back when ggplot2 is unavailable", {
+  if (requireNamespace("ggplot2", quietly = TRUE)) skip("ggplot2 present; fallback not applicable")
+  fit <- acfa("visual =~ x1 + x2 + x3", lavaan::HolzingerSwineford1939,
+              verbose = FALSE, nsamp = 3, test = "none")
+  pdf(file = NULL)
+  on.exit(dev.off(), add = TRUE)
+  expect_null(plot(fit, use_ggplot = TRUE))
 })

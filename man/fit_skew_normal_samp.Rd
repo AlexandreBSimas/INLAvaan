@@ -7,6 +7,8 @@
 fit_skew_normal_samp(x, ...)
 }
 \arguments{
+\item{...}{Reserved for compatibility; currently unused.}
+
 \item{x}{A numeric vector of sample data.}
 }
 \value{
