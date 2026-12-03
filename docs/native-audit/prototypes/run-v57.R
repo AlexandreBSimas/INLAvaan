@@ -53,15 +53,23 @@ with(env,{
       seed=if(label=="balanced")57001L else 57002L))[["elapsed"]]
     saveRDS(list(mode=mode,Sigma=S,vb=vb$mean,pilot_mean=pilot$mean,
       pilot_Sigma=pilot$Sigma,pilot_cor=pilot$cor,pilot_skew=pilot$skew,
-      pilot_ess=pilot$ess,maps=pilot$maps),file.path(out,paste0(label,"-fast-design.rds")))
+      pilot_ess=pilot$ess,collapsed_knots=pilot$collapsed_knots,maps=pilot$maps),file.path(out,paste0(label,"-fast-design.rds")))
     r<-readRDS(file.path(stage,paste0(label,"-v11.rds")))
     refs<-bin53_reference(r,tr,t,label);rm(r,tr,pilot);gc()
+    pilot_summary<-bin53_summary(Sa$pilot_positive$x,Sa$pilot_positive$w,t)
+    compression<-list()
     for(k in names(Sa)) {
       P<-Sa[[k]];s<-bin53_summary(P$x,P$w,t)
       M<-bin53_compare(s,refs$mcmc);I<-bin53_compare(s,refs$iid)
       M$reference<-"mcmc";I$reference<-"iid";D<-rbind(M,I)
       D$label<-label;D$method<-k;D$nodes<-nrow(P$x)
       key<-paste(label,k,sep="_");coords[[key]]<-D
+      if(k%in%c("pilot_gaussian","pilot_quantile_copula")) {
+        cp<-bin53_compare(s,pilot_summary);cp$method<-k
+        compression[[k]]<-cp
+        write.table(do.call(rbind,compression),file.path(out,paste0(label,"-compression.tsv")),
+          sep="\t",row.names=FALSE,quote=FALSE)
+      }
       mx<-max(D$mean_error);ds<-max(D$sd_error);ks<-max(D$cdf_error)
       sums[[key]]<-data.frame(label=label,method=k,nodes=nrow(P$x),
         max_mean=mx,max_sd=ds,max_cdf=ks,max_skew=max(D$skew_error),

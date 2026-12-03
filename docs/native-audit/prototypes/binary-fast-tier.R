@@ -76,31 +76,45 @@ bin57_pilot <- function(pilot,target) {
   # Weighted mid-CDF ranks, aggregate ties exactly before interpolation.
   # Correlation of Gaussian normal scores is pilot-calibrated copula.
   Z<-matrix(0,nrow(X),ncol(X));maps<-vector("list",ncol(X))
+  collapsed<-integer(ncol(X))
   for(j in seq_len(ncol(X))) {
     o<-order(X[,j]);v<-X[o,j];group<-cumsum(c(TRUE,diff(v)!=0))
     mass<-as.numeric(rowsum(matrix(w[o],ncol=1),group,reorder=FALSE))
-    vals<-v[!duplicated(group)];u<-cumsum(mass)-mass/2
-    stopifnot(length(vals)>1L,all(diff(u)>0),all(u>0&u<1))
-    Z[o,j]<-qnorm(u[group]);maps[[j]]<-list(u=u,x=vals)
+    vals<-v[!duplicated(group)]
+    # Compute both tails separately; avoid subtracting a tiny upper tail
+    # from one, and retain matrix shape and finite normal scores.
+    lo<-pmax(cumsum(mass)-mass/2,.Machine$double.xmin)
+    hi<-pmax(rev(cumsum(rev(mass)))-mass/2,.Machine$double.xmin)
+    scores<-ifelse(lo<=.5,qnorm(pmin(lo,.5)),qnorm(pmin(hi,.5),lower.tail=FALSE))
+    stopifnot(length(vals)>1L,all(is.finite(scores)),all(diff(scores)>=0))
+    Z[o,j]<-scores[group]
+    # Exact floating-point ties in scores have indistinguishable CDF
+    # knots. Keep their weighted average value and record the count.
+    gg<-cumsum(c(TRUE,diff(scores)!=0));collapsed[j]<-length(scores)-max(gg)
+    kv<-as.numeric(rowsum(matrix(vals*mass,ncol=1),gg,reorder=FALSE))/
+      as.numeric(rowsum(matrix(mass,ncol=1),gg,reorder=FALSE))
+    maps[[j]]<-list(z=scores[!duplicated(gg)],x=kv)
+    stopifnot(length(kv)>1L,all(diff(kv)>=0))
   }
   G<-sweep(Z,2,colSums(Z*w),"-");C<-stats::cov2cor(crossprod(G*sqrt(w)))
   invisible(chol(C))
   list(X=X,w=w,mean=m,Sigma=S,cor=C,maps=maps,ess=1/sum(w^2),
-    skew=colSums(sweep(D,2,s,"/")^3*w))
+    skew=colSums(sweep(D,2,s,"/")^3*w),collapsed_knots=collapsed)
 }
 bin57_samples <- function(mode,S,vm,pilot,n=32768L,seed=57001L) {
   d<-length(mode);stopifnot(d==13L,requireNamespace("qrng",quietly=TRUE))
   U<-qrng::sobol(n,d,randomize="digital.shift",seed=seed)
-  U<-pmax(.Machine$double.eps/2,pmin(1-.Machine$double.eps/2,U))
+  U[U<=0]<-.Machine$double.eps/2;U[U>=1]<-1-.Machine$double.eps/2
+  stopifnot(identical(dim(U),c(as.integer(n),as.integer(d))))
   Z<-qnorm(U)
   raw<-Z%*%chol(S)
   gaussian<-sweep(raw,2,mode,"+")
   variational<-sweep(raw,2,vm,"+")
   moment<-sweep(Z%*%chol(pilot$Sigma),2,pilot$mean,"+")
-  C<-pnorm(Z%*%chol(pilot$cor))
+  C<-Z%*%chol(pilot$cor)
   skew<-vapply(seq_len(d),function(j) {
     a<-pilot$maps[[j]]
-    stats::approx(a$u,a$x,xout=C[,j],rule=2,ties="ordered")$y
+    stats::approx(a$z,a$x,xout=C[,j],rule=2,ties="ordered")$y
   },numeric(n))
   w<-rep(1/n,n)
   list(laplace=list(x=gaussian,w=w),
