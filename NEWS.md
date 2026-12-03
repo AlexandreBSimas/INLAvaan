@@ -74,6 +74,8 @@
 
 * Native analytical LISREL moment derivatives passed v41 (510/510 assertions). Add an experimental structured packed-coordinate map and exact group pullback without a global cubic coordinate Hessian tensor; local validation pending. No public predictive API claim.
 
+* Structured packed-coordinate derivatives passed v42 (584/584 assertions). Add an experimental bounded quadratic integration path for explicitly supplied Gaussian carriers, consuming row Hessians in chunks; local validation pending. No validated LOO/WAIC claim.
+
 # INLAvaan 0.2.4
 
 ## New features
