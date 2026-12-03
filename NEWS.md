@@ -94,6 +94,8 @@
 
 * v51 adaptive quadrature synthetic experiment retained an output naming failure; all three frozen binary reference archives recovered. Add v52 targeted name correction, saved-node verification, unexecuted slice and reference schema audit; no public binary claim.
 
+* v52 recovered synthetic moments and passed the difficult binary adaptive-slice pilot; frozen binary reference extraction and schema inspection passed. Add v53 matched-budget full binary posterior comparison using archived independent proposals and positive composite conditional rules. Validation pending; no public binary claim.
+
 # INLAvaan 0.2.4
 
 ## New features

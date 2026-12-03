@@ -146,3 +146,7 @@ v50 numerical contract passes, conditional SD/skew improve at all tested matched
 ### v51 REVIEW / reference archives recovered / v52 candidate
 
 v51 completed synthetic adaptive budgets but failed on inherited scalar names (mean NA); binary slice never started. Original exit1 retained. All three frozen reference archives recovered by local scanner with exact SHA matches; object schemas still pending. v52 recovers final synthetic mean from saved nodes, fixes naming, runs only unexecuted slice and inspects reference schemas without repeating MCMC. See report section 19.
+
+### v52 accepted / v53 frozen full binary posterior pilot
+
+v52 exits 0/0/0; recovered mean 7.27e-15 error and difficult binary slice skew 2.33e-12 final; pilot passes at 522 total evaluations. All three member hashes and schema records verified locally. v53 recovers original balanced chains and rare fresh proposal too, uses frozen v12 independent pilot/proposals for matched joint/fixed conditional/panel conditional comparison against pooled balanced and rare references. No repeats of MCMC or proposal training; no production claim. See report section 20.
