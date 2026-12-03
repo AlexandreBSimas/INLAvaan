@@ -161,3 +161,5 @@ importFrom(utils,
 )
 importMethodsFrom(lavaan,fitMeasures)
 importMethodsFrom(lavaan,fitmeasures)
+
+useDynLib(INLAvaan, .registration=TRUE)
