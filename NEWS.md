@@ -66,6 +66,8 @@
 
 * Exact legacy GCP predictive-coordinate reference derivatives and ordinary regression tests passed v37 (549/549 assertions). Extend the internal reference bridge to checked complete fixed-x marginal subtraction and expand fitted-model derivative verification; local validation pending. No fixed-x FIML or public predictive API claim.
 
+* Expanded ordinary/GCP fitted derivative checks passed v38 (285 assertions across seven configurations). Add an experimental standalone native Gaussian row-contraction prototype with aggregate sufficient-statistic Hessians; compilation and validation pending. No public predictive API or performance claim.
+
 # INLAvaan 0.2.4
 
 ## New features
