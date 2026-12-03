@@ -104,6 +104,8 @@
 
 * v56 offline binary diagnostics passed; balanced SD remains REVIEW despite high marginal agreement. Add fast mean-only variational cubature and pilot skewness-aware compression comparison (v57) plus verified interim QMD evidence; no production claim.
 
+* v57 fast binary approximation comparisons completed; retain failed mean-only cubature and statistical screens. Add bounded full-covariance warped Gaussian variational pilot (v58), validation pending. No public binary accuracy claim.
+
 # INLAvaan 0.2.4
 
 ## New features

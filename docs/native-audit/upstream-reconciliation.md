@@ -166,3 +166,7 @@ v55 fresh balance fails equal-budget improvement; all three statistical gates RE
 ### v56 offline accepted / fast binary tier v57
 
 Zero new evaluations, pooled balanced SD .03178075 remains REVIEW; discrete JS and 13-facet plot accepted as interim evidence. Stop proposal-only tuning; v57 tests fixed-covariance cubature mean correction and pilot-calibrated Gaussian/empirical quantile copula summaries on frozen targets. No full VB, skew-normal or speed certification. QMD interim evidence adapter added.
+
+### v57 numerical accepted / fast tier REVIEW / v58 warped full Gaussian VI
+
+All v57 approximation screens REVIEW, both rotated cubature checks fail; empirical copula preserves pilot marginal moments but not full posterior accuracy. v58 bounded full covariance warped VI with positive moment-balanced rule, independent audit and Gaussian oracle; no production claim. See report section 25.
