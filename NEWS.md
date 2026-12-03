@@ -193,3 +193,5 @@
 - Round 2/3 standalone research: centered binary64 score, score-only inference and a restricted one-factor vertical slice pass scoped numerical pilots; nonlocal active-plane posterior refinement failures retained. No production dispatch or posterior/release acceptance.
 
 - Research-only Round 4 native core progress: bounded adaptive quadrature, numerical uncertainty status, restricted multifactor carrier and skew-normal summary oracles; no R production changes. First actual frozen comparison and offline fixture host trial dispatched; results pending.
+
+- Round 4 actual Linux development fixture and scoped frozen-state comparisons pass; centered research fallback remains off production dispatch; posterior accuracy gates unchanged.
