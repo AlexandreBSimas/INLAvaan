@@ -139,6 +139,7 @@ pred47_case <- function(X,y,reference,label,frozen_laplace=NULL) {
   stopifnot(abs(full$a$h-pred47_direct(X,y,full$z))<1e-8)
   ans<-vector("list",n)
   for(i in seq_len(n)) {
+    cat(sprintf("CASE47_BEGIN\t%s\t%d\n",label,i))
     x<-X[i,];row<-pred47_row(full$z,x,y[i]);D<-pred47_delete(S,x,y[i])
     a<-pred47_eval(D,full$z)
     # Verify exact deletion of likelihood and its derivatives, including

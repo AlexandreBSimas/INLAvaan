@@ -13,12 +13,20 @@ old<-read.delim(file.path(out,"CASE45.tsv"),header=FALSE,sep="\t",
  col.names=c("record","label","order","case","lpd","p_waic","cpo","direct","laplace","ess"))
 stopifnot(nrow(ref)==104L,nrow(old)==416L)
 results<-list();refs<-list()
+checkpoint<-function() {
+  if(length(results)) {
+    saveRDS(results,file.path(out,"results.rds"))
+    write.table(do.call(rbind,results),file.path(out,"cases.tsv"),
+      sep="\t",row.names=FALSE,quote=FALSE)
+  }
+}
 for(label in names(reg44_fixtures())) {
   d<-reg44_fixtures()[[label]];r<-ref[ref$label==label,];r<-r[order(r$case),]
   a<-old[old$label==label&old$order==65L,];a<-a[order(a$case),]
   stopifnot(identical(as.integer(r$case),seq_len(nrow(d))),
     identical(as.integer(a$case),seq_len(nrow(d))))
   results[[label]]<-pred47_case(matrix(d$x,ncol=1),d$y,r$log_cpo,label,a$laplace)
+  checkpoint()
 }
 for(label in names(pred47_new_fixtures())) {
   d<-pred47_new_fixtures()[[label]]
@@ -29,6 +37,7 @@ for(label in names(pred47_new_fixtures())) {
   saveRDS(refs,file.path(out,"new-references.rds"))
   stopifnot(rg<1e-8,dg<1e-8,eg<1e-12)
   results[[label]]<-pred47_case(d$X,d$y,b[,"cpo"],label)
+  checkpoint()
 }
 z<-do.call(rbind,results)
 write.table(z,file.path(out,"cases.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
