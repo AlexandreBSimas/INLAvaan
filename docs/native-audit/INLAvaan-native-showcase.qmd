@@ -322,6 +322,19 @@ All three common-state differences match the exact predicted covariance scatter 
 
 The hidden-tail construction is recovered in all four R3 repetitions, but finite dispersed starts still cannot certify global coverage. No real binary posterior accuracy claim; v54/v56 and v57/v58 limitations retained. The restricted standalone fit uses 61 score calls, including final curvature checks; isolated fit times .000451–.001270 s, sample times .0188–.0199 s for 100000 Gaussian carrier draws. No matched upstream or R speedup claim. Frozen actual R comparator, independent binary posterior checks, broader integration, actual offline R installation and rendered HTML remain pending. See INLAvaanCore research_ledger evidence and exact source pins.
 
+## Round 4 research checkpoints
+
+| Experiment | Result | Scope |
+|---|---|---|
+| Adaptive active-plane refinement | 16/16 | Reused synthetic cases; no global certificate |
+| Nonlinear conditional scientific moments | 3/4 | Known conditional oracle; one refinement REVIEW |
+| Centered hostile score additions | 3/3 per compiler | Finite-rule numerical checks |
+| Restricted multifactor binary CFA | 2-factor fit; 3-factor map/score | Synthetic implementation checks, no R or MCMC fit parity |
+| Skew-normal summaries | 294/294 per compiler | Density and identity/exp moments only |
+| Frozen comparator / offline R fixture | Host trial dispatched | Actual R results outstanding |
+
+The two-factor synthetic fit took 0.0548–0.0600 s (122 evaluations), not a controlled real-model speedup. All original posterior gates remain; balanced REVIEW, rare PASS_PILOT, structural REVIEW. Previous v61 and six accepted v60 configurations are unchanged. No new independent reference fits. The host trial is staged independently and preserves failure archives. HTML rendering remains outstanding.
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.

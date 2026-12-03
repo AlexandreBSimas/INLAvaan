@@ -191,3 +191,5 @@
 - v61 targeted Political Democracy ML covariance normalization repair: all three corrected fits pass the original numerical gates; direct full-initializer covariance equality and frozen-probe scatter decomposition verified. Historical v60 failure retained; full build/release gates remain open.
 
 - Round 2/3 standalone research: centered binary64 score, score-only inference and a restricted one-factor vertical slice pass scoped numerical pilots; nonlocal active-plane posterior refinement failures retained. No production dispatch or posterior/release acceptance.
+
+- Research-only Round 4 native core progress: bounded adaptive quadrature, numerical uncertainty status, restricted multifactor carrier and skew-normal summary oracles; no R production changes. First actual frozen comparison and offline fixture host trial dispatched; results pending.
