@@ -203,3 +203,5 @@
 - R6 research: actual balanced loading-ridge proposal materially improves replication but remains REVIEW; bounded standalone corrected pipeline, GCP and cancellation development. Separate historical/current-upstream integration branches awaiting host validation. No production behavior change.
 
 - Actual Linux historical and current-upstream snapshot builds, installation and bounded regressions passed; strict package-check gates remain REVIEW. No production behavior change.
+
+- R7 research: support-preserving balanced ridge proposals fail reliability; bounded Taylor terms pass. 0.4.2 source baseline synchronized, historical check remediation prepared. Host gates pending; no production changes.
