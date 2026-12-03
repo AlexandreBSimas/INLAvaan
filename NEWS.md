@@ -78,6 +78,8 @@
 
 * Bounded Gaussian quadratic integration passed v43 (640/640 assertions). Add an independent low-dimensional actual posterior and case-deletion accuracy pilot, with explicit raw-curvature and target checks; validation pending. No public LOO/WAIC claim.
 
+* v44 independent predictive numerical checks passed (63/63), but small-sample and outlier approximation accuracy remains REVIEW. Add a low-dimensional deletion-aware positive quadrature pilot (v45) and living technical report including the efficient full-likelihood binary fitting strategy. No public scoring/binary release claim.
+
 # INLAvaan 0.2.4
 
 ## New features
