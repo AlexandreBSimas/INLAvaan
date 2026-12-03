@@ -76,6 +76,8 @@
 
 * Structured packed-coordinate derivatives passed v42 (584/584 assertions). Add an experimental bounded quadratic integration path for explicitly supplied Gaussian carriers, consuming row Hessians in chunks; local validation pending. No validated LOO/WAIC claim.
 
+* Bounded Gaussian quadratic integration passed v43 (640/640 assertions). Add an independent low-dimensional actual posterior and case-deletion accuracy pilot, with explicit raw-curvature and target checks; validation pending. No public LOO/WAIC claim.
+
 # INLAvaan 0.2.4
 
 ## New features
