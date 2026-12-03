@@ -137,6 +137,8 @@ inlavaan <- function(
   }
 
   
+  # Set safe serial lavaan initialization when CPU detection is unavailable.
+  lavargs <- safe_lavaan_args(lavargs)
   ## ----- Initialise lavaan object --------------------------------------------
   fit0 <- NULL
   init_method <- "lavaan_full"
@@ -160,17 +162,13 @@ inlavaan <- function(
     }
     init_method <- "native_light"
   } else {
-    fit0 <- with_safe_detectCores(
-      do.call(get(model.type, envir = asNamespace("lavaan")), lavargs)
-    )
+    fit0 <- do.call(get(model.type, envir = asNamespace("lavaan")), lavargs)
     if (length(fit0@Data@ordered) > 0) {
       # Redo automatically with PML if ordinal data
       lavargs$estimator <- "PML"
       lavargs$parameterization <- "theta"
       lavargs$test <- "none"
-      fit0 <- with_safe_detectCores(
-        do.call(get(model.type, envir = asNamespace("lavaan")), lavargs)
-      )
+      fit0 <- do.call(get(model.type, envir = asNamespace("lavaan")), lavargs)
     }
     lavmodel <- fit0@Model
     lavsamplestats <- fit0@SampleStats
@@ -845,20 +843,7 @@ inlavaan <- function(
   }
 
   ## ----- Resolve effective core count (needed by VB + marginals) ------------
-  if (is.null(cores)) {
-    if (m > 20L) {
-      eff_cores <- parallel::detectCores(logical = FALSE)
-      if (is.na(eff_cores) || eff_cores < 2L) eff_cores <- 1L
-    } else {
-      eff_cores <- 1L
-    }
-  } else {
-    eff_cores <- cores
-  }
-  if (eff_cores > 1L && .Platform$OS.type == "windows") { # nocov start
-    eff_cores <- 1L
-  } # nocov end
-  eff_cores <- min(eff_cores, m)
+  eff_cores <- resolve_inlavaan_cores(cores, m)
 
   if (!is.null(native_backend) && isTRUE(add_priors)) {
     .cpp_prior_fid    <- as.integer(prior_cache$free_id - 1L)
@@ -1341,7 +1326,10 @@ inlavaan <- function(
     lavmodel    = lavmodel,
     nsamp       = nsamp,
     R_star      = R_star,
-    integration_data = inla_integration,
+    # This continuous/PML Laplace path builds no joint integration grid.
+    # The original pre-port sampling route draws a Gaussian when requested;
+    # preserve the separate explicit-grid consumer for saved/other carriers.
+    integration_data = NULL,
     native_theta_transforms = native_theta_transforms,
     cov_var_idx1 = cov_var_idx1,
     cov_var_idx2 = cov_var_idx2,

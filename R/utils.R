@@ -258,25 +258,27 @@ run_parallel_or_serial <- function(m, FUN, cores = 1L, verbose = FALSE,
   }
 })
 
-with_safe_detectCores <- function(expr) {
-  ncpu <- .detect_cores_cache()
-  if (!is.na(ncpu)) {
-    return(force(expr))
+# No namespace mutation. lavaan 0.7-2 and later handle an unknown CPU
+# count in lav_options_default() with max(..., na.rm=TRUE). Older lavaan
+# releases compute the invalid default before reading user arguments.
+safe_lavaan_args <- function(args, detected = .detect_cores_cache(),
+                             lavaan_version = utils::packageVersion("lavaan")) {
+  if (length(detected) == 1L && is.finite(detected) && detected >= 1L) return(args)
+  if (package_version(lavaan_version) < package_version("0.7-2")) {
+    cli_abort("CPU core detection failed. Use lavaan 0.7-2 or newer for safe serial initialization.",
+              class = "inlavaan_unsafe_old_lavaan")
   }
+  args$parallel <- "no"
+  args$ncpus <- 1L
+  args
+}
 
-  parallel_ns <- asNamespace("parallel")
-  orig_detectCores <- get("detectCores", envir = parallel_ns)
-  unlockBinding("detectCores", parallel_ns)
-  assign(
-    "detectCores",
-    function(all.tests = FALSE, logical = TRUE) 2L,
-    envir = parallel_ns
-  )
-  lockBinding("detectCores", parallel_ns)
-  on.exit({
-    unlockBinding("detectCores", parallel_ns)
-    assign("detectCores", orig_detectCores, envir = parallel_ns)
-    lockBinding("detectCores", parallel_ns)
-  }, add = TRUE)
-  force(expr)
+resolve_inlavaan_cores <- function(cores, m, detected = parallel::detectCores(logical = FALSE),
+                                   os = .Platform$OS.type) {
+  if (is.null(cores)) {
+    cores <- if (m > 20L && length(detected) == 1L &&
+                 is.finite(detected) && detected >= 2L) detected else 1L
+  }
+  if (cores > 1L && os == "windows") cores <- 1L
+  min(cores, m)
 }

@@ -1,4 +1,4 @@
-testthat::skip()
+testthat::skip("Legacy PML binary demonstration, not normalized full-likelihood binary validation; historical fixture also contains invalid syntax.")
 # Simulate binary data
 set.seed(141)
 n <- 100

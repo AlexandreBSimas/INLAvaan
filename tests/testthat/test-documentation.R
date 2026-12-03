@@ -1,4 +1,4 @@
-testthat::skip()
+testthat::skip("Source-tree roxygen completeness lint; not an installed-package behavioral test. R CMD check validates Rd separately.")
 test_that("All exported functions have @return and @examples", {
   # --- 1. Get Exported Functions (Text Parsing) ---
   if (!file.exists("NAMESPACE")) {
