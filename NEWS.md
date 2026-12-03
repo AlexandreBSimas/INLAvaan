@@ -195,3 +195,5 @@
 - Research-only Round 4 native core progress: bounded adaptive quadrature, numerical uncertainty status, restricted multifactor carrier and skew-normal summary oracles; no R production changes. First actual frozen comparison and offline fixture host trial dispatched; results pending.
 
 - Round 4 actual Linux development fixture and scoped frozen-state comparisons pass; centered research fallback remains off production dispatch; posterior accuracy gates unchanged.
+
+- Round 5 research: actual archived binary native fits pass independent finite-rule checks; actual balanced structured importance proposal remains REVIEW. Experimental dispatch and inference components in standalone core; separate opt-in snapshot branch is source-only. No production behavior change.
