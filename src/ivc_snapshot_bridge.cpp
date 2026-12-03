@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Current-upstream development-only direct probe; no model dispatch.
+#define R_NO_REMAP
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <R_ext/Visibility.h>
+#include <R_ext/Utils.h>
+#include "inlavaan/core.h"
+#include <type_traits>
+static_assert(std::is_same<int,int32_t>::value,"R integer ABI mismatch");
+extern "C" SEXP ivc_snapshot_probe(SEXP B,SEXP t,SEXP pat,SEXP c,SEXP z,SEXP w) {
+ if(TYPEOF(B)!=REALSXP||TYPEOF(t)!=REALSXP||TYPEOF(pat)!=INTSXP||TYPEOF(c)!=REALSXP||TYPEOF(z)!=REALSXP||TYPEOF(w)!=REALSXP||!Rf_isMatrix(B)||!Rf_isMatrix(pat)||!Rf_isMatrix(z))Rf_error("Invalid snapshot argument types");
+ int p=Rf_nrows(B),q=Rf_ncols(B),n=Rf_nrows(pat),m=Rf_nrows(z);
+ if(p<1||q<1||n<1||m<1||Rf_ncols(pat)!=p||Rf_ncols(z)!=q||XLENGTH(t)!=p||XLENGTH(c)!=n||XLENGTH(w)!=m)Rf_error("Invalid snapshot dimensions");
+ int status=4;double ll=0;
+ SEXP ans=PROTECT(Rf_allocVector(VECSXP,4)),nm=PROTECT(Rf_allocVector(STRSXP,4)),st=PROTECT(Rf_allocVector(INTSXP,1));
+ SET_STRING_ELT(nm,0,Rf_mkChar("status"));SET_STRING_ELT(nm,1,Rf_mkChar("loglik"));SET_STRING_ELT(nm,2,Rf_mkChar("grad_B"));SET_STRING_ELT(nm,3,Rf_mkChar("grad_threshold"));Rf_setAttrib(ans,R_NamesSymbol,nm);SET_VECTOR_ELT(ans,0,st);
+ if(double(p)*m*(double(n)+q)<=1e8&&double(p)*m<=262144&&double(n)*m<=2000000&&XLENGTH(B)<=262144&&XLENGTH(pat)<=262144&&XLENGTH(z)<=262144){
+  SEXP gb=PROTECT(Rf_allocMatrix(REALSXP,p,q)),gt=PROTECT(Rf_allocVector(REALSXP,p)),val=PROTECT(Rf_allocVector(REALSXP,1));
+  R_CheckUserInterrupt();
+  status=ivc_binary_masked_score_v1(p,q,n,m,REAL(B),XLENGTH(B),REAL(t),XLENGTH(t),INTEGER(pat),XLENGTH(pat),REAL(c),XLENGTH(c),REAL(z),XLENGTH(z),REAL(w),XLENGTH(w),&ll,REAL(gb),XLENGTH(gb),REAL(gt),XLENGTH(gt));
+  R_CheckUserInterrupt();
+  if(status==IVC_OK){REAL(val)[0]=ll;SET_VECTOR_ELT(ans,1,val);SET_VECTOR_ELT(ans,2,gb);SET_VECTOR_ELT(ans,3,gt);}
+  UNPROTECT(3);
+ }
+ INTEGER(st)[0]=status;UNPROTECT(3);return ans;
+}
+static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{nullptr,nullptr,0}};
+extern "C" void attribute_visible R_init_INLAvaan(DllInfo*dll){R_registerRoutines(dll,nullptr,entries,nullptr,nullptr);R_useDynamicSymbols(dll,FALSE);R_forceSymbols(dll,TRUE);}
