@@ -158,3 +158,7 @@ All 12 v53 statistical screens REVIEW; joint RQMC wins max SD at equal budgets. 
 ### v54 rare pilot passed / balanced REVIEW / v55 pooled balance pilot
 
 Both rare proposals meet original thresholds, balanced SD still REVIEW despite substantial gains. v55 reuses frozen paired balanced rules for offline plain/balance pooling and one fresh 32768-node mixture validation; no rare repetition or reference retraining. See report section 22.
+
+### v55 numerical contract accepted / balanced REVIEW / v56 offline diagnostic gate
+
+v55 fresh balance fails equal-budget improvement; all three statistical gates REVIEW. Retain rare v54 PASS and all failures. v56 uses zero new calls, existing pooled/fresh rules, reference batch-mean uncertainty and first faceted scientific plots/common-bin Shannon metrics. No new production claim.

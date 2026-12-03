@@ -100,6 +100,8 @@
 
 * v54 joint proposal training improved both binary models; both rare pilot screens pass, balanced SD remains REVIEW. Add v55 offline balance-mixture pooling and independent balanced validation; no public binary claim.
 
+* v55 balance-mixture numerical contract passed but balanced posterior accuracy remains REVIEW. Add offline uncertainty, pooling and marginal agreement diagnostics (v56) without new target evaluations; no public binary claim.
+
 # INLAvaan 0.2.4
 
 ## New features
