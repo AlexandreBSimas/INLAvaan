@@ -828,3 +828,31 @@ test_that("Native partable parser matches ceq.simple multigroup equality packing
   ))
   expect_equal(pt_both_native$free, as.data.frame(fit_both@ParTable)$free)
 })
+
+
+test_that("native light normal ML scatter uses lavaan normalization", {
+  dat<-lavaan::PoliticalDemocracy
+  mod<-"ind60 =~ x1+x2+x3
+dem60 =~ y1+y2+y3+y4
+dem65 =~ y5+y6+y7+y8
+dem60 ~ ind60
+dem65 ~ ind60+dem60
+y1 ~~ y5
+y2 ~~ y4+y6
+y3 ~~ y7
+y4 ~~ y8
+y6 ~~ y8"
+  la<-list(model=mod,data=dat,model.type="sem",meanstructure=TRUE,
+    std.lv=FALSE,ceq.simple=TRUE,do.fit=FALSE,parser="old",test="none")
+  a<-INLAvaan:::native_lisrel_light_init(la)
+  expect_false(is.null(a))
+  b<-INLAvaan:::with_safe_detectCores(lavaan::sem(mod,dat,
+    meanstructure=TRUE,std.lv=FALSE,ceq.simple=TRUE,do.fit=FALSE,
+    parser="old",test="none"))
+  j<-match(a$lavdata@ov.names[[1L]],b@Data@ov.names[[1L]])
+  expect_equal(unname(a$lavsamplestats@cov[[1L]]),
+    unname(b@SampleStats@cov[[1L]][j,j,drop=FALSE]),tolerance=1e-12)
+  expect_null(INLAvaan:::native_lisrel_light_init(c(la,list(sample.cov.rescale=FALSE))))
+  expect_null(INLAvaan:::native_lisrel_light_init(c(la,list(likelihood="wishart"))))
+  expect_null(INLAvaan:::native_lisrel_light_init(c(la,list(std.ov=TRUE))))
+})

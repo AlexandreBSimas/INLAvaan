@@ -1019,6 +1019,12 @@ native_lisrel_build_lavsamplestats <- function(data, lavdata, lavoptions) {
     ov_names <- lavdata@ov.names[[g]]
     dat_g <- data[idx, ov_names, drop = FALSE]
     cov_list[[g]] <- stats::cov(dat_g)
+    # lavaan normal ML uses scatter/n, not the unbiased scatter/(n-1).
+    # The native likelihood multiplies this covariance by n.
+    if (isTRUE(lavoptions$sample.cov.rescale)) {
+      ng <- nrow(dat_g)
+      cov_list[[g]] <- cov_list[[g]] * ((ng - 1) / ng)
+    }
     mean_list[[g]] <- colMeans(dat_g)
   }
 
@@ -1057,6 +1063,13 @@ native_lisrel_light_init <- function(lavargs) {
   if (isTRUE(lavargs$fixed.x) || isTRUE(lavargs$conditional.x)) {
     return(NULL)
   }
+  # The hand-built initializer supports ordinary ML normalization only.
+  # Defer explicit alternative scaling/standardization to lavaan.
+  if ((!is.null(lavargs$sample.cov.rescale) &&
+       !isTRUE(lavargs$sample.cov.rescale)) ||
+      (!is.null(lavargs$likelihood) &&
+       !lavargs$likelihood %in% c("default","normal")) ||
+      isTRUE(lavargs$std.ov)) return(NULL)
   # Defer observed-variable regression tables to lavaan to preserve exogenous
   # variable semantics. The numerical likelihood can still run in C++.
   parsed_check <- tryCatch(lavaan::lavParseModelString(lavargs$model),

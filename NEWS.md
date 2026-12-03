@@ -110,6 +110,8 @@
 
 * v59 Linux opt-in CFA score-path verification passed, including exact tail fallback. Preserve unfavorable small-model timing; add v60 controlled complete-fit comparison protocol (pending). No public binary default change.
 
+* v60 controlled fits: six configurations pass numerical equivalence, Political Democracy light initialization remains REVIEW. Correct ordinary ML scatter normalization in light initializer (v61 candidate); defer nonstandard scaling to lavaan. Verification pending.
+
 # INLAvaan 0.2.4
 
 ## New features

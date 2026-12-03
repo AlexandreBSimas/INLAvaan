@@ -178,3 +178,7 @@ v58 Gaussian oracle and numerical execution passed, both independent variational
 ### v59 Linux score-path accepted / v60 controlled complete fits
 
 All v59 gates passed on Linux; keep opt-in default and unfavorable one-factor timing. v60 uses fresh processes to compare same-version continuous R/native and binary score implementations, with equivalence and memory records. Actual upstream comparisons remain pending.
+
+### v60 six fit configurations accepted / Political Democracy REVIEW / v61 repair
+
+42 workers pass execution, 18/21 pairs meet equivalence. Political Democracy light/full discrepancy retained; candidate correction to ML sample covariance normalization, with nonstandard options deferred to lavaan. v61 uses frozen common probes and prior fits, only corrected native repetitions. Actual verification pending.
