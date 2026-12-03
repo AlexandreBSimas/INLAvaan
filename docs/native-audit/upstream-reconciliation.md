@@ -130,3 +130,7 @@ v46 accepted, original v45 direct failure repaired at orders97/129 without toler
 ### Checkpoint 5E acceptance / 5F actual fitted SEM transfer
 
 v47 passed 252 cases; refined Laplace pilot max error .0192572, one-step outlier nonfinite and stress error .658222 retained. v48 checks actual independently refitted SEM target/mode/Laplace equivalence, not exact posterior accuracy. No assumed rank-two SEM update. See report section 15; binary posterior correction remains a priority.
+
+### Checkpoint 5F target equivalence / stationarity REVIEW / 5G targeted polish
+
+v48 all six target comparisons pass; five full refit-equivalence gates pass, ordinary case9 stationarity 1.5296883e-4 misses unchanged 1e-4 gate despite BFGS convergence. Preserve exit1. v49 reconstructs only case9 and checks raw-curvature safeguarded Newton polishing against unmodified independent refit and frozen v48 evidence. See report section 16. Actual R pending; binary correction work remains next priority.

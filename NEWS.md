@@ -86,6 +86,8 @@
 
 * v47 signed low-rank regression deletion pilot passed 252 cases; retain single-step failures. Add experimental actual fitted SEM deletion/refit equivalence pilot v48, validation pending. No public predictive API.
 
+* v48 actual fitted SEM deletion targets agree in six cases, with one BFGS stationarity failure retained. Add targeted stationarity-aware Newton polishing (v49), validation pending; no public predictive claim.
+
 # INLAvaan 0.2.4
 
 ## New features
