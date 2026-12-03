@@ -52,11 +52,15 @@ predictive_structured_map_jet <- function(theta,pt,max_bytes=128*1024^2) {
       identical(dim(H),rep(length(ids),2L)),all(is.finite(c(v,g,H))))
     list(v=v,ids=as.integer(ids),g=as.numeric(g),H=H)
   }
-  a<-lapply(seq_len(n),function(r) {
+  # Fixed rows that are not associated variances are not inputs to
+  # the packed map (e.g. defined parameters with unused NA starts).
+  needed<-sort(unique(c(rows,unlist(vars,use.names=FALSE))))
+  a<-vector("list",n)
+  for(r in needed) {
     j<-ix[r];y<-pt$ginv[[r]](v[r])
-    if(j==0L)make(y) else
+    a[[r]]<-if(j==0L)make(y) else
       make(y,j,pt$ginv_prime[[r]](v[r]),matrix(pt$ginv_prime2[[r]](v[r]),1,1))
-  })
+  }
   for(blk in blocks) {
     r<-blk$pt_cor_idx;ids<-ix[r]
     z<-predictive_gcp_block_jet(v[r],blk$p,blk$iLtheta,blk$d0,max_bytes)

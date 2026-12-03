@@ -50,6 +50,15 @@ test_that("structured coordinate map and pullback match dense oracle",{
       }
     }
   }
+  # Defined parameter has no scientific free coordinate and may have
+  # an unused NA start. Its value must not enter the derivative map.
+  pt<-structured_fixture(FALSE)
+  for(k in names(pt))pt[[k]]<-c(pt[[k]],pt[[k]][1L])
+  r<-length(pt$free);pt$free[r]<-0L;pt$op[r]<-":=";pt$mat[r]<-"defined"
+  pt$parstart[r]<-NA_real_;pt$ginv[[r]]<-identity
+  t<-rep(.1,max(pt$free))
+  expect_equal(structured_expand(predictive_structured_map_jet(t,pt)),
+               predictive_ordinary_map_jet(t,pt),tolerance=1e-12)
   pt<-structured_fixture(TRUE);pt$free[length(pt$free)]<-pt$free[length(pt$free)-1L]
   expect_error(predictive_structured_map_jet(rep(0,max(pt$free)),pt),"constrained GCP")
 })
