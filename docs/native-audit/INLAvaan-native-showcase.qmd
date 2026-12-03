@@ -308,6 +308,20 @@ The sole failed v60 configuration now passes the original six numerical fit-equi
 All three common-state differences match the exact predicted covariance scatter discrepancy to within 5.42e-13. Fit median .214 s, versus archived v60 reference .474 s (approximately 2.21x cross-session descriptive ratio, not a new paired timing trial); extraction median .116 s. Process memory includes additional diagnostics and is not comparable to v60. Six original passing configurations plus this corrected configuration now have scoped complete-fit equivalence evidence. No claim of full binary posterior accuracy or upstream comparison. Full installed-package regression and HTML rendering remain pending.
 
 
+## Round 2–3 standalone research results (not posterior certification)
+
+| Experiment | Scope | Result |
+|---|---|---|
+| R2 sampled complement | synthetic | REVIEW, even Gaussian |
+| R2 analytic complement | exact constructed ratio | 12/12 PASS |
+| R2 hidden-tail reliability | local diagnostics pass but 10% mass missed | REVIEW |
+| R3 dispersed mode / positive active quadrature | synthetic | 11/16 all-gate PASS; five refinement nonpasses |
+| R3 centered score | finite rule, 21 fixtures per compiler | preliminary numerical PASS |
+| R3 score-only inference | three analytic nonGaussian targets, Gaussian carrier sampler | implementation PASS |
+| R3 native one-factor CFA | synthetic counts, two rules and two compilers | 4/4 finite-rule implementation PASS |
+
+The hidden-tail construction is recovered in all four R3 repetitions, but finite dispersed starts still cannot certify global coverage. No real binary posterior accuracy claim; v54/v56 and v57/v58 limitations retained. The restricted standalone fit uses 61 score calls, including final curvature checks; isolated fit times .000451–.001270 s, sample times .0188–.0199 s for 100000 Gaussian carrier draws. No matched upstream or R speedup claim. Frozen actual R comparator, independent binary posterior checks, broader integration, actual offline R installation and rendered HTML remain pending. See INLAvaanCore research_ledger evidence and exact source pins.
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.

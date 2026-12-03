@@ -189,3 +189,5 @@
 - Hardened offline snapshot verification and preserved fixed-ladder SMC synthetic nonpasses; no CRAN or posterior release claim. v61 Political Democracy initialization replay remains pending.
 
 - v61 targeted Political Democracy ML covariance normalization repair: all three corrected fits pass the original numerical gates; direct full-initializer covariance equality and frozen-probe scatter decomposition verified. Historical v60 failure retained; full build/release gates remain open.
+
+- Round 2/3 standalone research: centered binary64 score, score-only inference and a restricted one-factor vertical slice pass scoped numerical pilots; nonlocal active-plane posterior refinement failures retained. No production dispatch or posterior/release acceptance.
