@@ -68,6 +68,8 @@
 
 * Expanded ordinary/GCP fitted derivative checks passed v38 (285 assertions across seven configurations). Add an experimental standalone native Gaussian row-contraction prototype with aggregate sufficient-statistic Hessians; compilation and validation pending. No public predictive API or performance claim.
 
+* Standalone native Gaussian derivative contraction passed v39 (144/144 assertions; scaled errors below 1e-10). Add an experimental fitted bridge with group-local scientific derivative dimensions and full ordinary/GCP pullback; validation pending. Kernel timings do not establish end-to-end speedup.
+
 # INLAvaan 0.2.4
 
 ## New features
