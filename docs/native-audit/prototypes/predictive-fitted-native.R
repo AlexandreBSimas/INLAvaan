@@ -20,14 +20,15 @@ predictive_local_group_spec <- function(group,q) {
 predictive_fitted_native_reference <- function(int,theta,
     plan=predictive_row_plan(int),row_hessian=FALSE,
     max_bytes=128*1024^2,check_tol=1e-8,
-    contraction=predictive_native_rows_cpp) {
+    contraction=predictive_native_rows_cpp,
+    moment_jet=predictive_lisrel_moment_jet) {
   lm<-int$lavmodel;ss<-int$lavsamplestats;ld<-int$lavdata
   stopifnot(is.numeric(theta),all(is.finite(theta)),
     length(theta)==length(int$theta_star),
     is.logical(row_hessian),length(row_hessian)==1L,!is.na(row_hessian),
     length(max_bytes)==1L,is.finite(max_bytes),max_bytes>0,
     length(check_tol)==1L,is.finite(check_tol),check_tol>0,
-    is.function(contraction))
+    is.function(contraction),is.function(moment_jet))
   if(!native_lisrel_backend_supported_components(lm,ss,ld)||ld@nlevels!=1L)
     stop("Native reference bridge requires supported single-level LISREL")
   if(isTRUE(ss@missing.flag)&&any(lengths(plan$fixed)>0L))
@@ -52,7 +53,7 @@ predictive_fitted_native_reference <- function(int,theta,
     loc<-predictive_local_group_spec(backend$groups[[g]],q)
     ids<-loc$ids;active[[g]]<<-ids
     Y<-plan$Y[[g]];p<-ncol(Y)
-    jet<-predictive_lisrel_moment_jet(loc$group,x[ids],max_bytes)
+    jet<-moment_jet(loc$group,x[ids],max_bytes)
     mu<-if(plan$centred||is.null(imp$mean[[g]]))rep(0,p) else as.numeric(imp$mean[[g]])
     gap<-max(abs(jet$Sigma-imp$cov[[g]])/(1+abs(imp$cov[[g]])),
              abs(jet$mu-mu)/(1+abs(mu)))

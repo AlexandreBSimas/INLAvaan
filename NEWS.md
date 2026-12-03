@@ -70,6 +70,8 @@
 
 * Standalone native Gaussian derivative contraction passed v39 (144/144 assertions; scaled errors below 1e-10). Add an experimental fitted bridge with group-local scientific derivative dimensions and full ordinary/GCP pullback; validation pending. Kernel timings do not establish end-to-end speedup.
 
+* The fitted native derivative bridge passed v40 (408/408 assertions). Add an experimental analytical C++ LISREL moment-jet provider with pairwise mixed derivative construction; compilation and validation pending. No public scoring or end-to-end inference speed claim.
+
 # INLAvaan 0.2.4
 
 ## New features
