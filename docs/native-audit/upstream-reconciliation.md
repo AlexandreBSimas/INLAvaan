@@ -150,3 +150,7 @@ v51 completed synthetic adaptive budgets but failed on inherited scalar names (m
 ### v52 accepted / v53 frozen full binary posterior pilot
 
 v52 exits 0/0/0; recovered mean 7.27e-15 error and difficult binary slice skew 2.33e-12 final; pilot passes at 522 total evaluations. All three member hashes and schema records verified locally. v53 recovers original balanced chains and rare fresh proposal too, uses frozen v12 independent pilot/proposals for matched joint/fixed conditional/panel conditional comparison against pooled balanced and rare references. No repeats of MCMC or proposal training; no production claim. See report section 20.
+
+### v53 numerical contract accepted / posterior REVIEW / v54 proposal pilot
+
+All 12 v53 statistical screens REVIEW; joint RQMC wins max SD at equal budgets. Preserve conditional failures, reuse evaluated joint nodes for fresh posterior and multi-estimand envelope Student mixture training with fixed defensive component; independent matched-budget evaluation. See report section 21. No production claim.

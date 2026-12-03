@@ -96,6 +96,8 @@
 
 * v52 recovered synthetic moments and passed the difficult binary adaptive-slice pilot; frozen binary reference extraction and schema inspection passed. Add v53 matched-budget full binary posterior comparison using archived independent proposals and positive composite conditional rules. Validation pending; no public binary claim.
 
+* v53 full binary posterior comparison passed numerical checks but all statistical screens remain REVIEW. Retain unfavorable conditional results and add v54 defensive multi-estimand proposal training on archived joint nodes, with fresh matched-budget evaluation; no public binary claim.
+
 # INLAvaan 0.2.4
 
 ## New features
