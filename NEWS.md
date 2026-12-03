@@ -98,6 +98,8 @@
 
 * v53 full binary posterior comparison passed numerical checks but all statistical screens remain REVIEW. Retain unfavorable conditional results and add v54 defensive multi-estimand proposal training on archived joint nodes, with fresh matched-budget evaluation; no public binary claim.
 
+* v54 joint proposal training improved both binary models; both rare pilot screens pass, balanced SD remains REVIEW. Add v55 offline balance-mixture pooling and independent balanced validation; no public binary claim.
+
 # INLAvaan 0.2.4
 
 ## New features

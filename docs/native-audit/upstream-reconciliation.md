@@ -154,3 +154,7 @@ v52 exits 0/0/0; recovered mean 7.27e-15 error and difficult binary slice skew 2
 ### v53 numerical contract accepted / posterior REVIEW / v54 proposal pilot
 
 All 12 v53 statistical screens REVIEW; joint RQMC wins max SD at equal budgets. Preserve conditional failures, reuse evaluated joint nodes for fresh posterior and multi-estimand envelope Student mixture training with fixed defensive component; independent matched-budget evaluation. See report section 21. No production claim.
+
+### v54 rare pilot passed / balanced REVIEW / v55 pooled balance pilot
+
+Both rare proposals meet original thresholds, balanced SD still REVIEW despite substantial gains. v55 reuses frozen paired balanced rules for offline plain/balance pooling and one fresh 32768-node mixture validation; no rare repetition or reference retraining. See report section 22.
