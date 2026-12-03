@@ -142,3 +142,7 @@ v49 passes unchanged stationarity/refit gates; combined v48/v49 six accepted. v5
 ### Binary posterior component v50 accepted / v51 adaptive slice refinement
 
 v50 numerical contract passes, conditional SD/skew improve at all tested matched budgets but mean/normalizer trade-offs and slow balanced_5 slice convergence retained. Frozen v11/v12/v17 archives missing from Downloads; full posterior gate blocked on recovery. v51 tests adaptive positive panels on one frozen difficult slice and a new analytic mixture, with full evaluation counts. See technical report section 18. No production claim.
+
+### v51 REVIEW / reference archives recovered / v52 candidate
+
+v51 completed synthetic adaptive budgets but failed on inherited scalar names (mean NA); binary slice never started. Original exit1 retained. All three frozen reference archives recovered by local scanner with exact SHA matches; object schemas still pending. v52 recovers final synthetic mean from saved nodes, fixes naming, runs only unexecuted slice and inspects reference schemas without repeating MCMC. See report section 19.

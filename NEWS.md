@@ -92,6 +92,8 @@
 
 * v50 positive conditional Student integration numerical contract passed; retain mixed accuracy and difficult slice results. Add experimental adaptive positive panel refinement v51 and frozen-reference recovery inventory. No full binary posterior accuracy claim.
 
+* v51 adaptive quadrature synthetic experiment retained an output naming failure; all three frozen binary reference archives recovered. Add v52 targeted name correction, saved-node verification, unexecuted slice and reference schema audit; no public binary claim.
+
 # INLAvaan 0.2.4
 
 ## New features
