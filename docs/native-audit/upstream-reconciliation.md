@@ -162,3 +162,7 @@ Both rare proposals meet original thresholds, balanced SD still REVIEW despite s
 ### v55 numerical contract accepted / balanced REVIEW / v56 offline diagnostic gate
 
 v55 fresh balance fails equal-budget improvement; all three statistical gates REVIEW. Retain rare v54 PASS and all failures. v56 uses zero new calls, existing pooled/fresh rules, reference batch-mean uncertainty and first faceted scientific plots/common-bin Shannon metrics. No new production claim.
+
+### v56 offline accepted / fast binary tier v57
+
+Zero new evaluations, pooled balanced SD .03178075 remains REVIEW; discrete JS and 13-facet plot accepted as interim evidence. Stop proposal-only tuning; v57 tests fixed-covariance cubature mean correction and pilot-calibrated Gaussian/empirical quantile copula summaries on frozen targets. No full VB, skew-normal or speed certification. QMD interim evidence adapter added.

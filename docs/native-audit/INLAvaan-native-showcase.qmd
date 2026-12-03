@@ -13,6 +13,7 @@ execute:
 params:
   results: "showcase-results.rds"
   strict: false
+  binary_offline: "v56-evidence"
 ---
 
 ## Purpose and status
@@ -197,6 +198,45 @@ for(id in registry$id) {
     } else cat("Speedup claims withheld until reference and accuracy gates pass.\n\n")
   }
 }
+```
+
+
+
+## Verified interim binary evidence (v56)
+
+The balanced two-factor binary CFA has a frozen full-likelihood target (350 observations, six items, 13 unrestricted coordinates), 320,000 pooled MCMC draws and 159,997 weighted independent reference nodes. The verified offline archive INLAvaan-v56-20261203T071353Z.zip has SHA256 cfcf519892b2a679b60b9ff41e2e541791551400ba46ef341a4c8272758e59e8. Both numerical and extraction gates passed. These are retrospective research integrations, not controlled end-to-end timings.
+
+| Method | Previously evaluated nodes | Max standardized mean | Max relative SD | Max CDF | Status |
+|---|---:|---:|---:|---:|---|
+| Ordinary pooled | 98,304 | .014634 | .031781 | .007332 | REVIEW |
+| Balance pooled | 98,304 | .014433 | .032155 | .007086 | REVIEW |
+
+Both miss the unchanged .03 SD threshold. The ordinary pooled approximation's minimum discrete JS agreement across both references and 26 coordinates is 99.927470%, 99.870020%, 99.779738% for 64, 128, 256 interior bins plus explicit tails. The separate weighted KDE plot covers all 13 scientific coordinates; it is not the source of those discrete divergence values. The eight-chain reference batch-mean relative SD MCSE maxima range from .007507 to .008221. Rare two-factor v54 both PASS_PILOT; no claim of general binary production accuracy.
+
+To display the actual verified v56 figure and tables in a non-strict render, extract the verified archive into a directory named v56-evidence adjacent to this QMD (or use the binary_offline parameter below). Strict release rendering remains blocked by incomplete registry and timings. Do not rerun simulation at render time.
+
+```{r}
+#| echo: false
+p56 <- params$binary_offline
+if (dir.exists(p56)) {
+  files56 <- c("balanced-scientific-marginals.png","summary.tsv","shannon-agreement.tsv",
+               "reference-batch.tsv")
+  expected56 <- c("97c0d783773e4093d19a5bac191bbe79eb5b54ada4769d97c5fe74f86209e64f",
+    "fcf9d25fef9f0793620fac41b4903cd602f27254b89940e5160e5cfbe6a4b58c",
+    "aa995875996149aa38925127172a4be89d40389b31fd4618ce536df4b8fc943d",
+    "0d06f5866322522e30efc31df5c27491f35974059023670950f2c5bb62b489be")
+  paths56 <- file.path(p56, files56)
+  stopifnot(all(file.exists(paths56)))
+  if (!requireNamespace("digest", quietly=TRUE)) stop("digest is required for v56 evidence verification")
+  actual56 <- vapply(paths56,function(x) digest::digest(file=x,algo="sha256",serialize=FALSE),character(1))
+  stopifnot(identical(unname(actual56),expected56))
+  print(knitr::include_graphics(paths56[1]))
+  print(knitr::kable(read.delim(paths56[2]),digits=5))
+  j56<-read.delim(paths56[3])
+  print(knitr::kable(aggregate(similarity~method+reference+interior_bins,j56,min),digits=5))
+  b56<-read.delim(paths56[4])
+  print(knitr::kable(aggregate(sd_mcse_rel~batch,b56,max),digits=6))
+} else cat("Verified v56 evidence directory not supplied; archived figure not displayed.")
 ```
 
 ## Release assessment

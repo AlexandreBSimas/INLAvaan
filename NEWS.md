@@ -102,6 +102,8 @@
 
 * v55 balance-mixture numerical contract passed but balanced posterior accuracy remains REVIEW. Add offline uncertainty, pooling and marginal agreement diagnostics (v56) without new target evaluations; no public binary claim.
 
+* v56 offline binary diagnostics passed; balanced SD remains REVIEW despite high marginal agreement. Add fast mean-only variational cubature and pilot skewness-aware compression comparison (v57) plus verified interim QMD evidence; no production claim.
+
 # INLAvaan 0.2.4
 
 ## New features
