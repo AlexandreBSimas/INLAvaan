@@ -123,3 +123,18 @@ Maintain NEWS and implementation ledger at each checkpoint, and this report at n
 ## 12. Provenance of latest checkpoint
 
 v44 archive INLAvaan-v44-20261203T052622Z.zip SHA256 9f5559e177f15a1989bf0f14653ebb0a0e12180866eea98669246cecda1101b4, 25 manifest entries, all 12 source/test/runner Git blobs match pin 7b13c2fa906a75f88fb8ef99913d05289233485d; installed v32 6541c929707e27528328b206571d57f6a89a0e18. 63 assertions, exit 0, .825s test runtime, 104 case records. Frozen SCORE44.tsv SHA256 e0462005b00043ee5a22e43f5f30820a8fbbe67fc0d01a17a97ba232c56f7474. v45 uses these original casewise references. The v45 R source and results are not yet validated. This living report consolidates the verified ledger and specialist records through v44, with further mathematical and implementation detail to be added during subsequent gates and final independent review.
+
+
+## 13. v45 actual deletion-aware integration: a narrow consistency failure and a scalable next direction
+
+Actual R results, archive INLAvaan-v45-20261203T053627Z.zip, SHA256 96f53f1ba9eceac667de839d5b84a2588729f21f41d4d379e3e41777805efb0c, candidate 4572790777c09a1d8d3e1f5acd491d48ef87f421. All 14 manifest hashes and three source/runner Git blobs verified; 416 unique case-order records; frozen v44 SCORE44 hash unchanged. Original exit 1, direct consistency gate failed, not a numerical pass overall.
+
+| Configuration | Order-65 max LPD error | Max pWAIC error | Max log CPO ratio error | Max direct-vs-ratio gap | Laplace ratio max CPO error |
+|---|---:|---:|---:|---:|---:|
+| Concentrated | 4.44e-15 | 4.02e-16 | 8.53e-14 | 2.18e-14 | .0001333005 |
+| Small | 1.08e-10 | 9.04e-10 | 2.07e-10 | 1.01e-10 | .0040997723 |
+| Outlier | 5.43e-11 | 3.33e-10 | 2.17e-10 | 1.085485e-7 | .0046629954 |
+
+All reference accuracy and mode/refinement gates passed. Sole failure: outlier observation 12, direct -8.9270600058579106 vs frozen order65 ratio -8.9270598973094089, independent v44 reference -8.92705989752659. The direct numerator can concentrate away from the deleted posterior mode, even when the deleted normalizer itself is accurately integrated. Numerical convergence of Z_-i alone does not certify the direct predictive expectation. v46 targets only this integral at orders 97 and 129, with unchanged 1e-7 threshold and comparison to frozen ratio/reference, plus refinement. Independent Python scipy roots_hermitenorm check gives direct -8.92705990090404 and -8.927059897781701 (ratio gaps 3.59e-9, 4.72e-10); actual R v46 pending.
+
+**Scalability strategy (proposed, not tested):** at full mode theta_hat with h=log prior + sum ell_i, full raw precision P=-Hessian h, the deleted score is -s_i and deleted precision is P+H_i where H_i=Hessian ell_i. If P+H_i is PD, a local Newton starting displacement is -(P+H_i)^(-1)s_i. This is a starting approximation only; verify actual deleted target stationarity, support and raw curvature, and use safeguarded optimization if required. The Laplace log-normalizer ratio uses both optimized target values and log determinants, with same prior and likelihood constants. v45 small-dimensional pilot gives worst ratio error .004663 across the three cases, but cancellation of full/deleted Laplace errors is not guaranteed. Explore batched influence diagnostics, selected refits and positive corrections on difficult directions; no universal rule based solely on eigenvalues or stationarity. Use independent references to establish an accuracy-cost policy before generalizing. In particular, do not perform full tensor quadrature in high-dimensional SEMs. The binary fitting plan in sections 8–10 remains active; no new binary posterior certification at v45/v46.

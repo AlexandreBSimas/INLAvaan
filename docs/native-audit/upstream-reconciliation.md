@@ -116,3 +116,8 @@ v43 accepted (640 assertions, 162 gaps max 3.50103e-15, all 24 batch records wit
 ### Checkpoint 5B numerical acceptance / statistical REVIEW / 5C candidate
 
 v44 numerical gate 63/63, but small/outlier statistical approximations fail; outlier quadratic log CPO error 9.10698, despite finite quadratic integrals. Preserve no-default conclusion. v45 uses separately adapted full/deleted positive Gaussian quadrature of the actual verified two-coordinate target, not Gaussian-carrier inverse expectation. Reuse frozen v44 case references, assess full and deleted normalizer ratios, direct deleted predictions, lpd and pWAIC, refinement and Laplace baseline. Preliminary Python feasibility passed at order65; actual R execution pending. This is a low-dimensional pilot, not general SEM refit or scalable high-q default. See NATIVE_PORT_TECHNICAL_REPORT.md for consolidated mathematical findings and efficient binary fitting roadmap.
+
+
+### Checkpoint 5C numerical REVIEW / 5D targeted refinement
+
+v45 all evidence-ratio/reference accuracy gates pass (max CPO error 2.17181e-10), but direct deleted prediction on outlier 12 exceeds unchanged 1e-7 consistency tolerance (1.085485e-7), exit 1. Preserve original failure. v46 refines only that deleted expectation with positive 97/129-order rules against frozen original ratio and reference. See technical report section 13 for actual R results and proposed scalable deletion-specific Newton warm-start; no general LOO or binary release claim.
