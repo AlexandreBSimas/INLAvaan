@@ -108,6 +108,8 @@
 
 * v58 full-covariance warped Gaussian VI numerical contract passed but posterior accuracy and independent stationarity remain REVIEW. Add opt-in accelerated native CFA score path with original full evaluator and log-domain fallback retained (v59); validation pending, no public binary default change.
 
+* v59 Linux opt-in CFA score-path verification passed, including exact tail fallback. Preserve unfavorable small-model timing; add v60 controlled complete-fit comparison protocol (pending). No public binary default change.
+
 # INLAvaan 0.2.4
 
 ## New features

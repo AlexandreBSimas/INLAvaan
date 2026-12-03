@@ -254,6 +254,11 @@ The full-covariance warped Gaussian variational experiment v58 (archive SHA256 7
 
 Independent variational stationarity .021181/.037552 exceeds .01; training-rule convergence alone is insufficient. The v57 empirical quantile copula reproduced its input pilot closely but did not correct the pilot's posterior error. These are negative results and cannot support release speedup claims.
 
+
+## Verified Linux native binary score bridge (v59)
+
+The pinned v32 Linux build and v59 score-path gate passed on Ryzen AI 9 HX 370, R 4.6.2. Max objective/score gaps 6.82e-13/2.45e-13; all nine tail fallbacks exact. Median GH161 score-batch acceleration 6.79x balanced and 5.46x rare; one-factor complete fit .038/.046s (accelerated slower). These are component results, not controlled full posterior or upstream speedups. v60 complete-fit comparison pending.
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.
