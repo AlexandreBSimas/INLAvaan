@@ -14,7 +14,7 @@ binary_cfa_warped_target <- function(target) {
       a<-x[seq_len(p)];a[marker]<-exp(a[marker])
       s<-sqrt(1+a*a);da<-rep(1,p)
       da[marker]<-a[marker];da[other]<-cosh(z[other])
-      raw<-target$evaluate(x)
+      raw<-if(is.function(target$evaluate_score))target$evaluate_score(x) else target$evaluate(x)
       g<-raw$grad
       if(!is.finite(raw$value)||any(!is.finite(g)))stop("Invalid raw target")
       # Raw marker coordinate is log(a), other raw coordinates are a.

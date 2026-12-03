@@ -5,7 +5,7 @@
 # Priors are normalized on their declared scientific or raw coordinates.
 binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
                               loading_sd=1.5, threshold_sd=2,
-                              correlation_sd=1, value_only=TRUE) {
+                              correlation_sd=1, value_only=TRUE, fast_score=FALSE) {
   compressed <- binary_response_patterns(y)
   p <- ncol(compressed$patterns)
   if (!is.numeric(factor) || length(factor)!=p || anyNA(factor) ||
@@ -27,6 +27,10 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
   rule <- binary_normal_rule(q,order,max_nodes)
   rule1 <- if(q<=2L && isTRUE(value_only)) binary_normal_rule(1L,order,max_nodes) else NULL
   fast_stats <- new.env(parent=emptyenv()); fast_stats$calls <- 0L; fast_stats$fallbacks <- 0L
+  score_stats <- new.env(parent=emptyenv())
+  score_stats$calls <- 0L; score_stats$fallbacks <- 0L
+  score_patterns <- compressed$patterns
+  storage.mode(score_patterns) <- "integer"
   names_theta <- c(paste0("loading_raw_",seq_len(p)),
                    paste0("threshold_",seq_len(p)),
                    paste0("factor_chol_raw_",seq_len(nc)))
@@ -44,9 +48,21 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
     list(loadings=a,lambda=lam,threshold=as.numeric(z[p+seq_len(p)]),
          L=L,Phi=tcrossprod(L),norms=norms)
   }
-  eval <- function(z) {
+  eval <- function(z,score_only=FALSE) {
     u <- unpack(z)
-    ans <- cpp_binary_factor_likelihood(u$lambda%*%u$L,u$threshold,
+    B <- u$lambda%*%u$L
+    ans <- NULL
+    if(isTRUE(score_only)&&isTRUE(fast_score)) {
+      score_stats$calls <- score_stats$calls+1L
+      ans <- tryCatch(cpp_binary_masked_factor_score(B,u$threshold,
+        score_patterns,as.numeric(compressed$counts),rule$nodes,rule$weights),
+        error=function(e)NULL)
+      if(is.null(ans)||!isTRUE(ans$ok)) {
+        score_stats$fallbacks <- score_stats$fallbacks+1L
+        ans <- NULL
+      }
+    }
+    if(is.null(ans)) ans <- cpp_binary_factor_likelihood(B,u$threshold,
              rep(0,p),compressed$patterns,as.numeric(compressed$counts),
              rule$nodes,rule$weights)
     a <- u$loadings
@@ -77,6 +93,23 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
       cache$x <- z; cache$v <- v
     }
     cache$v
+  }
+  # The score-only interface deliberately omits pattern probabilities.
+  # Keep the original full evaluator and its exact-coordinate cache
+  # unchanged. The fast path has a separate cache, including fallback.
+  score_cache <- new.env(parent=emptyenv()); score_cache$x <- NULL
+  evaluate_score <- function(z) {
+    if(!isTRUE(fast_score)) {
+      a <- evaluate(z); a$log_probability <- NULL; return(a)
+    }
+    z <- as.numeric(z)
+    if(!identical(z,score_cache$x)) {
+      a <- tryCatch(eval(z,score_only=TRUE),error=function(e)
+        list(value=-Inf,grad=rep(NA_real_,d),error=conditionMessage(e)))
+      a$log_probability <- NULL
+      score_cache$x <- z; score_cache$v <- a
+    }
+    score_cache$v
   }
   # Value-only path for posterior integration; optimization uses the
   # original fused log-domain objective and score.
@@ -109,7 +142,9 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
   list(evaluate=evaluate,unpack=unpack,start=start,
        log_posterior=log_posterior,
        value_diagnostics=function() list(calls=fast_stats$calls,fallbacks=fast_stats$fallbacks),
-       log_grad=function(z) evaluate(z)$grad,
+       evaluate_score=evaluate_score,
+       score_diagnostics=function() list(calls=score_stats$calls,fallbacks=score_stats$fallbacks),
+       log_grad=function(z) evaluate_score(z)$grad,
        names=names_theta,marker=marker,factor=factor,
        order=order,nodes=nrow(rule$nodes),compressed=compressed,
        prior=list(loading_sd=loading_sd,threshold_sd=threshold_sd,
@@ -121,13 +156,13 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
 binary_cfa_fit <- function(y,factor,order=31L,refine_order=2L*order-1L,
                            max_nodes=100000L,loading_sd=1.5,threshold_sd=2,
                            correlation_sd=1,stationarity_tol=1e-4,
-                           max_iter=1000L) {
+                           max_iter=1000L,fast_score=FALSE) {
   if (refine_order<=order) stop("A strictly finer likelihood rule is required")
   make <- function(n) binary_cfa_target(y,factor,n,max_nodes,
-                                 loading_sd,threshold_sd,correlation_sd)
+                                 loading_sd,threshold_sd,correlation_sd,fast_score=fast_score)
   t1 <- make(order); t2 <- make(refine_order)
   optimize_target <- function(t,starts) {
-    fn <- function(z) -t$evaluate(z)$value
+    fn <- function(z) -t$evaluate_score(z)$value
     gr <- function(z) -t$log_grad(z)
     candidates <- lapply(starts,function(z)
       tryCatch(stats::optim(z,fn,gr,method="BFGS",
@@ -191,7 +226,9 @@ binary_cfa_fit <- function(y,factor,order=31L,refine_order=2L*order-1L,
     loglik_change=abs(v1$loglik-v2$loglik),scaled_score_change=scaled_score,
     scaled_mode_change=max(abs(coarse$mode-x)/sqrt(diag(fine$Sigma))),
     evidence_change=abs(coarse$laplace_log_evidence-fine$laplace_log_evidence),
-    stationarity=max(abs(fine$gradient)))
+    stationarity=max(abs(fine$gradient)),
+    fast_score=isTRUE(fast_score),
+    score_coarse=t1$score_diagnostics(),score_refined=t2$score_diagnostics())
   list(mode=x,scientific=t2$unpack(x),Sigma=fine$Sigma,Hessian=fine$Hessian,
        logjoint=fine$logjoint,laplace_log_evidence=fine$laplace_log_evidence,
        diagnostics=diagnostics,coarse=coarse,refined=fine,target=t2,

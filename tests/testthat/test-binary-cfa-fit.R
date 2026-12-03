@@ -38,3 +38,26 @@ test_that("full-likelihood binary CFA fit agrees with independent integral and s
   expect_lt(max(abs(cpp_fast_grad(f$target$log_posterior,f$mode))),2e-4)
   expect_lt(f$diagnostics$scaled_mode_change,.02)
 })
+
+test_that("opt-in CFA score-only path preserves complete evaluator and tail fallback", {
+  set.seed(59002L)
+  y<-matrix(sample(0:1,160L,replace=TRUE),40L,4L)
+  y[1,]<-1L
+  a<-binary_cfa_target(y,rep(1L,4L),order=17L)
+  b<-binary_cfa_target(y,rep(1L,4L),order=17L,fast_score=TRUE)
+  x<-a$start+.1*sin(seq_along(a$start))
+  aa<-a$evaluate(x);bb<-b$evaluate_score(x)
+  expect_lt(abs(aa$value-bb$value),1e-8)
+  expect_lt(max(abs(aa$grad-bb$grad)/(1+abs(aa$grad))),1e-8)
+  expect_null(bb$log_probability)
+  expect_identical(b$evaluate(x)$log_probability,aa$log_probability)
+  before<-b$score_diagnostics()
+  expect_identical(b$evaluate_score(x),bb)
+  expect_identical(b$score_diagnostics(),before)
+  x[5:8]<-60
+  aa<-a$evaluate(x);bb<-b$evaluate_score(x)
+  expect_equal(b$score_diagnostics()$fallbacks,before$fallbacks+1L)
+  expect_true(is.finite(bb$value))
+  expect_equal(bb$value,aa$value,tolerance=1e-10)
+  expect_equal(bb$grad,aa$grad,tolerance=1e-10)
+})

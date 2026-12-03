@@ -239,6 +239,21 @@ if (dir.exists(p56)) {
 } else cat("Verified v56 evidence directory not supplied; archived figure not displayed.")
 ```
 
+
+
+## Verified fast binary approximation limits (v57–v58)
+
+The full-covariance warped Gaussian variational experiment v58 (archive SHA256 74c22a847e55b3d7672236fe06855e8e7d2df3a21729346b15d7b4cfe0185f3d) passed its exact Gaussian oracle but both binary fits failed the independent expected-score audit. All binary statistical results remain REVIEW. The earlier positive importance rules are not replaced by Gaussian VB.
+
+| Model | Method | Max standardized mean | Max relative SD | Max CDF |
+|---|---|---:|---:|---:|
+| Balanced | Initial warped pilot Gaussian | .132488 | .257073 | .050444 |
+| Balanced | Full warped VB | .098728 | .335236 | .058391 |
+| Rare | Initial warped pilot Gaussian | .054059 | .096014 | .051989 |
+| Rare | Full warped VB | .053962 | .156669 | .040574 |
+
+Independent variational stationarity .021181/.037552 exceeds .01; training-rule convergence alone is insufficient. The v57 empirical quantile copula reproduced its input pilot closely but did not correct the pilot's posterior error. These are negative results and cannot support release speedup claims.
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.

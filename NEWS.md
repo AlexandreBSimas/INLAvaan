@@ -106,6 +106,8 @@
 
 * v57 fast binary approximation comparisons completed; retain failed mean-only cubature and statistical screens. Add bounded full-covariance warped Gaussian variational pilot (v58), validation pending. No public binary accuracy claim.
 
+* v58 full-covariance warped Gaussian VI numerical contract passed but posterior accuracy and independent stationarity remain REVIEW. Add opt-in accelerated native CFA score path with original full evaluator and log-domain fallback retained (v59); validation pending, no public binary default change.
+
 # INLAvaan 0.2.4
 
 ## New features

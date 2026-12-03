@@ -170,3 +170,7 @@ Zero new evaluations, pooled balanced SD .03178075 remains REVIEW; discrete JS a
 ### v57 numerical accepted / fast tier REVIEW / v58 warped full Gaussian VI
 
 All v57 approximation screens REVIEW, both rotated cubature checks fail; empirical copula preserves pilot marginal moments but not full posterior accuracy. v58 bounded full covariance warped VI with positive moment-balanced rule, independent audit and Gaussian oracle; no production claim. See report section 25.
+
+### v58 Gaussian VI REVIEW / v59 opt-in native score bridge
+
+v58 Gaussian oracle and numerical execution passed, both independent variational audits and all four statistical screens REVIEW. v59 integrates existing masked reverse score into internal CFA fitter as opt-in, full output and log-domain fallback preserved. Same target; actual R gate pending. No public binary dispatch. See report section 26.
