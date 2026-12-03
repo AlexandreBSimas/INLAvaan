@@ -187,3 +187,5 @@
 
 - Independent INLAvaanCore research-only log-domain score candidate passed bounded high-precision synthetic checks on GCC and Clang; existing R and public fast path unchanged.
 - Hardened offline snapshot verification and preserved fixed-ladder SMC synthetic nonpasses; no CRAN or posterior release claim. v61 Political Democracy initialization replay remains pending.
+
+- v61 targeted Political Democracy ML covariance normalization repair: all three corrected fits pass the original numerical gates; direct full-initializer covariance equality and frozen-probe scatter decomposition verified. Historical v60 failure retained; full build/release gates remain open.

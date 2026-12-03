@@ -292,6 +292,22 @@ A new matched-call synthetic posterior study compared direct importance and fixe
 
 The new SMC protocol is not selected; original balanced/rare v54-v58 statuses are unchanged. See [standalone evidence and coordination ledger](https://github.com/AlexandreBSimas/INLAvaanCore/tree/3fdd6f0811da712b5ed36b31a5aa65b7e72619ef/research_ledger). Upstream PR #21 closed unmerged; original four-source comparison remains incomplete (corr unavailable). Pending v61 targeted Political Democracy replay. Standalone actual timing, independent full posterior gates and the rendered HTML remain pending. 
 
+## Targeted Political Democracy repair (v61)
+
+The sole failed v60 configuration now passes the original six numerical fit-equivalence gates in all three corrected fits, using the pinned repaired R source over the existing verified Linux v32 compiled installation. Old v60 failure remains visible above. The v61 archive SHA256 is a119d669dc5d1d256fca45488560d1215c8f97396c47430cf4c8cb2fa9400a72.
+
+| Diagnostic | v60 original | v61 repaired |
+|---|---:|---:|
+| Standardized mode gap | .07365852109 | 5.75132e-6 |
+| Covariance gap | .00224681996 | 2.57300e-6 |
+| Evidence gap | 5.43798926906 | 1.69481e-6 |
+| Common-state value gap | 5.47939508385 | 4.54747e-13 |
+| Scaled score gap | .44098334090 | 4.88238e-14 |
+| Covariance gap against full initializer | .207730882956911 | 0 |
+
+All three common-state differences match the exact predicted covariance scatter discrepancy to within 5.42e-13. Fit median .214 s, versus archived v60 reference .474 s (approximately 2.21x cross-session descriptive ratio, not a new paired timing trial); extraction median .116 s. Process memory includes additional diagnostics and is not comparable to v60. Six original passing configurations plus this corrected configuration now have scoped complete-fit equivalence evidence. No claim of full binary posterior accuracy or upstream comparison. Full installed-package regression and HTML rendering remain pending.
+
+
 ## Release assessment
 
 The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.
