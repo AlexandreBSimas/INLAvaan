@@ -197,3 +197,5 @@
 - Round 4 actual Linux development fixture and scoped frozen-state comparisons pass; centered research fallback remains off production dispatch; posterior accuracy gates unchanged.
 
 - Round 5 research: actual archived binary native fits pass independent finite-rule checks; actual balanced structured importance proposal remains REVIEW. Experimental dispatch and inference components in standalone core; separate opt-in snapshot branch is source-only. No production behavior change.
+
+- Historical binary GH81 fit equivalence accepted within saved mode/covariance/Laplace scope; rolling current-upstream compatibility is tracked separately. No production behavior changes.
