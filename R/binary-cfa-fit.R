@@ -29,6 +29,8 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
   fast_stats <- new.env(parent=emptyenv()); fast_stats$calls <- 0L; fast_stats$fallbacks <- 0L
   score_stats <- new.env(parent=emptyenv())
   score_stats$calls <- 0L; score_stats$fallbacks <- 0L
+  use_core_snapshot <- isTRUE(getOption("inlavaan.core.snapshot",FALSE))
+  score_stats$snapshot_calls <- 0L; score_stats$snapshot_refusals <- 0L
   score_patterns <- compressed$patterns
   storage.mode(score_patterns) <- "integer"
   names_theta <- c(paste0("loading_raw_",seq_len(p)),
@@ -54,7 +56,14 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
     ans <- NULL
     if(isTRUE(score_only)&&isTRUE(fast_score)) {
       score_stats$calls <- score_stats$calls+1L
-      ans <- tryCatch(cpp_binary_masked_factor_score(B,u$threshold,
+      if(use_core_snapshot) {
+        score_stats$snapshot_calls <- score_stats$snapshot_calls+1L
+        ans <- tryCatch(.Call("_INLAvaan_ivc_snapshot_score",B,u$threshold,
+          score_patterns,as.numeric(compressed$counts),rule$nodes,rule$weights,
+          PACKAGE="INLAvaan"),error=function(e)NULL)
+        if(is.null(ans)||!isTRUE(ans$ok))
+          score_stats$snapshot_refusals <- score_stats$snapshot_refusals+1L
+      } else ans <- tryCatch(cpp_binary_masked_factor_score(B,u$threshold,
         score_patterns,as.numeric(compressed$counts),rule$nodes,rule$weights),
         error=function(e)NULL)
       if(is.null(ans)||!isTRUE(ans$ok)) {
@@ -143,7 +152,12 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
        log_posterior=log_posterior,
        value_diagnostics=function() list(calls=fast_stats$calls,fallbacks=fast_stats$fallbacks),
        evaluate_score=evaluate_score,
-       score_diagnostics=function() list(calls=score_stats$calls,fallbacks=score_stats$fallbacks),
+       score_diagnostics=function() {
+         s<-list(calls=score_stats$calls,fallbacks=score_stats$fallbacks)
+         if(use_core_snapshot) s<-c(s,list(snapshot_calls=score_stats$snapshot_calls,
+           snapshot_refusals=score_stats$snapshot_refusals))
+         s
+       },
        log_grad=function(z) evaluate_score(z)$grad,
        names=names_theta,marker=marker,factor=factor,
        order=order,nodes=nrow(rule$nodes),compressed=compressed,

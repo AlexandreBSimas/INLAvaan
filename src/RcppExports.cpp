@@ -566,7 +566,10 @@ BEGIN_RCPP
 END_RCPP
 }
 
+// Hand-registered development snapshot bridge; preserve on Rcpp regeneration.
+extern "C" SEXP _INLAvaan_ivc_snapshot_score(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
 static const R_CallMethodDef CallEntries[] = {
+    {"_INLAvaan_ivc_snapshot_score", (DL_FUNC) &_INLAvaan_ivc_snapshot_score, 6},
     {"_INLAvaan_cpp_scientific_draw_support", (DL_FUNC) &_INLAvaan_cpp_scientific_draw_support, 2},
     {"_INLAvaan_cpp_binary_factor_laplace", (DL_FUNC) &_INLAvaan_cpp_binary_factor_laplace, 7},
     {"_INLAvaan_cpp_binary_rectangle_likelihood", (DL_FUNC) &_INLAvaan_cpp_binary_rectangle_likelihood, 6},
