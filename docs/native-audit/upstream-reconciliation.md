@@ -121,3 +121,8 @@ v44 numerical gate 63/63, but small/outlier statistical approximations fail; out
 ### Checkpoint 5C numerical REVIEW / 5D targeted refinement
 
 v45 all evidence-ratio/reference accuracy gates pass (max CPO error 2.17181e-10), but direct deleted prediction on outlier 12 exceeds unchanged 1e-7 consistency tolerance (1.085485e-7), exit 1. Preserve original failure. v46 refines only that deleted expectation with positive 97/129-order rules against frozen original ratio and reference. See technical report section 13 for actual R results and proposed scalable deletion-specific Newton warm-start; no general LOO or binary release claim.
+
+
+### Checkpoint 5D acceptance / 5E low-rank deletion pilot
+
+v46 accepted, original v45 direct failure repaired at orders97/129 without tolerance change; max refined ratio gap 4.72294e-10. v47 investigates exact rank-two signed local deletion precision updates for multivariate Gaussian regression, reusing full precision factor and small reduced PD check, followed by actual deleted-target safeguarded mode refinement. Frozen 104 cases plus 148 new multivariate deletion cases with independent SVD/log-variance reference. Report one-step and refit errors, mode/evaluation costs; no general SEM or public scoring claim. See technical report section 14. R execution pending.

@@ -82,6 +82,8 @@
 
 * v45 deletion-aware evidence-ratio pilot achieved sub-1e-9 reference errors, but one direct predictive consistency check narrowly failed. Preserve REVIEW and refine only that case (v46); update theoretical report. No public scoring claim.
 
+* v46 targeted predictive integration refinement passed the unchanged consistency gate. Add a research pilot for low-rank signed deletion updates and safeguarded mode adaptation, with independent multivariate regression references; validation pending. No public scoring claim.
+
 # INLAvaan 0.2.4
 
 ## New features
