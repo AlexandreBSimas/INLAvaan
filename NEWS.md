@@ -199,3 +199,5 @@
 - Round 5 research: actual archived binary native fits pass independent finite-rule checks; actual balanced structured importance proposal remains REVIEW. Experimental dispatch and inference components in standalone core; separate opt-in snapshot branch is source-only. No production behavior change.
 
 - Historical binary GH81 fit equivalence accepted within saved mode/covariance/Laplace scope; rolling current-upstream compatibility is tracked separately. No production behavior changes.
+
+- R6 research: actual balanced loading-ridge proposal materially improves replication but remains REVIEW; bounded standalone corrected pipeline, GCP and cancellation development. Separate historical/current-upstream integration branches awaiting host validation. No production behavior change.
