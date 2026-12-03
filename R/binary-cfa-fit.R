@@ -31,6 +31,7 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
   score_stats$calls <- 0L; score_stats$fallbacks <- 0L
   use_core_snapshot <- isTRUE(getOption("inlavaan.core.snapshot",FALSE))
   score_stats$snapshot_calls <- 0L; score_stats$snapshot_refusals <- 0L
+  score_stats$snapshot_resource <- 0L; score_stats$snapshot_uncertain <- 0L
   score_patterns <- compressed$patterns
   storage.mode(score_patterns) <- "integer"
   names_theta <- c(paste0("loading_raw_",seq_len(p)),
@@ -58,11 +59,18 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
       score_stats$calls <- score_stats$calls+1L
       if(use_core_snapshot) {
         score_stats$snapshot_calls <- score_stats$snapshot_calls+1L
-        ans <- tryCatch(.Call("_INLAvaan_ivc_snapshot_score",B,u$threshold,
+        ans <- .Call("_INLAvaan_ivc_snapshot_score",B,u$threshold,
           score_patterns,as.numeric(compressed$counts),rule$nodes,rule$weights,
-          PACKAGE="INLAvaan"),error=function(e)NULL)
-        if(is.null(ans)||!isTRUE(ans$ok))
+          PACKAGE="INLAvaan")
+        if(!isTRUE(ans$ok)) {
           score_stats$snapshot_refusals <- score_stats$snapshot_refusals+1L
+          status <- ans$snapshot_status
+          if(identical(status,2L))
+            score_stats$snapshot_uncertain <- score_stats$snapshot_uncertain+1L
+          else if(identical(status,4L))
+            score_stats$snapshot_resource <- score_stats$snapshot_resource+1L
+          else stop("Unexpected native snapshot status: ",status)
+        }
       } else ans <- tryCatch(cpp_binary_masked_factor_score(B,u$threshold,
         score_patterns,as.numeric(compressed$counts),rule$nodes,rule$weights),
         error=function(e)NULL)
@@ -155,7 +163,9 @@ binary_cfa_target <- function(y, factor, order=31L, max_nodes=100000L,
        score_diagnostics=function() {
          s<-list(calls=score_stats$calls,fallbacks=score_stats$fallbacks)
          if(use_core_snapshot) s<-c(s,list(snapshot_calls=score_stats$snapshot_calls,
-           snapshot_refusals=score_stats$snapshot_refusals))
+           snapshot_refusals=score_stats$snapshot_refusals,
+           snapshot_resource=score_stats$snapshot_resource,
+           snapshot_uncertain=score_stats$snapshot_uncertain))
          s
        },
        log_grad=function(z) evaluate_score(z)$grad,
