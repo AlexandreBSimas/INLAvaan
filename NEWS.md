@@ -205,3 +205,5 @@
 - Actual Linux historical and current-upstream snapshot builds, installation and bounded regressions passed; strict package-check gates remain REVIEW. No production behavior change.
 
 - R7 research: support-preserving balanced ridge proposals fail reliability; bounded Taylor terms pass. 0.4.2 source baseline synchronized, historical check remediation prepared. Host gates pending; no production changes.
+
+- R7 actual Linux checks: matched upstream 0.4.2 and integration both Status: OK; historical integration zero errors/warnings, one remaining code-analysis NOTE; both plotting routes pass. No production merge.
