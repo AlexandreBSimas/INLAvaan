@@ -1236,3 +1236,5 @@
 * R13 recovery: move target provenance into existing engine metadata, preserving stable outer fitted-object layout and legacy reader. Source-only regression and website reference programme prepared. Original R12 build/install/reporting accepted by central; behavioral/check gates remain REVIEW. No optimizer change, no engine sync, no release claim.
 
 * Round 14 development: isolated corrected conjugate analytical-reference regression (historical stopping nonpass preserved), synchronized upstream diagnostic and selective fallback interfaces, source-pinned private CFA experiment and official W1 reference capture proposal. Host flag attribution accepted; no R runtime/release or official reproduction claim.
+
+* Round 15 development: original historical layout and conjugate analytical-reference corrections accepted; derived-draw and W1 setup reviews separately preserved; source-prepared named-draw boundary and exact CFA oracle checks. No R runtime or release claim.
