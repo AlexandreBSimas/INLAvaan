@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "exact tested development fitting ABI",
+  "repository": "AlexandreBSimas/INLAvaanCore",
+  "commit": "ae12b73dfc5c6ed60527f17f87106e91011609b4",
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/fit_v1.h": "3224831e8fe39920b0809f3cdf4788cd801fb809",
+    "src/ivc_snapshot/src/api/fit_v1.cpp": "e1ec692977187a2df30800a64b68b1559ec864c9",
+    "src/ivc_snapshot/src/sem/gaussian_path.hpp": "78fb6f918e3d6bf70b3d4e3ad7ca380dd3cd4fdf",
+    "src/ivc_snapshot/src/inference/score_fit.hpp": "cc43f3ca80c5bef98985441208068653036f9744",
+    "src/ivc_snapshot/include/inlavaan/research/dense_newton.hpp": "f10fcc9d98c6c52fb91bbf2e5a7bceedb39b93f5"
+  }
+}

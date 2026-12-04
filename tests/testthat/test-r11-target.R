@@ -54,6 +54,9 @@ test_that("ordinary R path target matches the CORE fixture and opt-in native ini
   o <- get_inlavaan_internal(on)
   expect_identical(o$engine$native_path$native_path_fits,1L)
   expect_true(o$engine$native_path$native_curvature)
+  expect_identical(o$engine$native_path$fit_abi,1L)
+  expect_identical(o$engine$native_path$parameter_ids,1:3)
+  expect_true(o$engine$native_path$R_precision_reconstruction)
   expect_false(o$engine$native_path$native_optimizer_replaced)
   expect_true(o$engine$native_path$R_objective_gradient)
   expect_lt(abs(o$engine$native_path$log_joint-(-34.306543037004353)),1e-10)
@@ -124,9 +127,9 @@ test_that("native path refusal is explicit and unsupported CFA retains R route",
   # A malformed/cyclic descriptor cannot publish scientific arrays.
   X<-as.matrix(r11_path_fixture())
   a<-.Call(ivc_snapshot_path,X,colnames(X),c(1.2,.7,1.5),
-           c(0L,1L,2L),c(1L,2L,0L),rep(0,3),rep(1,3))
+           c(0L,1L,2L),c(1L,2L,0L),rep(0,3),rep(1,3),1e8)
   expect_true(a$status!=0L)
-  expect_null(a$mode);expect_null(a$neg_hessian);expect_null(a$cov)
+  expect_null(a$mode);expect_null(a$cov);expect_null(a$ids)
 })
 
 test_that("finite-grid metrics integrate a normalized uniform density and record external draws", {

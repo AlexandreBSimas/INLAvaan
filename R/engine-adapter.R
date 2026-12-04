@@ -545,6 +545,13 @@ engine_path_warmstart <- function(pt,lm,ld,ss,opts,cov_as_cor,add_priors,start,
     return(fallback(conditionMessage(desc)))
   if (ncol(desc$X)>32L || length(desc$names)>64L || nrow(desc$X)>100000L)
     return(fallback("native path size unsupported"))
+  # Public ABI supports printable ASCII variable names only. Do not change the model to fit it.
+  if (any(!grepl("^[ -~]{1,128}$",desc$vars,useBytes=TRUE) | grepl("~",desc$vars,fixed=TRUE)))
+    return(fallback("native fitting ABI name unsupported"))
+  budget <- getOption("inlavaan.native_path.max_work",1e8)
+  if (!is.numeric(budget) || length(budget)!=1L || !is.finite(budget) ||
+      budget<1 || budget>1e8 || budget!=floor(budget))
+    cli_abort("Invalid native path work budget.",class="inlavaan_native_path_error")
   if (!identical(names(init),desc$names))
     cli_abort("Native path parameter IDs do not match R initialization.",
       class="inlavaan_native_path_error")
@@ -552,13 +559,21 @@ engine_path_warmstart <- function(pt,lm,ld,ss,opts,cov_as_cor,add_priors,start,
   storage.mode(desc$X) <- "double"
   native <- .Call(ivc_snapshot_path,desc$X,as.character(desc$vars),
     as.numeric(desc$variance),as.integer(desc$parent),as.integer(desc$child),
-    as.numeric(desc$prior_mean),as.numeric(desc$prior_sd))
+    as.numeric(desc$prior_mean),as.numeric(desc$prior_sd),as.numeric(budget))
   secs <- elapsed()-before
-  if (native$status!=0L)
-    cli_abort("Native path fit failed (status {native$status}).",
-      class="inlavaan_native_path_error")
+  if (native$status!=0L) {
+    cls <- if (native$status==7L) "inlavaan_native_path_cancelled" else
+      if (native$status==6L) "inlavaan_native_path_resource" else "inlavaan_native_path_error"
+    cli_abort("Native fitting ABI failed (status {native$status}).",
+      class=c(cls,"inlavaan_native_path_error"))
+  }
+  if (!identical(native$abi,1L) || !identical(native$algorithm,1L) ||
+      !identical(native$ids,seq_along(desc$names)))
+    cli_abort("Native fitting ABI parameter identity mismatch.",class="inlavaan_native_path_error")
   m <- stats::setNames(native$mode,desc$names)
-  H <- native$neg_hessian
+  # Public ABI returns covariance, not Hessian. Reconstruct precision in R.
+  H <- tryCatch(chol2inv(chol(native$cov)),error=function(e)
+    cli_abort("Native covariance cannot be inverted.",class="inlavaan_native_path_error",parent=e))
   stat <- native$stats
   if (!all(is.finite(c(m,H,stat))) || any(diag(H)<=0))
     cli_abort("Invalid native path result.",class="inlavaan_native_path_error")
@@ -575,7 +590,10 @@ engine_path_warmstart <- function(pt,lm,ld,ss,opts,cov_as_cor,add_priors,start,
        route=list(scope="normalized Gaussian path",native_path_fits=1L,
           native_curvature=TRUE,native_optimizer_replaced=FALSE,
           R_objective_gradient=TRUE,R_VB_marginals_sampling=TRUE,
-          source_commit="718c84a44dd23473bf6e47957e8208a763c9d163",
+          source_commit="ae12b73dfc5c6ed60527f17f87106e91011609b4",
+          fit_abi=native$abi,algorithm=native$algorithm,parameter_ids=native$ids,
+          covariance_source="CORE fit_v1",precision_reconstruction="R chol2inv",
+          R_precision_reconstruction=TRUE,max_work=budget,
           seconds=secs,work=native$work,log_joint=stat[1L],
           log_evidence=stat[2L],stationarity=stat[3L],raw_score=stat[4L],
           R_value_gap=value_gap,R_scaled_gradient_gap=gradient_gap))
