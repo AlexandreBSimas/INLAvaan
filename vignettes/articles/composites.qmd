@@ -12,8 +12,15 @@ knitr:
     collapse: true
     comment: '#>'
 bibliography: ../refs.bib
+csl: ../apa.csl
 toc: true
 ---
+
+```{r}
+#| label: common
+#| include: false
+source("../_common.R")
+```
 
 ```{r}
 #| label: setup

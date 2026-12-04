@@ -91,3 +91,9 @@ lapply_progress <- function(n, FUN, running, done) {
   progress_done(p, done, elapsed() - start)
   out
 }
+
+# A count of draws in a progress line, highlighted, with commas between the
+# thousands (1,000 and 1,000,000) and never in scientific notation
+hl_count <- function(n) {
+  hl(format(n, big.mark = ",", scientific = FALSE, trim = TRUE))
+}

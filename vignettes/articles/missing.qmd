@@ -11,6 +11,12 @@ knitr:
     comment: '#>'
 ---
 
+```{r}
+#| label: common
+#| include: false
+source("../_common.R")
+```
+
 `{INLAvaan}` handles missing data in one of two ways: listwise deletion (default, i.e. uses all complete cases) or Full Information Maximum Likelihood (FIML; `missing = "ML"`).
 
 ## Simulate Data

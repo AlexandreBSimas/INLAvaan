@@ -12,6 +12,12 @@ knitr:
 ---
 
 ```{r}
+#| label: common
+#| include: false
+source("../_common.R")
+```
+
+```{r}
 library(INLAvaan)
 
 # The industrialization and Political Democracy Example from Bollen (1989), page

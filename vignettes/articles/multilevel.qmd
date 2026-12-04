@@ -10,7 +10,14 @@ knitr:
     collapse: true
     comment: '#>'
 bibliography: ../refs.bib
+csl: ../apa.csl
 ---
+
+```{r}
+#| label: common
+#| include: false
+source("../_common.R")
+```
 
 Standard SEM assumes that all observations are independent. 
 However, data often have a nested structure (e.g., patients within hospitals, employees within companies, or students within schools). 

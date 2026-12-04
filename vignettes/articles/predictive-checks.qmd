@@ -18,6 +18,12 @@ toc: true
 ---
 
 ```{r}
+#| label: common
+#| include: false
+source("../_common.R")
+```
+
+```{r}
 #| label: setup
 #| include: false
 library(INLAvaan)

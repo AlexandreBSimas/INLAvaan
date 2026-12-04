@@ -12,8 +12,18 @@
   - the effective number of parameters of the DIC, `pD`, is negative.
 
   See `?diagnostics` for details.
+* New argument `marginal_laplace_fallback`. With `TRUE`, the parameters whose
+  ridge bend is above 0.25 are rescanned with `marginal_scan = "laplace"`, and
+  the others keep the default scan. On the Holzinger and Swineford
+  three-factor CFA it rescans 6 of 21 parameters, whose posterior SDs grow by
+  5% to 12%. The warning on a large ridge bend now suggests it too.
 
 ## Improvements
+
+* The arguments of `inlavaan()`, `acfa()`, `asem()` and `agrowth()` are
+  reordered. The three `marginal_*` arguments come together, `silent` follows
+  `verbose`, and the deprecated arguments come last, just before `...`. A call
+  that names its arguments is unaffected.
 
 * `predict()` on two-level fits is faster (#38). The parts of each cluster
   that depend only on the data are now prepared once for all draws. A draw
@@ -24,6 +34,9 @@
   describes each check in plain terms and gives a next step for each. Errors
   no longer name internal functions, and the header of `summary()` no longer
   says that the fit "ended normally" when the diagnostics flagged issues.
+* The progress line of `predict()` now reads like those of a fit, such as
+  "Obtained 100 draws of the latent variables" instead of "Sampled latent
+  variables at 100 draws".
 * A misspelt argument, such as `std.lvv = TRUE`, now stops with "Did you mean
   `std.lv`?" instead of lavaan's less helpful error.
 * The note on random slopes integrated by quadrature is now a message, not a
@@ -34,6 +47,8 @@
   example "Applied VB mean correction; max |δ| = 0.33σ", "Summarised 1000
   draws from the posterior" and "Computed posterior fit measures: PPP, DIC."
   The engine is synced to inlavanilla v26.12.04 for the lines of its stages.
+  When the one-step check of the VB correction fails, the reason is on a
+  line of its own under the stage line.
   Every progress line is printed the same way: bold text, numbers in amber
   and the time in grey, written where cli writes its messages (stdout in an
   interactive session, stderr otherwise), and silenced by
