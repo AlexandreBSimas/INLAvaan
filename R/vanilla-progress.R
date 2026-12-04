@@ -117,18 +117,35 @@ progress_close <- function(p) {
 }
 
 # End a stage with a tick (or a yellow ! when `ok` is FALSE), `text`, and the
-# time it took.
+# time it took. The text is padded to progress_text_width() columns, so that
+# the times of the lines of a fit start in one column. The lines print one at
+# a time, so the width cannot come from the lines themselves: 44 columns hold
+# the stage lines of the engine and of INLAvaan with the numbers of any usual
+# fit, 50 in ASCII, where the VB line reads "|shift|" and " SD". A longer
+# text, such as a line with a warning, is followed by one space and its time.
+# In a console too narrow for the padding and a time there is no padding.
+progress_text_width <- function() {
+  if (cli::is_utf8_output()) 44L else 50L
+}
+
 progress_done <- function(p, text, secs, ok = TRUE) {
   if (!p$show) {
     return(invisible(p))
   }
   progress_close(p)
+  time <- paste0("[", format_time(secs), "]")
+  pad <- 1L
+  width <- progress_text_width()
+  room <- width - cli::ansi_nchar(text, type = "width")
+  if (room > 0L && out_width() >= 3L + width + nchar(time)) {
+    pad <- pad + room
+  }
   emit(paste0(
     if (ok) col_ok(cli::symbol$tick) else col_warn("!"),
     " ",
     col_role("stage", text),
-    " ",
-    col_muted(paste0("[", format_time(secs), "]"))
+    strrep(" ", pad),
+    col_muted(time)
   ))
   invisible(p)
 }
