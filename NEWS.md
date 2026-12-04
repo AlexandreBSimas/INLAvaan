@@ -1214,3 +1214,5 @@
 * Round 11 (development only): independent nonbinary milestones; opt-in Gaussian path initialization/curvature and bounded historical APIs. R regression tests prepared, no R runtime or CRAN acceptance. Default route and binary refusal unchanged.
 
 * Round 12 development: R11 scoped Linux behavioral gate accepted (127 assertions; reporting recovery separate). Shared fit_v1 ABI migration, R-only normalized DAG extensions and optional joint diagnostics; new tests prepared, not executed. Default R and binary refusal unchanged; no CRAN/release claim.
+
+* Round 13 development: original architecture verified; R12 host candidate frozen; exact measurement prior/likelihood contract and independent arithmetic; bounded R-only CFA evidence and standardised/derived diagnostics, unexecuted R tests. Python initial scoped evidence recorded, no speedup/release claim. Vendored engine unchanged.

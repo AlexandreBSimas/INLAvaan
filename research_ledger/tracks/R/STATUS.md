@@ -31,3 +31,7 @@ Executable source 71b6bd8974586a92bd75da6748f32ad0e173b353. See R11-R-return.md.
 | F Complete binary posterior accuracy | REVIEW; balanced/structural unresolved, rare PASS_PILOT |
 
 A–D independent of F. Separate H/U/N and R9 returns. Nonbinary release preparation only, no release/merge authorization.
+
+# R13 status
+
+A current-upstream nonbinary: source verified; R11 bounded behavior closed; full parity OPEN. B independent native nonbinary: PATH public accepted, internal measurement pilot accepted bounded; public CFA and general inference OPEN. C R: R12 source accepted scoped, host both mode authorized/pending, R13 new utility/fixture source unexecuted. D PYTHON: bounded initial install and fit accepted, wider functionality/portability open. E partial binary: recovered exact historical adapter and finite-rule numerical diagnostics. F complete posterior: REVIEW; balanced/structural unresolved, rare PASS_PILOT. A-D independent of F. No duplicate local work. H/U/N separate. Original architecture retrieval closed; full release checks and private reference validation outstanding.

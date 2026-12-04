@@ -13,3 +13,7 @@ Three historical APIs exported with bounded support; general covariance normaliz
 # R12 update
 
 R11 targeted scope accepted; R12 new source and APIs pending behavioral execution. General standardized/reference target mapping, covariance prior normalization, broader MCMC, general native inference and full U parity, portability/check and complete showcase gates open. R9 original host returns separate. A–D independent of F.
+
+# R13 update
+
+Original architecture retrieval CLOSED. R12 host pending, R13 new source tests not executed. Exact U/H/CORE CFA mathematical contract and reference fixture prepared; public CFA integration open. General GCP restoration, covariance normalizers, standardized/defined joint semantics, full U native parity, portability and lean test-suite release audit, R9 returns and complete benchmarks/HTML remain OPEN. Preserve binary REVIEW independent of A-D.
