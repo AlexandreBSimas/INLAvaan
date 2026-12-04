@@ -211,3 +211,5 @@
 - R8: frozen binary Stein diagnostics remain REVIEW; opt-in saturated-means curvature component and historical sampling/core resolution candidates prepared, host validation pending. No production merge.
 
 - R8 actual Linux opt-in curvature fits and strict changed-candidate package check passed. Historical initializer repair and remaining comparison harness pending; actual nonstrict showcase HTML rendered without missing v56 evidence.
+
+- R8 repair1: remaining bounded inference-stage checks passed; historical original NOTE issues resolved, single new test error repaired pending strict check.
