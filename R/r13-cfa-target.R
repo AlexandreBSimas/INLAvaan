@@ -80,6 +80,8 @@ r13_cfa_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported,
     }
   }
   moments<-function(x) {
+    if(length(x)!=length(fr)||any(!is.finite(x)))
+      cli_abort("Invalid scientific CFA parameter vector.",class="inlavaan_target_numerical_error")
     val<-pt$parstart
     val[fr]<-x
     # x is already mapped to covariance/variance/identity coordinates.
@@ -93,7 +95,9 @@ r13_cfa_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported,
     if(any(!is.finite(c(A,vv,P)))||any(vv<=0)||any(fv<=0)||
        (q==2L&&abs(P[1,2])>=sqrt(fv[1])*sqrt(fv[2])))
       cli_abort("Unresolved scientific CFA covariance.",class="inlavaan_target_numerical_error")
-    list(A=A,P=P,v=vv,C=A%*%P%*%t(A)+diag(vv,p,p),val=val)
+    C<-A%*%P%*%t(A)+diag(vv,p,p)
+    if(any(!is.finite(C)))cli_abort("Nonfinite CFA implied covariance.",class="inlavaan_target_numerical_error")
+    list(A=A,P=P,v=vv,C=C,val=val)
   }
   observed_ll<-function(x) {
     S<-moments(x)$C

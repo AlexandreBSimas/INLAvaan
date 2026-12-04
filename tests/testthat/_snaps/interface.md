@@ -119,7 +119,7 @@
       asem(model, data = NULL, dp = priors_for(), test = "standard", vb_correction = c("onestep", "full", "none"), n_qmc = NULL, vb_method = NULL, marginal_method = c("skewnorm", "gaussian"), marginal_correction = NULL, nsamp = 1000, samp_copula = NULL, samp_norta = NULL, cov_as_cor = FALSE, sn_fit_ngrid = NULL, sn_fit_logthresh = NULL, sn_fit_temp = NULL, sn_fit_sample = TRUE, control = list(), verbose = FALSE, debug = NULL, add_priors = NULL, optim_method = NULL, numerical_grad = NULL, hessian_method = NULL, cores = NULL, ppp_method = c("onestep", "em"), ppp_nsamp = 250L, marginal_scan = c("linear", "exact", "laplace", "plain"), silent = FALSE, wiggle = NULL, wiggle.sd = 0.1, ...)
       bfit_indices(object, baseline.model = NULL, rescale = c("devM", "MCMC"), nsamp = NULL, samp_copula = NULL)
       compare(x, y, ..., fit.measures = NULL, loo = FALSE)
-      compare_mcmc(fit_blavaan, ..., params = NULL, show_error = TRUE, truth = NULL, use_ggplot = TRUE, parameterization = c("auto", "raw", "standardized"), nrow = NULL, ncol = NULL, joint_nsamp = 0L, joint_seed = NULL)
+      compare_mcmc(fit_blavaan, ..., params = NULL, show_error = TRUE, truth = NULL, use_ggplot = TRUE, parameterization = c("auto", "raw", "standardized"), nrow = NULL, ncol = NULL, joint_nsamp = 0L, joint_seed = NULL, reference_scale = NULL)
       dbeta_box(x, shape1, shape2, a, b, log = FALSE)
       diagnostics(object, ...)
       dsnorm(x, xi, omega, alpha, logC = 0, log = FALSE)

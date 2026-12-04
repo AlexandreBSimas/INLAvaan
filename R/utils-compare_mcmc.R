@@ -59,7 +59,8 @@ compare_mcmc <- function(
   nrow = NULL,
   ncol = NULL,
   joint_nsamp = 0L,
-  joint_seed = NULL
+  joint_seed = NULL,
+  reference_scale = NULL
 ) {
   parameterization <- match.arg(parameterization)
   if (!is.numeric(joint_nsamp)||length(joint_nsamp)!=1L||!is.finite(joint_nsamp)||
@@ -69,7 +70,10 @@ compare_mcmc <- function(
       !is.finite(joint_seed)||joint_seed<0||joint_seed!=floor(joint_seed)||joint_seed>.Machine$integer.max))
     cli_abort("Invalid joint_seed.")
   is_blav <- inherits(fit_blavaan, "blavaan")
-  if (identical(parameterization, "standardized") ||
+  std <- identical(parameterization,"standardized")
+  if ((std && (!identical(reference_scale,"std.all") || joint_nsamp<2L ||
+               !(is.matrix(fit_blavaan)||is.data.frame(fit_blavaan)))) ||
+      (!std && !is.null(reference_scale) && !identical(reference_scale,"raw")) ||
       (is_blav && identical(parameterization, "auto") &&
        length(fit_blavaan@Data@ordered) > 0L)) {
     cli_abort("Standardized posterior comparison is not yet reconciled with the current carrier.",
@@ -110,7 +114,7 @@ compare_mcmc <- function(
     cli_abort("Reference requires finite numeric draws with unique scientific names.")
   }
   reference_metadata <- list(kind = reference_kind, chain_lengths = chain_lengths,
-    n_draws = nrow(draws), parameterization = "raw scientific",
+    n_draws = nrow(draws), parameterization = if(std) "std.all (explicit external draws)" else "raw scientific",
     target_equivalence_verified = FALSE,
     joint_dependence_status = "not evaluated by marginal grids",
     reference_diagnostics = if (inherits(fit_blavaan, "inlavaan_mcmc"))
@@ -134,7 +138,37 @@ compare_mcmc <- function(
   if (anyDuplicated(nm)) cli_abort("Comparison method names must be unique.")
   names(fit_inlavaan_list) <- nm
   joint_fits <- if(joint_nsamp>0L) fit_inlavaan_list else NULL
-  fit_inlavaan_list <- lapply(fit_inlavaan_list, function(fit) {
+  # Reuse one draw matrix for standardised densities and joint dependence.
+  if(joint_nsamp>0L && !is.null(joint_seed)) {
+    had<-exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+    if(had) old<-get(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+    on.exit(if(had) assign(".Random.seed",old,envir=.GlobalEnv) else
+      if(exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)) rm(".Random.seed",envir=.GlobalEnv),add=TRUE)
+    set.seed(joint_seed)
+  }
+  joint_draws<-if(joint_nsamp>0L)lapply(joint_fits,function(fit){
+    int<-if(inherits(fit,"inlavaan_internal"))fit else get_inlavaan_internal(fit)
+    int<-check_fit_layout(int,"compare_mcmc")
+    if(isTRUE(int$cov_as_cor))cli_abort("Covariance-as-correlation fit needs explicit scale reconciliation.")
+    if(as.double(joint_nsamp)*length(int$theta_star)>1e6)
+      cli_abort("Joint diagnostic draw storage limit exceeded.")
+    a<-sampling(fit,type="lavaan",nsamp=as.integer(joint_nsamp))
+    if(std)r13_cfa_standardized(int,a) else a
+  }) else NULL
+  if(std) {
+    reference_metadata$constant_parameters<-lapply(joint_draws,attr,"constant_parameters")
+    reference_metadata$approximation_density<-"KDE of same standardised scientific joint draws; descriptive"
+    fit_inlavaan_list<-lapply(joint_draws,function(a){
+      z<-lapply(seq_len(ncol(a)),function(j){
+        x<-a[,j]
+        if(is_constant(x))return(NULL)
+        s<-stats::density(x)
+        data.frame(x=s$x,y=s$y)
+      })
+      names(z)<-colnames(a)
+      z
+    })
+  } else fit_inlavaan_list <- lapply(fit_inlavaan_list, function(fit) {
     if (inherits(fit, "INLAvaan")) {
       int <- check_fit_layout(get_inlavaan_internal(fit), "compare_mcmc")
       if (isTRUE(int$cov_as_cor)) cli_abort("Covariance-as-correlation fit needs explicit scale reconciliation.")
@@ -236,20 +270,8 @@ compare_mcmc <- function(
   if(anyDuplicated(parnames)||!length(parnames)) cli_abort("Select distinct scientific parameters.")
   joint_metrics <- NULL
   if(joint_nsamp>0L) {
-    if(!is.null(joint_seed)) {
-      had<-exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
-      if(had) old<-get(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
-      on.exit(if(had) assign(".Random.seed",old,envir=.GlobalEnv) else
-        if(exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)) rm(".Random.seed",envir=.GlobalEnv),add=TRUE)
-      set.seed(joint_seed)
-    }
-    joint_metrics<-lapply(joint_fits,function(fit){
-      int<-if(inherits(fit,"inlavaan_internal"))fit else get_inlavaan_internal(fit)
-      if(as.double(joint_nsamp)*length(int$theta_star)>1e6)
-        cli_abort("Joint diagnostic draw storage limit exceeded.")
-      a<-sampling(fit,type="lavaan",nsamp=as.integer(joint_nsamp))
-      r12_joint_comparison(draws[,parnames,drop=FALSE],a)
-    })
+    joint_metrics<-lapply(joint_draws,function(a)
+      r12_joint_comparison(draws[,parnames,drop=FALSE],a))
     reference_metadata$joint_dependence_status <- "descriptive scientific-scale covariance/correlation; not certified"
     reference_metadata$joint_nsamp <- joint_nsamp
     reference_metadata$joint_seed <- joint_seed
