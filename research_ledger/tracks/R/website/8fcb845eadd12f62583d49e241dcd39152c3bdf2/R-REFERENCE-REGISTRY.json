@@ -5,7 +5,7 @@
   "engine_lock": "fff59840ee530f7fbe805af2bde443df8202e585",
   "historical_registry_commit": "b3e0c3f25212f2317fd309def14ba05f94a953ef",
   "historical_registry_blob": "1b5eac69348acc547c476847a113be3412c98810",
-  "scope": "Rolling exact source manifest; all current QMD and README.Rmd fenced blocks and candidate outputs audited, changed Rd/demos/assets pending. No numerical PASS.",
+  "scope": "Rolling exact source inventory: current QMD/README.Rmd fenced blocks, candidate inline/figure/table outputs, public Rd examples and demo scripts; exact supporting source identities. Final nested emitted output identities still require actual capture. No numerical PASS.",
   "sources": [
     {
       "path": "CITATION.cff",
@@ -41,7 +41,7 @@
       "bytes": 65487,
       "old_blob": "91b5a79ff90afe57cd75a05b6ec634ba341ca373",
       "central_blob": "8ccc8250977ed655cde23f9d5cb23c4ef8e554f9",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "README.Rmd",
@@ -50,7 +50,7 @@
       "bytes": 7334,
       "old_blob": "fef4f2ae49c6f8146f49117491aec101ab7e43ac",
       "central_blob": "fef4f2ae49c6f8146f49117491aec101ab7e43ac",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "README.md",
@@ -59,7 +59,7 @@
       "bytes": 12967,
       "old_blob": "c165301a017e0bfb5c52181c21f4877c3bc298af",
       "central_blob": "8c24765e99b68cf38e8d22fc1f88cdb642b40b4d",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "_pkgdown.yml",
@@ -77,7 +77,7 @@
       "bytes": 165,
       "old_blob": null,
       "central_blob": "4dd3be9e4d7f2b19ed35104472bf4b18d6731784",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "demo/acfa.R",
@@ -86,7 +86,7 @@
       "bytes": 203,
       "old_blob": null,
       "central_blob": "a6877dc25965a2783b81496c9af41c4e3683e47d",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "demo/asem.R",
@@ -95,7 +95,7 @@
       "bytes": 433,
       "old_blob": null,
       "central_blob": "ae1f160df20ba2e406bb3e9f7dfcb4bf75360729",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "demo/twolevel.R",
@@ -104,7 +104,7 @@
       "bytes": 335,
       "old_blob": null,
       "central_blob": "5f5969586c43c0650e34c0fc218821c6d28ea428",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "inst/CITATION",
@@ -230,7 +230,7 @@
       "bytes": 1047,
       "old_blob": "e6289592f1417fd9a30536478010d618e95fde85",
       "central_blob": "245ca4fe26688e452cc0e5924fbd28a8fb96d4cc",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "man/INLAvaan-class.Rd",
@@ -257,7 +257,7 @@
       "bytes": 19643,
       "old_blob": "dacb99eecb77c9951caf60867d01f27cad19fd36",
       "central_blob": "6ca032b9523cafdb4c2d6204f8d7a4b9a617750d",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "man/agrowth.Rd",
@@ -266,7 +266,7 @@
       "bytes": 19614,
       "old_blob": "887543aaf2c6469159f3c2ab73b015f94cebcb12",
       "central_blob": "cf66b6c8e8b9d4a92a878ae051e955f00db2f918",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "man/as_fun_string.Rd",
@@ -284,7 +284,7 @@
       "bytes": 19797,
       "old_blob": "4120e45ceb6eb9204cb2251bf97965e566f36b1e",
       "central_blob": "e23851bcbce75f52c656982f711485ece953aa69",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "man/bfit_indices.Rd",
@@ -347,7 +347,7 @@
       "bytes": 542346,
       "old_blob": "880650b9971c66d1154384c2edd4dbb0248c5c01",
       "central_blob": "dd21a232fae69464bf9d80536ae11a528b48ccf4",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "man/figures/lifecycle-deprecated.svg",
@@ -419,7 +419,7 @@
       "bytes": 31574,
       "old_blob": "e9ee68b009c9d2914151cea1f58d99df7d9a6d3e",
       "central_blob": "701933f39288743bb908f6380d615653bde7cd66",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "man/inlavaan_control.Rd",
@@ -581,7 +581,7 @@
       "bytes": 4278,
       "old_blob": null,
       "central_blob": "f37bca143ed53267d24352d9808dfe513ecac587",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "vignettes/INLAvaan.qmd",
@@ -599,7 +599,7 @@
       "bytes": 1073,
       "old_blob": null,
       "central_blob": "0ed3efe44c3da49375332026662748aca766c10e",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/apa.csl",
@@ -608,7 +608,7 @@
       "bytes": 85817,
       "old_blob": null,
       "central_blob": "5ff432dbbe840d3a7ac196fb6f2c3ad9db3532fb",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     },
     {
       "path": "vignettes/articles/cfa.qmd",
@@ -617,7 +617,7 @@
       "bytes": 458,
       "old_blob": "9eca8543dd439d5063b9681755cb6001bfb68af6",
       "central_blob": "ff1a6e93e7db2075dd958bcb8fe851ebee341959",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/articles/composites.qmd",
@@ -635,7 +635,7 @@
       "bytes": 1281,
       "old_blob": "555acea52659681c4b8b3f05d643b90c8f278fc7",
       "central_blob": "296d92a059cdedb4c823a13fcfb39f05e0c22528",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/articles/fit-indices.qmd",
@@ -734,7 +734,7 @@
       "bytes": 56927,
       "old_blob": null,
       "central_blob": "31b52d679750633b26f4c742a12230b0aea65d11",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/figures/sem-kidney.tex",
@@ -743,7 +743,7 @@
       "bytes": 2898,
       "old_blob": null,
       "central_blob": "a1ff6d94da0f4a6dff9783438af1f4e7ce561971",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/mediation.qmd",
@@ -752,7 +752,7 @@
       "bytes": 6210,
       "old_blob": "9f332596c6b7fbe22e4aaf60c06956861fc40fa1",
       "central_blob": "16c24df620b8e2312b77e2e859090291efa31378",
-      "status": "CHANGED_REAUDIT"
+      "status": "REVIEWED_SOURCE_BLOCKS"
     },
     {
       "path": "vignettes/refs.bib",
@@ -761,7 +761,7 @@
       "bytes": 21545,
       "old_blob": "b68d06e7ae5ad053c810f8a0a91fc3d42b5c3487",
       "central_blob": "37a4b58f23d5d2e5dc85f0ad11e0b6c0e6098774",
-      "status": "CHANGED_REAUDIT"
+      "status": "SUPPORTING_SOURCE_BLOB_RECORDED"
     }
   ],
   "entries": [
@@ -9249,6 +9249,196 @@
       "dataset_identity": [
         "PoliticalDemocracy"
       ]
+    },
+    {
+      "id": "WEB-demo-acfa-R-public_demo-1",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-acfa-R-public_demo-1",
+      "source_path": "demo/acfa.R",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "a6877dc25965a2783b81496c9af41c4e3683e47d",
+      "line_start": 1,
+      "line_end": 8,
+      "kind": "public_demo",
+      "label": null,
+      "original_code": "# The famous Holzinger and Swineford (1939) example\nhs_mod <- \"\n  visual  =~ x1 + x2 + x3\n  textual =~ x4 + x5 + x6\n  speed   =~ x7 + x8 + x9\n\"\nfit <- acfa(hs_mod, data = lavaan::HolzingerSwineford1939)\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW"
+    },
+    {
+      "id": "WEB-demo-asem-R-public_demo-1",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-asem-R-public_demo-1",
+      "source_path": "demo/asem.R",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "ae1f160df20ba2e406bb3e9f7dfcb4bf75360729",
+      "line_start": 1,
+      "line_end": 21,
+      "kind": "public_demo",
+      "label": null,
+      "original_code": "# The industrialization and Political Democracy Example from Bollen (1989), page\n# 332\nmod <- \"\n  # Latent variable definitions\n     ind60 =~ x1 + x2 + x3\n     dem60 =~ y1 + y2 + y3 + y4\n     dem65 =~ y5 + y6 + y7 + y8\n\n  # (Latent) regressions\n    dem60 ~ ind60\n    dem65 ~ ind60 + dem60\n\n  # Residual correlations\n    y1 ~~ y5\n    y2 ~~ y4 + y6\n    y3 ~~ y7\n    y4 ~~ y8\n    y6 ~~ y8\n\"\nfit <- asem(mod, lavaan::PoliticalDemocracy)\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW"
+    },
+    {
+      "id": "WEB-demo-twolevel-R-public_demo-1",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-twolevel-R-public_demo-1",
+      "source_path": "demo/twolevel.R",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "5f5969586c43c0650e34c0fc218821c6d28ea428",
+      "line_start": 1,
+      "line_end": 13,
+      "kind": "public_demo",
+      "label": null,
+      "original_code": "# lavaan's Demo.twolevel data set: 2500 observations clustered within 200\n# groups, with separate within- and between-level measurement/structural\n# models\nmod <- \"\n  level: 1\n    fw =~ y1 + y2 + y3\n    fw ~ x1 + x2 + x3\n  level: 2\n    fb =~ y1 + y2 + y3\n    fb ~ w1 + w2\n\"\nfit <- asem(mod, lavaan::Demo.twolevel, cluster = \"cluster\")\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW"
+    },
+    {
+      "id": "WEB-man-acfa-Rd-reference_examples-316",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-acfa-Rd-reference_examples-316",
+      "source_path": "man/acfa.Rd",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "6ca032b9523cafdb4c2d6204f8d7a4b9a617750d",
+      "line_start": 316,
+      "line_end": 333,
+      "kind": "reference_examples",
+      "label": null,
+      "original_code": "\\examples{\n# The famous Holzinger and Swineford (1939) example\nHS.model <- \"\n  visual  =~ x1 + x2 + x3\n  textual =~ x4 + x5 + x6\n  speed   =~ x7 + x8 + x9\n\"\nutils::data(\"HolzingerSwineford1939\", package = \"lavaan\")\n\n# Fit a CFA model with standardised latent variables\nfit <- acfa(HS.model, data = HolzingerSwineford1939, std.lv = TRUE, nsamp = 100)\nsummary(fit)\n}\n\\seealso{\nTypically, users will interact with the specific latent variable\nmodel functions instead, including \\code{\\link[=acfa]{acfa()}}, \\code{\\link[=asem]{asem()}}, and \\code{\\link[=agrowth]{agrowth()}}.\n}\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW",
+      "required_core": [
+        "method-specific contract; resolve exact R defaults"
+      ],
+      "required_python": [
+        "public syntax/API",
+        "scientific parameter mapping",
+        "output parity"
+      ]
+    },
+    {
+      "id": "WEB-man-agrowth-Rd-reference_examples-314",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-agrowth-Rd-reference_examples-314",
+      "source_path": "man/agrowth.Rd",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "cf66b6c8e8b9d4a92a878ae051e955f00db2f918",
+      "line_start": 314,
+      "line_end": 341,
+      "kind": "reference_examples",
+      "label": null,
+      "original_code": "\\examples{\n# Linear growth model with a time-varying covariate\nmod <- \"\n  # Intercept and slope with fixed coefficients\n    i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4\n    s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4\n\n  # (Latent) regressions\n    i ~ x1 + x2\n    s ~ x1 + x2\n\n  # Time-varying covariates\n    t1 ~ c1\n    t2 ~ c2\n    t3 ~ c3\n    t4 ~ c4\n\"\nutils::data(\"Demo.growth\", package = \"lavaan\")\nstr(Demo.growth)\n\nfit <- agrowth(mod, data = Demo.growth, nsamp = 100)\nsummary(fit)\n}\n\\seealso{\nTypically, users will interact with the specific latent variable\nmodel functions instead, including \\code{\\link[=acfa]{acfa()}}, \\code{\\link[=asem]{asem()}}, and \\code{\\link[=agrowth]{agrowth()}}.\n}\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW",
+      "required_core": [
+        "method-specific contract; resolve exact R defaults"
+      ],
+      "required_python": [
+        "public syntax/API",
+        "scientific parameter mapping",
+        "output parity"
+      ]
+    },
+    {
+      "id": "WEB-man-asem-Rd-reference_examples-316",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-asem-Rd-reference_examples-316",
+      "source_path": "man/asem.Rd",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "e23851bcbce75f52c656982f711485ece953aa69",
+      "line_start": 316,
+      "line_end": 345,
+      "kind": "reference_examples",
+      "label": null,
+      "original_code": "\\examples{\n# The industrialization and Political Democracy Example from Bollen (1989), page\n# 332\nmodel <- \"\n  # Latent variable definitions\n     ind60 =~ x1 + x2 + x3\n     dem60 =~ y1 + a*y2 + b*y3 + c*y4\n     dem65 =~ y5 + a*y6 + b*y7 + c*y8\n\n  # (Latent) regressions\n    dem60 ~ ind60\n    dem65 ~ ind60 + dem60\n\n  # Residual correlations\n    y1 ~~ y5\n    y2 ~~ y4 + y6\n    y3 ~~ y7\n    y4 ~~ y8\n    y6 ~~ y8\n\"\nutils::data(\"PoliticalDemocracy\", package = \"lavaan\")\n\nfit <- asem(model, PoliticalDemocracy, test = \"none\")\nsummary(fit)\n}\n\\seealso{\nTypically, users will interact with the specific latent variable\nmodel functions instead, including \\code{\\link[=acfa]{acfa()}}, \\code{\\link[=asem]{asem()}}, and \\code{\\link[=agrowth]{agrowth()}}.\n}\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW",
+      "required_core": [
+        "method-specific contract; resolve exact R defaults"
+      ],
+      "required_python": [
+        "public syntax/API",
+        "scientific parameter mapping",
+        "output parity"
+      ]
+    },
+    {
+      "id": "WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0",
+      "source_path": "man/figures/README-fig-compare-poldem-1.png",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "1806142fb3876f6c67ee0d58f7185ef70fbe6d48",
+      "line_start": 0,
+      "line_end": 0,
+      "kind": "published_figure",
+      "label": null,
+      "original_code": "",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW",
+      "required_core": [
+        "method-specific contract; resolve exact R defaults"
+      ],
+      "required_python": [
+        "public syntax/API",
+        "scientific parameter mapping",
+        "output parity"
+      ]
+    },
+    {
+      "id": "WEB-man-inlavaan-Rd-reference_examples-511",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-inlavaan-Rd-reference_examples-511",
+      "source_path": "man/inlavaan.Rd",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "701933f39288743bb908f6380d615653bde7cd66",
+      "line_start": 511,
+      "line_end": 533,
+      "kind": "reference_examples",
+      "label": null,
+      "original_code": "\\examples{\n# The Holzinger and Swineford (1939) example\nHS.model <- \"\n  visual  =~ x1 + x2 + x3\n  textual =~ x4 + x5 + x6\n  speed   =~ x7 + x8 + x9\n\"\nutils::data(\"HolzingerSwineford1939\", package = \"lavaan\")\n\nfit <- inlavaan(\n  HS.model,\n  data = HolzingerSwineford1939,\n  auto.var = TRUE,\n  auto.fix.first = TRUE,\n  auto.cov.lv.x = TRUE\n)\nsummary(fit)\n}\n\\seealso{\nTypically, users will interact with the specific latent variable\nmodel functions instead, including \\code{\\link[=acfa]{acfa()}}, \\code{\\link[=asem]{asem()}}, and \\code{\\link[=agrowth]{agrowth()}}.\n}\n",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW",
+      "required_core": [
+        "method-specific contract; resolve exact R defaults"
+      ],
+      "required_python": [
+        "public syntax/API",
+        "scientific parameter mapping",
+        "output parity"
+      ]
+    },
+    {
+      "id": "WEB-vignettes-figures-sem-kidney-png-static_asset-0",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-figures-sem-kidney-png-static_asset-0",
+      "source_path": "vignettes/figures/sem-kidney.png",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "31b52d679750633b26f4c742a12230b0aea65d11",
+      "line_start": 0,
+      "line_end": 0,
+      "kind": "static_asset",
+      "label": null,
+      "original_code": "",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW"
+    },
+    {
+      "id": "WEB-vignettes-figures-sem-kidney-tex-static_asset-0",
+      "snapshot_key": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-figures-sem-kidney-tex-static_asset-0",
+      "source_path": "vignettes/figures/sem-kidney.tex",
+      "source_commit": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+      "source_blob": "a1ff6d94da0f4a6dff9783438af1f4e7ce561971",
+      "line_start": 0,
+      "line_end": 0,
+      "kind": "static_asset",
+      "label": null,
+      "original_code": "",
+      "reference_status": "NOT_RUN",
+      "scientific_validation": "NOT_RUN",
+      "redistribution": "REVIEW"
     }
   ],
   "mapping": [
@@ -9519,28 +9709,28 @@
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-man-acfa-Rd-reference_examples-306",
-      "current": null,
-      "relation": "unresolved_pending_source_block_audit"
+      "current": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-acfa-Rd-reference_examples-316",
+      "relation": "changed_source_asset_or_example; new target/review"
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-man-agrowth-Rd-reference_examples-304",
-      "current": null,
-      "relation": "unresolved_pending_source_block_audit"
+      "current": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-agrowth-Rd-reference_examples-314",
+      "relation": "changed_source_asset_or_example; new target/review"
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-man-asem-Rd-reference_examples-306",
-      "current": null,
-      "relation": "unresolved_pending_source_block_audit"
+      "current": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-asem-Rd-reference_examples-316",
+      "relation": "changed_source_asset_or_example; new target/review"
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0",
-      "current": null,
-      "relation": "unresolved_pending_source_block_audit"
+      "current": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0",
+      "relation": "same_code_new_source; revalidate"
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-man-inlavaan-Rd-reference_examples-501",
-      "current": null,
-      "relation": "unresolved_pending_source_block_audit"
+      "current": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-inlavaan-Rd-reference_examples-511",
+      "relation": "changed_source_asset_or_example; new target/review"
     },
     {
       "old": "bc4dad12291ed365c68eb87179b10eb858a93b1d::WEB-vignettes-INLAvaan-qmd-code_block-17",
@@ -10405,5 +10595,21 @@
       "source_blob": "e9e5073c6dfa0a4a12f72fe9dc01fc92ce3f3de4",
       "status": "HISTORICAL_PML_REFUSED_CURRENT"
     }
-  ]
+  ],
+  "source_count": 84,
+  "entry_count": 264,
+  "kind_counts": {
+    "support_script": 13,
+    "reference_examples": 34,
+    "code_block": 128,
+    "table_or_result_candidate": 51,
+    "figure_candidate": 10,
+    "display_block": 4,
+    "diagram_block": 2,
+    "inline_result_candidate": 15,
+    "static_figure_candidate": 1,
+    "public_demo": 3,
+    "published_figure": 1,
+    "static_asset": 2
+  }
 }
