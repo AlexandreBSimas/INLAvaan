@@ -6,7 +6,7 @@ LOCK='fff59840ee530f7fbe805af2bde443df8202e585'
 CAPTURES={'a7003881a9e98dd10c760067c21b1aee9febd2f3','8ebd30b7a25d75ecc7e7ac83f1082b7650e72b0f'}
 CASES={'cfa':'WEB-vignettes-articles-cfa-qmd-code_block-26','home':'WEB-README-Rmd-code_block-56','equality':'WEB-vignettes-articles-eqcon-qmd-code_block-20','mediation':'WEB-vignettes-mediation-qmd-code_block-119'}
 def digest(b):return hashlib.sha256(b).hexdigest()
-def table(b):return list(csv.reader(io.StringIO(b.decode('utf-8')),delimiter='\t'))
+def table(b):return list(csv.reader(io.StringIO(b.decode('utf-8')),delimiter='\t',escapechar='\\'))
 def main():
     p=argparse.ArgumentParser();p.add_argument('archive',type=pathlib.Path);p.add_argument('out',type=pathlib.Path);p.add_argument('--authorize-private',action='store_true');a=p.parse_args()
     if not a.authorize_private:p.error('private evidence handling approval required')
@@ -43,7 +43,7 @@ def main():
             expected=[row[0] for row in s[1:]]
             if not v or not q or v[0]!=expected or q[0]!=expected or len(v)!=len(q) or any(len(row)!=len(expected) for row in v+q):raise ValueError('portable table shape mismatch '+prefix)
             if any(x not in ('OK','NA','NaN','+Inf','-Inf') for row in q[1:] for x in row):raise ValueError('unknown value status '+prefix)
-        receipt={'original_archive_sha256':digest(a.archive.read_bytes()),'source':U,'engine':LOCK,'capture_source':source['capture_source'],'fits':fits,'portable_tables':len(schemas),'scientific_acceptance':False,'redistribution':'PRIVATE_ONLY; dataset rights unresolved','scope':'byte-preserving portable reference export; raw RDS retained in original'}
+        receipt={'original_archive_sha256':digest(a.archive.read_bytes()),'source':U,'engine':LOCK,'capture_source':source['capture_source'],'fits':fits,'portable_tables':len(schemas),'scientific_acceptance':False,'mediation_presentation_status':'REVIEW_MISSING_INTERVAL_COLUMNS','redistribution':'PRIVATE_ONLY; dataset rights unresolved','scope':'byte-preserving portable reference export; raw RDS retained in original'}
         a.out.mkdir();dst=a.out/'R15-W1-private-portable.zip';manifest=[]
         with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as out:
             for n in sorted(set(selected)):
