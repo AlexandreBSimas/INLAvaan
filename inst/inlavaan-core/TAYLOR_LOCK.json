@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "development-only Taylor snapshot",
+  "repository": "AlexandreBSimas/INLAvaanCore",
+  "commit": "c3f0776530b5c0f7dd5297315954e52152f5f75a",
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/research/taylor.hpp": "821519695f23899b97d16d239864aa0e8ea2d001",
+    "src/ivc_snapshot/include/inlavaan/research/taylor_batch.hpp": "7574e9bac8da964254e7d2d95ac90e3c2e0dea5b"
+  }
+}

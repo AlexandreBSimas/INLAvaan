@@ -8,6 +8,7 @@
 #include <R_ext/Utils.h>
 #include "inlavaan/core.h"
 #include "inlavaan/research/spd_inverse.hpp"
+#include "inlavaan/research/taylor_batch.hpp"
 #include <type_traits>
 static_assert(std::is_same<int,int32_t>::value,"R integer ABI mismatch");
 extern "C" SEXP ivc_snapshot_probe(SEXP B,SEXP t,SEXP pat,SEXP c,SEXP z,SEXP w) {
@@ -41,5 +42,21 @@ extern "C" SEXP ivc_snapshot_spd(SEXP A) {
  }
  INTEGER(st)[0]=status;UNPROTECT(3);return ans;
 }
-static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{nullptr,nullptr,0}};
+extern "C" SEXP ivc_snapshot_taylor(SEXP l,SEXP s,SEXP H,SEXP A) {
+ if(TYPEOF(l)!=REALSXP||TYPEOF(s)!=REALSXP||TYPEOF(H)!=REALSXP||TYPEOF(A)!=REALSXP||!Rf_isMatrix(s)||!Rf_isMatrix(A))
+  Rf_error("Invalid Taylor batch inputs");
+ int n=Rf_nrows(s),m=Rf_ncols(s);SEXP hd=Rf_getAttrib(H,R_DimSymbol);
+ if(n<1||m<1||XLENGTH(l)!=n||Rf_nrows(A)!=m||Rf_ncols(A)!=m||TYPEOF(hd)!=INTSXP||XLENGTH(hd)!=3||INTEGER(hd)[0]!=m||INTEGER(hd)[1]!=m||INTEGER(hd)[2]!=n)
+  Rf_error("Invalid Taylor batch dimensions");
+ SEXP ans=PROTECT(Rf_allocVector(VECSXP,2)),nm=PROTECT(Rf_allocVector(STRSXP,2)),st=PROTECT(Rf_allocVector(INTSXP,1));
+ SET_STRING_ELT(nm,0,Rf_mkChar("status"));SET_STRING_ELT(nm,1,Rf_mkChar("terms"));Rf_setAttrib(ans,R_NamesSymbol,nm);SET_VECTOR_ELT(ans,0,st);
+ int rc=4;
+ if(n<=4096&&m<=16&&size_t(n)*m*m<=1000000){
+  SEXP out=PROTECT(Rf_allocMatrix(REALSXP,n,11));R_CheckUserInterrupt();
+  rc=inlavaan::research::taylor_batch(n,m,REAL(l),REAL(s),REAL(H),REAL(A),REAL(out));
+  R_CheckUserInterrupt();if(rc==0)SET_VECTOR_ELT(ans,1,out);UNPROTECT(1);
+ }
+ INTEGER(st)[0]=rc;UNPROTECT(3);return ans;
+}
+static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{"ivc_snapshot_taylor",(DL_FUNC)&ivc_snapshot_taylor,4},{nullptr,nullptr,0}};
 extern "C" void attribute_visible R_init_INLAvaan(DllInfo*dll){R_registerRoutines(dll,nullptr,entries,nullptr,nullptr);R_useDynamicSymbols(dll,FALSE);R_forceSymbols(dll,TRUE);}

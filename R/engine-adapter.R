@@ -496,3 +496,35 @@ engine_lock <- function() {
   }
   c(release = field("Release"), commit = field("Commit"))
 }
+
+# Experimental per-unit predictive Taylor layer. The caller retains all
+# derivative extraction, composite adjustments, aggregation and warnings.
+engine_taylor_terms <- function(l, s, H, Omega) {
+  if (!isTRUE(getOption("inlavaan.native_taylor", FALSE))) {
+    return(taylor_terms(l, s, H, Omega))
+  }
+  n <- nrow(s)
+  m <- ncol(s)
+  if (is.null(H) || n > 4096L || m > 16L ||
+      as.double(n) * m * m > 1e6) {
+    ans <- taylor_terms(l, s, H, Omega)
+    attr(ans, "native_taylor") <- list(scope = "unsupported",
+                                      native_units = 0L, r_units = n)
+    return(ans)
+  }
+  root <- cov_root(Omega)
+  z <- ivc_snapshot_taylor_terms(l, s, H, root)
+  if (z$status != 0L) {
+    cli_abort("Native Taylor calculation failed (status {z$status}).",
+              class = "inlavaan_native_taylor_error")
+  }
+  z <- z$terms
+  z[is.nan(z)] <- NA_real_
+  colnames(z) <- c("l_star", "quad", "log_cpo_1", "lpd_1",
+                   "log_cpo_2", "lpd_2", "det_term", "k_max",
+                   "k_min", "k_sum", "k_ssq")
+  ans <- as.data.frame(z)
+  attr(ans, "native_taylor") <- list(scope = "second-order", native_units = n,
+                                    r_units = 0L)
+  ans
+}

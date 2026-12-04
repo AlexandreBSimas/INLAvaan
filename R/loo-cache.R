@@ -23,7 +23,9 @@ loo_cache_new <- function() {
 }
 
 loo_cache_key <- function(int) {
-  list(theta_star = int$theta_star, Omega = int$Omega)
+  key <- list(theta_star = int$theta_star, Omega = int$Omega)
+  if (isTRUE(getOption("inlavaan.native_taylor", FALSE))) key$native_taylor <- TRUE
+  key
 }
 
 # The LOO or the WAIC stored with a fit (`test` at fit time, or add_loo()), or

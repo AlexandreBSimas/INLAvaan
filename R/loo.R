@@ -1993,12 +1993,13 @@ inlav_loo <- function(
 
   # The per-unit terms come from the engine's Taylor layer (taylor_terms() in
   # R/vanilla-taylor.R), on the active block of Omega
-  terms <- taylor_terms(
+  terms <- engine_taylor_terms(
     l_star,
     s_mat,
     H = if (isTRUE(second_order)) H_arr,
     Omega = S_act
   )
+  native_taylor <- attr(terms, "native_taylor")
   # Composite indicator (co)variances re-fixed without each unit. The
   # T-deletion term lowers the log CPO at both orders, and so joins the
   # first-order p_loo of the unit, s' Omega s.
@@ -2118,7 +2119,7 @@ inlav_loo <- function(
   pd_trace <- sum(per_unit$k_sum)
   elpd_gap <- elpd_1 - elpd_2
 
-  structure(
+  ans <- structure(
     list(
       per_unit = per_unit,
       estimates = estimates,
@@ -2142,6 +2143,8 @@ inlav_loo <- function(
     ),
     class = "inlavaan_loo"
   )
+  if (!is.null(native_taylor)) attr(ans, "native_taylor") <- native_taylor
+  ans
 }
 
 # ---- Deterministic WAIC ------------------------------------------------------
@@ -2259,7 +2262,7 @@ waic_from_taylor <- function(res) {
     per_unit <- cbind(per_unit[1L], group = pu$group, per_unit[-1L])
   }
 
-  structure(
+  ans <- structure(
     list(
       per_unit = per_unit,
       estimates = estimates,
@@ -2273,6 +2276,9 @@ waic_from_taylor <- function(res) {
     ),
     class = "inlavaan_waic"
   )
+  route <- attr(res, "native_taylor")
+  if (!is.null(route)) attr(ans, "native_taylor") <- route
+  ans
 }
 
 # Units with no observed data carry no predictive information, so they are

@@ -10,3 +10,8 @@ ivc_snapshot_inverse <- function(A) {
   storage.mode(A) <- "double"
   .Call(ivc_snapshot_spd, A)
 }
+
+ivc_snapshot_taylor_terms <- function(l, s, H, A) {
+  storage.mode(s) <- storage.mode(H) <- storage.mode(A) <- "double"
+  .Call(ivc_snapshot_taylor, as.numeric(l), s, H, A)
+}
