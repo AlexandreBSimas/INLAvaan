@@ -18,3 +18,16 @@ Source sync 277839c387131e56718b99cc9bc7ac8f9c20a15d. Old R9 candidate 891ac0f9d
 Nonbinary release can be prepared independently, subject to its own gates and central/user release authorization. No new response families. No merge. R9 exact host gates remain separate. 
 
 Executable source 71b6bd8974586a92bd75da6748f32ad0e173b353. See R11-R-return.md. No new host dispatch or R runtime.
+
+# R12 acceptance registry
+
+| Milestone | State |
+|---|---|
+| A Current-upstream nonbinary functionality | SOURCE VERIFIED; R11 targeted subset accepted, full behavior OPEN |
+| B Independent native nonbinary inference | CORE bounded PATH ABI accepted; internal CFA pilot only; general models OPEN |
+| C R compatibility and distribution | R11 targeted PASS at tested pin; R12 ABI successor/source tests OPEN; full check/platforms OPEN |
+| D Python compatibility/distribution | ACTIVATED centrally on bounded CORE readiness; Python repository separate; no dependency on R completion |
+| E Partial binary numerical capabilities | scoped numerical evidence only; refinement and general target adapters OPEN |
+| F Complete binary posterior accuracy | REVIEW; balanced/structural unresolved, rare PASS_PILOT |
+
+A–D independent of F. Separate H/U/N and R9 returns. Nonbinary release preparation only, no release/merge authorization.

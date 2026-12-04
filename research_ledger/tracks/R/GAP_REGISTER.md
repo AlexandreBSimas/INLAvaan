@@ -9,3 +9,7 @@ Other outstanding gaps: cross-version fitted-object serialization and refresh, b
 # R11 update (source only)
 
 Three historical APIs exported with bounded support; general covariance normalization, standardization, joint dependence, broader MCMC and reference equivalence open. Four method declaration differences reviewed; retain current upstream dispatch, check packed df versus coef and evidence interpretation. R11 path off/on, source tests, compatibility, full native inference, CRAN and performance gates remain open. Source declaration and test inventory not behavior. R9 returns separate.
+
+# R12 update
+
+R11 targeted scope accepted; R12 new source and APIs pending behavioral execution. General standardized/reference target mapping, covariance prior normalization, broader MCMC, general native inference and full U parity, portability/check and complete showcase gates open. R9 original host returns separate. A–D independent of F.

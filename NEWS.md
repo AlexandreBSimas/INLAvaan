@@ -1212,3 +1212,5 @@
 * Round 10 source synchronization with exact upstream v26.12.04 engine lock; all 13 vendored files and 8 core snapshot receipts verified. Added prepared compatibility matrix and progress, serialization and route tests. No new R runtime or CRAN acceptance; R9 host checks pending. No change to default inference or ordinal refusal.
 
 * Round 11 (development only): independent nonbinary milestones; opt-in Gaussian path initialization/curvature and bounded historical APIs. R regression tests prepared, no R runtime or CRAN acceptance. Default route and binary refusal unchanged.
+
+* Round 12 development: R11 scoped Linux behavioral gate accepted (127 assertions; reporting recovery separate). Shared fit_v1 ABI migration, R-only normalized DAG extensions and optional joint diagnostics; new tests prepared, not executed. Default R and binary refusal unchanged; no CRAN/release claim.

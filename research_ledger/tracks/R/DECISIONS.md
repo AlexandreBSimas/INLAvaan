@@ -5,3 +5,7 @@ Separate track branch, exact upstream blob sync, no vendor edits, R9 pending ret
 # R11 binding decisions
 
 Nonbinary A–D are independently releasable subject to their own gates; F does not block them. Python requires CORE maturity and central authorization, not R or F. Retain ordinary R route, opt-in native initialization/curvature, strict target verification, explicit unsupported fallback, no numerical failure fallback. Bounded historical utilities, no unsupported prior normalization. No merge or new families.
+
+# R12 decisions
+
+R11 scoped host acceptance closed at exact pin, original CSV failure preserved. Use accepted CORE public fit_v1 with R precision reconstruction and R default; only accepted public capability PATH. Extend bounded R normalized DAG utility proof, optional joint draw comparison. Python centrally activated independently. No release/merge/new families. Missing original architecture document to be supplied by central.

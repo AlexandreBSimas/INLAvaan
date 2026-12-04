@@ -1,0 +1,37 @@
+{
+  "scope": "independent arithmetic; not R or native execution",
+  "prior_normalizers": {
+    "gamma:1.0": {
+      "mass": 0.9999999999979998,
+      "quadrature_error": 5.369256756326997e-12,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    },
+    "normal:1.0": {
+      "mass": 0.9999999999980003,
+      "quadrature_error": 1.4014331927849202e-14,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    },
+    "gamma:0.5": {
+      "mass": 0.9999999999979998,
+      "quadrature_error": 5.369256756326997e-12,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    },
+    "normal:0.5": {
+      "mass": 0.9999999999980003,
+      "quadrature_error": 1.4014331927849202e-14,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    },
+    "gamma:-1.0": {
+      "mass": 0.9999999999979998,
+      "quadrature_error": 5.369256756326997e-12,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    },
+    "normal:-1.0": {
+      "mass": 0.9999999999980003,
+      "quadrature_error": 1.4014331927849202e-14,
+      "abs_error_from_truncated_mass": 2.220446049250313e-16
+    }
+  },
+  "states": 30,
+  "max_joint_residual_gap": 3.126388037344441e-13
+}
