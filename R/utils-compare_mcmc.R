@@ -223,7 +223,9 @@ compare_mcmc <- function(
   }
 
   fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) pdfs[parnames])
-  mycols <- grDevices::hcl.colors(length(inlav_names), "Dark 3")
+  mycols <- c("#00A6AA", "#F18F00", "#adbf04", "#9C6FAE")
+  if (length(inlav_names)>4L) mycols <- c(mycols,grDevices::hcl.colors(length(inlav_names)-4L,"Dark 3"))
+  mycols <- mycols[seq_along(inlav_names)]
   names(mycols) <- inlav_names
 
   # Create plot
@@ -306,8 +308,12 @@ compare_mcmc <- function(
   rownames(plot_df_aligned) <- NULL
   marginal_metrics <- do.call(rbind, lapply(
     split(plot_df_aligned, list(plot_df_aligned$name, plot_df_aligned$method), drop = TRUE),
-    function(z) r11_comparison_metrics(z, plot_df_blav$value[
-      plot_df_blav$name == as.character(z$name[1L])])))
+    function(z) {
+      nm <- as.character(z$name[1L]); method <- as.character(z$method[1L])
+      raw <- fit_inlavaan_list[[method]][[nm]]
+      raw$name <- nm;raw$method <- method
+      r11_comparison_metrics(raw,plot_df_blav$value[plot_df_blav$name == nm])
+    }))
   rownames(marginal_metrics) <- NULL
 
   # Calculate Metrics

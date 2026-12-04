@@ -528,3 +528,55 @@ engine_taylor_terms <- function(l, s, H, Omega) {
                                     r_units = 0L)
   ans
 }
+
+# Actual native Gaussian mode/curvature initialization; R retains all other
+# inference stages. This provisional snapshot is not a public fitting ABI.
+engine_path_warmstart <- function(pt,lm,ld,ss,opts,cov_as_cor,add_priors,start,
+                                  hessian_method,init,lp,gr) {
+  fallback <- function(reason) list(route=list(scope="R fallback",reason=reason,
+    native_path_fits=0L,native_curvature=FALSE,native_optimizer_replaced=FALSE))
+  if (!isTRUE(add_priors)) return(fallback("prior disabled"))
+  if (!is.null(start)) return(fallback("explicit start"))
+  if (!identical(hessian_method,"central")) return(fallback("noncentral Hessian requested"))
+  desc <- tryCatch(r11_path_descriptor(pt,lm,ld,ss,opts,cov_as_cor,
+      function(reason) cli_abort("{reason}",class="inlavaan_path_unsupported")),
+    inlavaan_path_unsupported=function(e)e)
+  if (inherits(desc,"inlavaan_path_unsupported"))
+    return(fallback(conditionMessage(desc)))
+  if (ncol(desc$X)>32L || length(desc$names)>64L || nrow(desc$X)>100000L)
+    return(fallback("native path size unsupported"))
+  if (!identical(names(init),desc$names))
+    cli_abort("Native path parameter IDs do not match R initialization.",
+      class="inlavaan_native_path_error")
+  before <- elapsed()
+  storage.mode(desc$X) <- "double"
+  native <- .Call(ivc_snapshot_path,desc$X,as.character(desc$vars),
+    as.numeric(desc$variance),as.integer(desc$parent),as.integer(desc$child),
+    as.numeric(desc$prior_mean),as.numeric(desc$prior_sd))
+  secs <- elapsed()-before
+  if (native$status!=0L)
+    cli_abort("Native path fit failed (status {native$status}).",
+      class="inlavaan_native_path_error")
+  m <- stats::setNames(native$mode,desc$names)
+  H <- native$neg_hessian
+  stat <- native$stats
+  if (!all(is.finite(c(m,H,stat))) || any(diag(H)<=0))
+    cli_abort("Invalid native path result.",class="inlavaan_native_path_error")
+  d <- rep(c(0.125,-0.125),length.out=length(m))/sqrt(diag(H))
+  value_gap <- max(abs(lp(m)-stat[1L]),abs(lp(m+d)-
+    (stat[1L]-sum(d*(H%*%d))/2)))
+  gradient_gap <- max(abs(c(gr(m)/sqrt(diag(H)),
+    (gr(m+d)+drop(H%*%d))/sqrt(diag(H)))))
+  if (!is.finite(value_gap) || !is.finite(gradient_gap) ||
+      value_gap>1e-9*max(1,abs(stat[1L])) || gradient_gap>1e-7)
+    cli_abort("Native path/R target verification failed.",
+      class="inlavaan_native_path_error")
+  list(mode=m,hess_mode=function(theta) -H,
+       route=list(scope="normalized Gaussian path",native_path_fits=1L,
+          native_curvature=TRUE,native_optimizer_replaced=FALSE,
+          R_objective_gradient=TRUE,R_VB_marginals_sampling=TRUE,
+          source_commit="718c84a44dd23473bf6e47957e8208a763c9d163",
+          seconds=secs,work=native$work,log_joint=stat[1L],
+          log_evidence=stat[2L],stationarity=stat[3L],raw_score=stat[4L],
+          R_value_gap=value_gap,R_scaled_gradient_gap=gradient_gap))
+}

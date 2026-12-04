@@ -1,29 +1,19 @@
-
-# R11 bounded restoration of historical public utilities.
-# This is deliberately a narrow proof of normalized target support, not a
-# normalizer for arbitrary SEM covariance priors.
-r11_normalized_path <- function(object, fn) {
-  int <- if (inherits(object,"inlavaan_internal")) object else get_inlavaan_internal(object)
-  int <- check_fit_layout(int, fn)
-  pr <- int$target_provenance
-  unsupported <- function(reason) cli_abort(
-    "{fn}(): {reason}", class="inlavaan_target_unsupported")
-  if (is.null(pr) || !identical(pr$schema, 1L) || !isTRUE(pr$add_priors))
-    unsupported("requires recorded fit-time prior and likelihood provenance; refit with priors")
-  pt <- int$partable; lm <- int$lavmodel; ld <- int$lavdata
-  opts <- pr$lavoptions
+# Strict descriptor shared by native adapter and target utilities.
+r11_path_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported) {
   if (!identical(lm@estimator,"ML") || !isTRUE(lm@meanstructure) ||
       isTRUE(lm@conditional.x) || !identical(opts$fixed.x,FALSE) ||
       ld@ngroups != 1L || ld@nlevels != 1L ||
-      isTRUE(int$lavsamplestats@missing.flag) || has_sampling_weights(ld) ||
+      isTRUE(ss@missing.flag) || has_sampling_weights(ld) ||
       length(attr(pt,"centring")) || has_random_slopes(lm) ||
       !all(pt$op %in% c("~","~~","~1")) ||
-      isTRUE(int$cov_as_cor))
+      isTRUE(cov_as_cor))
     unsupported("only complete single-group recursive observed Gaussian paths with explicit means and joint likelihood")
   X <- ld@X[[1L]]
   vars <- ld@ov.names[[1L]]
   if (!is.matrix(X) || ncol(X)!=length(vars) || any(!is.finite(X)) ||
-      anyDuplicated(vars) || !length(vars))
+      (!is.null(colnames(X)) && !identical(colnames(X),vars)) ||
+      anyDuplicated(vars) || length(vars)<2L ||
+      (!is.null(ld@ov$type) && any(ld@ov$type != "numeric")))
     unsupported("complete observed rows required")
   ed <- which(pt$op=="~")
   free <- which(pt$free>0L)
@@ -31,7 +21,7 @@ r11_normalized_path <- function(object, fn) {
   co <- which(pt$op=="~~" & pt$lhs!=pt$rhs)
   mi <- which(pt$op=="~1")
   if (!length(ed) || !setequal(ed,free) || anyDuplicated(pt$free[free]) ||
-      !identical(as.integer(sort(pt$free[free])),seq_along(free)) ||
+      !identical(as.integer(pt$free[free]),seq_along(free)) ||
       !all(pt$lhs[ed] %in% vars & pt$rhs[ed] %in% vars) ||
       anyDuplicated(paste(pt$lhs[ed],pt$rhs[ed],sep="\r")) ||
       length(vi)!=length(vars) || !setequal(pt$lhs[vi],vars) ||
@@ -51,6 +41,9 @@ r11_normalized_path <- function(object, fn) {
     left <- setdiff(left,roots)
   }
   cache <- prepare_priors_for_optim(pt)
+  if (isTRUE(lm@ceq.simple.only) &&
+      !isTRUE(all.equal(unname(lm@ceq.simple.K),diag(length(free)),tolerance=0)))
+    unsupported("nonidentity equality packing")
   if (length(cache$free_id)!=length(free) ||
       !setequal(cache$free_id,pt$free[free]) ||
       any(cache$trans_type!=0L | cache$prior_type!=1L) ||
@@ -58,6 +51,32 @@ r11_normalized_path <- function(object, fn) {
       !is.null(cache$tether) ||
       !all(vapply(pt$ginv[free],identical,logical(1),identity)))
     unsupported("each free coefficient must have an independent normalized Gaussian identity-scale prior")
+  order <- match(pt$free[free],cache$free_id)
+  list(X=X,vars=vars,variance=variances[match(vars,pt$lhs[vi])],
+       parent=match(pt$rhs[free],vars)-1L,child=match(pt$lhs[free],vars)-1L,
+       prior_mean=cache$p1[order],prior_sd=cache$p2[order],
+       names=pt$names[free],cache=cache)
+}
+
+
+# R11 bounded restoration of historical public utilities.
+# This is deliberately a narrow proof of normalized target support, not a
+# normalizer for arbitrary SEM covariance priors.
+r11_normalized_path <- function(object, fn) {
+  int <- if (inherits(object,"inlavaan_internal")) object else get_inlavaan_internal(object)
+  int <- check_fit_layout(int, fn)
+  pr <- int$target_provenance
+  unsupported <- function(reason) cli_abort(
+    "{fn}(): {reason}", class="inlavaan_target_unsupported")
+  if (is.null(pr) || !identical(pr$schema, 1L) || !isTRUE(pr$add_priors))
+    unsupported("requires recorded fit-time prior and likelihood provenance; refit with priors")
+  if (!identical(pr$engine_commit, unname(engine_lock()[["commit"]])) ||
+      !identical(pr$lavaan_version, as.character(utils::packageVersion("lavaan"))))
+    unsupported("recorded engine or lavaan version differs; refit required")
+  pt <- int$partable; lm <- int$lavmodel; ld <- int$lavdata
+  opts <- pr$lavoptions
+  desc <- r11_path_descriptor(pt,lm,ld,int$lavsamplestats,opts,int$cov_as_cor,unsupported)
+  cache <- desc$cache
   # Re-use precisely the fit's R evaluator, including its original ML options.
   # No historical joint_lp closure or NORTA carrier is stored or assumed.
   map <- pars_to_x_map(pt)
@@ -76,14 +95,14 @@ r11_normalized_path <- function(object, fn) {
     val
   }
   mode <- int$theta_star_novbc
-  if (length(mode)!=length(free) || any(!is.finite(mode)) ||
+  if (length(mode)!=length(desc$names) || any(!is.finite(mode)) ||
       !is.finite(int$engine$lp_max) ||
       abs(lp(mode)-int$engine$lp_max)>1e-8*max(1,abs(int$engine$lp_max)))
     unsupported("reconstructed fit-time target does not agree with saved mode log joint")
-  list(int=int,lp=lp,map=map,names=pt$names[free[order(pt$free[free])]],
+  list(int=int,lp=lp,map=map,names=desc$names,
     provenance=list(schema=1L,scope="normalized complete observed Gaussian DAG",
       likelihood="full joint, fixed zero means",prior="independent normal on coefficients",
-      support_mass=1,engine=int$engine$Commit))
+      support_mass=1,engine=int$engine$commit))
 }
 
 #' Diagnose normalization of the scientific evidence

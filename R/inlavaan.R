@@ -983,6 +983,17 @@ inlavaan <- function(
       },
       add_priors = add_priors
     )
+    path_route <- NULL
+    if (isTRUE(getOption("inlavaan.native_path", FALSE))) {
+      path <- engine_path_warmstart(pt, lavmodel, lavdata, lavsamplestats,
+        lavoptions, cov_as_cor, add_priors, start, hessian_method,
+        init, fns$lp, fns$gr)
+      path_route <- path$route
+      if (!is.null(path$mode)) {
+        init <- path$mode
+        hess_mode <- path$hess_mode
+      }
+    }
     core <- engine_call(
       lp = fns$lp,
       gr = fns$gr,
@@ -1013,6 +1024,7 @@ inlavaan <- function(
       lavsamplestats
     )
     eng <- engine_fields(core, loglik_x_adj)
+    if (!is.null(path_route)) eng$engine$native_path <- path_route
     # The locals that the rest of the fit reads: theta_star is the mode, and
     # theta_star_vbc the VB mean
     theta_star <- eng$theta_star_novbc
@@ -1491,7 +1503,9 @@ inlavaan <- function(
       version = as.character(utils::packageVersion("INLAvaan")),
       # Fit-time target provenance, not a serialized closure.
       target_provenance = list(schema = 1L, add_priors = isTRUE(add_priors),
-                               lavoptions = lavoptions),
+                               lavoptions = lavoptions,
+                               engine_commit = unname(engine_lock()[["commit"]]),
+                               lavaan_version = as.character(utils::packageVersion("lavaan"))),
       # The engine's own record of the fit
       engine = eng$engine
     )

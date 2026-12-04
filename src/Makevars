@@ -1,2 +1,2 @@
 CXX_STD = CXX17
-PKG_CPPFLAGS = -Iivc_snapshot/include
+PKG_CPPFLAGS = -Iivc_snapshot/include -Iivc_snapshot/include/inlavaan/research

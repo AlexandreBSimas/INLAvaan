@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "development-only exact Gaussian path snapshot",
+  "repository": "AlexandreBSimas/INLAvaanCore",
+  "commit": "718c84a44dd23473bf6e47957e8208a763c9d163",
+  "files": {
+    "src/ivc_snapshot/src/sem/gaussian_path.hpp": "78fb6f918e3d6bf70b3d4e3ad7ca380dd3cd4fdf",
+    "src/ivc_snapshot/src/inference/score_fit.hpp": "cc43f3ca80c5bef98985441208068653036f9744"
+  },
+  "reused": {
+    "src/ivc_snapshot/include/inlavaan/research/dense_newton.hpp": "f10fcc9d98c6c52fb91bbf2e5a7bceedb39b93f5"
+  }
+}
