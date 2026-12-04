@@ -55,19 +55,59 @@ compare_mcmc <- function(
   show_error = TRUE,
   truth = NULL,
   use_ggplot = TRUE,
+  parameterization = c("auto", "raw", "standardized"),
   nrow = NULL,
   ncol = NULL
 ) {
-  if (requireNamespace("blavaan", quietly = TRUE) == FALSE) {
-    cli_abort("blavaan is required for plotting. Please install it.")
+  parameterization <- match.arg(parameterization)
+  is_blav <- inherits(fit_blavaan, "blavaan")
+  if (identical(parameterization, "standardized") ||
+      (is_blav && identical(parameterization, "auto") &&
+       length(fit_blavaan@Data@ordered) > 0L)) {
+    cli_abort("Standardized posterior comparison is not yet reconciled with the current carrier.",
+              class = "inlavaan_comparison_unsupported")
   }
-
-  # MCMC Histograms. The draws are in the order of coef(fit_blavaan), and a
-  # relaxed member of an equality set is named by its row (see
-  # blavaan_draw_names()).
-  draws <- do.call("rbind", blavaan::blavInspect(fit_blavaan, "mcmc"))
-  colnames(draws) <- blavaan_draw_names(lavaan::parTable(fit_blavaan), draws)
-  parnames <- unique(colnames(draws))
+  chain_lengths <- NULL
+  if (is_blav) {
+    if (!requireNamespace("blavaan", quietly = TRUE)) {
+      cli_abort("blavaan is required for a blavaan reference.")
+    }
+    chains <- blavaan::blavInspect(fit_blavaan, "mcmc")
+    chain_lengths <- vapply(chains, nrow, integer(1))
+    draws <- do.call("rbind", chains)
+    colnames(draws) <- blavaan_draw_names(lavaan::parTable(fit_blavaan), draws)
+    # Exact equality copies may have the same name. Never pool differing
+    # columns; the upstream wiggle mapping above must resolve them first.
+    for (j in which(duplicated(colnames(draws)))) {
+      k <- match(colnames(draws)[j], colnames(draws))
+      if (!identical(as.numeric(draws[,j]), as.numeric(draws[,k]))) {
+        cli_abort("Unresolved duplicate scientific parameter names.")
+      }
+    }
+    draws <- draws[, !duplicated(colnames(draws)), drop = FALSE]
+    reference_kind <- "blavaan"
+  } else if (inherits(fit_blavaan, "inlavaan_mcmc")) {
+    draws <- fit_blavaan$draws
+    reference_kind <- "same-target R MCMC (not an independent implementation)"
+  } else if (is.matrix(fit_blavaan) || is.data.frame(fit_blavaan)) {
+    draws <- as.matrix(fit_blavaan)
+    reference_kind <- "user supplied draws; origin and target unverified"
+  } else {
+    cli_abort("Supply blavaan, inlavaan_mcmc or a named draws matrix.")
+  }
+  if (!is.matrix(draws) || !is.numeric(draws) || nrow(draws) < 2L ||
+      is.null(colnames(draws)) || anyNA(colnames(draws)) ||
+      any(!nzchar(colnames(draws))) || anyDuplicated(colnames(draws)) ||
+      any(!is.finite(draws))) {
+    cli_abort("Reference requires finite numeric draws with unique scientific names.")
+  }
+  reference_metadata <- list(kind = reference_kind, chain_lengths = chain_lengths,
+    n_draws = nrow(draws), parameterization = "raw scientific",
+    target_equivalence_verified = FALSE,
+    reference_diagnostics = if (inherits(fit_blavaan, "inlavaan_mcmc"))
+      fit_blavaan[c("acceptance_rate", "postburn_acceptance_rate", "seed",
+                     "target_provenance", "ess", "mcse")] else NULL)
+  parnames <- colnames(draws)
   draws_df <- as.data.frame(draws)
   plot_df_blav <- data.frame(
     name = rep(colnames(draws_df), each = nrow(draws_df)),
@@ -78,14 +118,31 @@ compare_mcmc <- function(
 
   # INLAvaan Densities
   fit_inlavaan_list <- list(...)
+  if (!length(fit_inlavaan_list)) cli_abort("Provide at least one fitted model.")
+  nm <- names(fit_inlavaan_list)
+  if (is.null(nm)) nm <- rep("", length(fit_inlavaan_list))
+  nm[!nzchar(nm)] <- paste0("INLAvaan ", which(!nzchar(nm)))
+  if (anyDuplicated(nm)) cli_abort("Comparison method names must be unique.")
+  names(fit_inlavaan_list) <- nm
   fit_inlavaan_list <- lapply(fit_inlavaan_list, function(fit) {
     if (inherits(fit, "INLAvaan")) {
-      return(fit@external$inlavaan_internal$pdf_data)
+      int <- check_fit_layout(get_inlavaan_internal(fit), "compare_mcmc")
+      if (isTRUE(int$cov_as_cor)) cli_abort("Covariance-as-correlation fit needs explicit scale reconciliation.")
+      return(int$pdf_data)
     } else if (inherits(fit, "inlavaan_internal")) {
-      return(fit$pdf_data)
+      int <- check_fit_layout(fit, "compare_mcmc")
+      if (isTRUE(int$cov_as_cor)) cli_abort("Covariance-as-correlation fit needs explicit scale reconciliation.")
+      return(int$pdf_data)
     } else {
       cli_abort("Each fit to compare must be a fitted {.cls INLAvaan} object.")
     }
+  })
+  fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) {
+    keep <- vapply(pdfs, function(z) is.data.frame(z) && nrow(z) >= 2L &&
+      all(c("x","y") %in% names(z)) && all(is.finite(z$x)) &&
+      all(is.finite(z$y)) && all(z$y >= 0) && any(z$y > 0) &&
+      !anyDuplicated(z$x), logical(1))
+    pdfs[keep]
   })
   inlav_names <- names(fit_inlavaan_list)
 
@@ -103,7 +160,7 @@ compare_mcmc <- function(
   comp_names <- grep("<~", inlav_available, fixed = TRUE, value = TRUE)
   phantom_names <- sub("<~", "~", comp_names, fixed = TRUE)
   idx <- match(parnames, phantom_names)
-  rename <- !is.na(idx) & !parnames %in% inlav_available
+  rename <- is_blav & !is.na(idx) & !parnames %in% inlav_available
   phantom_map <- stats::setNames(comp_names[idx[rename]], parnames[rename])
   parnames[rename] <- phantom_map
   blav_chr <- as.character(plot_df_blav$name)
@@ -111,7 +168,17 @@ compare_mcmc <- function(
   blav_chr[hit] <- phantom_map[blav_chr[hit]]
   plot_df_blav$name <- blav_chr
 
-  parnames <- parnames[parnames %in% inlav_available]
+  if (anyDuplicated(parnames)) cli_abort("Ambiguous composite parameter mapping.")
+  common <- Reduce(intersect, c(list(parnames), lapply(fit_inlavaan_list, names)))
+  reference_metadata$unmatched_reference <- setdiff(parnames, common)
+  reference_metadata$unmatched_approximation <- lapply(fit_inlavaan_list,
+    function(p) setdiff(names(p), common))
+  parnames <- common
+  if (!length(parnames)) cli_abort("No common valid scientific marginal grids.")
+  if (any(vapply(parnames, function(p) {
+    z <- plot_df_blav$value[plot_df_blav$name == p]
+    !is.finite(stats::sd(z)) || stats::sd(z) == 0
+  }, logical(1)))) cli_abort("Degenerate reference margins require an explicit point-mass comparison.")
   inlav_only <- setdiff(inlav_available, parnames)
   if (length(inlav_only) > 0L) {
     inform_msg(c(
@@ -155,8 +222,8 @@ compare_mcmc <- function(
     if (!is.null(truth)) truth <- truth[parnames]
   }
 
-  mycols <- c("#00A6AA", "#F18F00", "#adbf04", "#9C6FAE")
-  mycols <- mycols[1:length(inlav_names)]
+  fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) pdfs[parnames])
+  mycols <- grDevices::hcl.colors(length(inlav_names), "Dark 3")
   names(mycols) <- inlav_names
 
   # Create plot
@@ -210,14 +277,7 @@ compare_mcmc <- function(
         bw <- stats::bw.nrd0(mcmc_vals)
         lo <- min(mcmc_vals) - 4 * bw
         hi <- max(mcmc_vals) + 4 * bw
-        if (min(mcmc_vals) >= 0 && min(data$x) >= 0) {
-          lo <- max(lo, 0)
-        }
-        in_cor <- all(abs(range(mcmc_vals, data$x)) <= 1)
-        if (in_cor) {
-          lo <- max(lo, -1)
-          hi <- min(hi, 1)
-        }
+        # Do not infer mathematical support from a finite sample range.
         n_kde <- as.integer(min(max(512, ceiling(20 * (hi - lo) / bw)), 2^16))
         d <- stats::density(mcmc_vals, bw = bw, from = lo, to = hi, n = n_kde)
         x_all <- sort(unique(c(d$x, data$x)))
@@ -244,6 +304,11 @@ compare_mcmc <- function(
     )
   )
   rownames(plot_df_aligned) <- NULL
+  marginal_metrics <- do.call(rbind, lapply(
+    split(plot_df_aligned, list(plot_df_aligned$name, plot_df_aligned$method), drop = TRUE),
+    function(z) r11_comparison_metrics(z, plot_df_blav$value[
+      plot_df_blav$name == as.character(z$name[1L])])))
+  rownames(marginal_metrics) <- NULL
 
   # Calculate Metrics
   metrics_df <- do.call(
@@ -321,6 +386,7 @@ compare_mcmc <- function(
   )
   metrics_df$name <- factor(metrics_df$name, levels = c("Overall", parnames))
 
+  metrics_df$JS_agreement_percent <- 100 * (1 - metrics_df$JS_percent)
   # --- Plotting ---
   use_ggplot <- isTRUE(use_ggplot) &&
     requireNamespace("ggplot2", quietly = TRUE)
@@ -471,12 +537,23 @@ compare_mcmc <- function(
     return(list(
       p_compare = p_compare,
       p_errors = p_errors,
-      metrics_df = metrics_df
+      metrics_df = metrics_df,
+      marginal_metrics = marginal_metrics,
+      aligned_densities = plot_df_aligned,
+      reference_metadata = reference_metadata
     ))
   }
 
   # --- base R fallback ---
-  # Use a temporary null device to build plots, then capture with recordPlot()
+  # Isolate graphics state from the user's current device.
+  tmp_plot <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp_plot)
+  device <- grDevices::dev.cur()
+  on.exit({
+    if (device %in% grDevices::dev.list()) grDevices::dev.off(device)
+    unlink(tmp_plot)
+  }, add = TRUE)
+  grDevices::dev.control(displaylist = "enable")
   n_params <- length(parnames)
   n_cols <- ceiling(sqrt(n_params))
   n_rows <- ceiling(n_params / n_cols)
@@ -634,7 +711,53 @@ compare_mcmc <- function(
   list(
     p_compare = p_compare,
     p_errors = p_errors,
-    metrics_df = metrics_df
+    metrics_df = metrics_df,
+    marginal_metrics = marginal_metrics,
+    aligned_densities = plot_df_aligned,
+    reference_metadata = reference_metadata
   )
 }
 # nocov end
+
+# Descriptive finite-grid metrics. The grid is not a certified tail envelope.
+r11_comparison_metrics <- function(z, ref) {
+  z <- z[order(z$x), , drop = FALSE]
+  x <- z$x
+  y <- z$y
+  h <- diff(x)
+  mass <- sum(h * (head(y, -1L) + tail(y, -1L))/2)
+  if (!is.finite(mass) || mass <= 0) cli_abort("Invalid approximation grid mass.")
+  y <- y/mass
+  # Piecewise-linear density integrated exactly for mass and first two moments.
+  a <- head(x, -1L); b <- tail(x, -1L)
+  u <- head(y, -1L); v <- tail(y, -1L)
+  w <- h*(u+v)/2
+  mu <- sum(h*(u*(2*a+b)+v*(a+2*b))/6)
+  v2 <- sum(h*(u*(3*a^2+2*a*b+b^2)+v*(a^2+2*a*b+3*b^2))/12)
+  va <- max(0, v2-mu^2)
+  F <- c(0,cumsum(w)); F[length(F)] <- 1
+  prob <- c(.025,.5,.975)
+  qa <- stats::approx(F,x,xout=prob,ties=min,rule=2)$y
+  qr <- as.numeric(stats::quantile(ref,prob))
+  F_at <- function(q) {
+    idx <- findInterval(q,x)
+    ans <- as.numeric(idx >= length(x))
+    j <- which(idx > 0L & idx < length(x))
+    k <- idx[j]; t <- q[j]-x[k]
+    ans[j] <- F[k]+u[k]*t+(v[k]-u[k])*t^2/(2*h[k])
+    ans
+  }
+  rs <- sort(ref); n <- length(rs)
+  fa <- F_at(rs)
+  ks <- max(abs(fa-seq_len(n)/n),abs(fa-(seq_len(n)-1)/n))
+  data.frame(name=as.character(z$name[1]),method=as.character(z$method[1]),
+    grid_mass=mass, reference_mean=mean(ref), approx_mean=mu,
+    mean_error_SD=(mu-mean(ref))/stats::sd(ref),
+    reference_variance=stats::var(ref), approx_variance=va,
+    relative_SD=sqrt(va)/stats::sd(ref)-1, CDF=ks,
+    q025_error=qa[1]-qr[1],median_error=qa[2]-qr[2],q975_error=qa[3]-qr[3],
+    lower_tail_error=F_at(qr[1])-mean(ref<=qr[1]),
+    upper_tail_error=1-F_at(qr[3])-mean(ref>qr[3]),
+    reference_outside_grid=mean(ref<min(x)|ref>max(x)),
+    scope="finite-grid descriptive; joint dependence and MCSE not certified")
+}

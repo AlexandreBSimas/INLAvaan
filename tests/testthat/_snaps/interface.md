@@ -11,6 +11,7 @@
         asem
         bfit_indices
         compare
+        compare_mcmc
         dbeta_box
         diagnostics
         dsnorm
@@ -21,6 +22,7 @@
         inlavaan_control
         is_same_function
         loo
+        mcmc_from_inlavaan
         parameterEstimates
         parameterestimates
         priors_for
@@ -28,6 +30,7 @@
         qsnorm
         qsnorm_fast
         sampling
+        scientific_evidence
         standardisedSolution
         standardisedsolution
         standardizedSolution
@@ -116,6 +119,7 @@
       asem(model, data = NULL, dp = priors_for(), test = "standard", vb_correction = c("onestep", "full", "none"), n_qmc = NULL, vb_method = NULL, marginal_method = c("skewnorm", "gaussian"), marginal_correction = NULL, nsamp = 1000, samp_copula = NULL, samp_norta = NULL, cov_as_cor = FALSE, sn_fit_ngrid = NULL, sn_fit_logthresh = NULL, sn_fit_temp = NULL, sn_fit_sample = TRUE, control = list(), verbose = FALSE, debug = NULL, add_priors = NULL, optim_method = NULL, numerical_grad = NULL, hessian_method = NULL, cores = NULL, ppp_method = c("onestep", "em"), ppp_nsamp = 250L, marginal_scan = c("linear", "exact", "laplace", "plain"), silent = FALSE, wiggle = NULL, wiggle.sd = 0.1, ...)
       bfit_indices(object, baseline.model = NULL, rescale = c("devM", "MCMC"), nsamp = NULL, samp_copula = NULL)
       compare(x, y, ..., fit.measures = NULL, loo = FALSE)
+      compare_mcmc(fit_blavaan, ..., params = NULL, show_error = TRUE, truth = NULL, use_ggplot = TRUE, parameterization = c("auto", "raw", "standardized"), nrow = NULL, ncol = NULL)
       dbeta_box(x, shape1, shape2, a, b, log = FALSE)
       diagnostics(object, ...)
       dsnorm(x, xi, omega, alpha, logC = 0, log = FALSE)
@@ -126,6 +130,7 @@
       inlavaan_control(mode_maxit = 5000L, mode_maxeval = 5000L, mode_tol = 1e-10, vb_maxit = 25L, vb_tol = 0.001, vb_budget = 2, n_grid = 21L, log_threshold = -6, nlminb = list(), hessian = c("central", "forward"), debug = FALSE, add_priors = TRUE, centring = TRUE)
       is_same_function(f, g)
       loo(x, ...)
+      mcmc_from_inlavaan(fit, n_samples = 2000L, burnin = 1000L, thin = 1L, seed = NULL, verbose = TRUE)
       parameterEstimates(object, ..., level = 0.95)
       parameterestimates(object, ..., level = 0.95)
       priors_for(...)
@@ -133,6 +138,7 @@
       qsnorm(p, xi = 0, omega = 1, alpha = 0)
       qsnorm_fast(p, xi = 0, omega = 1, alpha = 0)
       sampling(object, ...)
+      scientific_evidence(object, n = 8192L, reps = 8L, seed = 620L, log_tol = 0.02, confidence = 0.99)
       standardisedSolution(object, type = "std.all", se = TRUE, ci = TRUE, level = 0.95, postmedian = FALSE, postmode = FALSE, cov.std = TRUE, remove.eq = TRUE, remove.ineq = TRUE, remove.def = FALSE, nsamp = 250, ...)
       standardisedsolution(object, type = "std.all", se = TRUE, ci = TRUE, level = 0.95, postmedian = FALSE, postmode = FALSE, cov.std = TRUE, remove.eq = TRUE, remove.ineq = TRUE, remove.def = FALSE, nsamp = 250, ...)
       standardizedSolution(object, type = "std.all", se = TRUE, ci = TRUE, level = 0.95, postmedian = FALSE, postmode = FALSE, cov.std = TRUE, remove.eq = TRUE, remove.ineq = TRUE, remove.def = FALSE, nsamp = 250, ...)

@@ -1489,6 +1489,9 @@ inlavaan <- function(
       cov_pd = cov_pd,
       call = mc,
       version = as.character(utils::packageVersion("INLAvaan")),
+      # Fit-time target provenance, not a serialized closure.
+      target_provenance = list(schema = 1L, add_priors = isTRUE(add_priors),
+                               lavoptions = lavoptions),
       # The engine's own record of the fit
       engine = eng$engine
     )

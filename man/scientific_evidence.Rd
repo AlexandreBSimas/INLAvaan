@@ -1,0 +1,11 @@
+\name{scientific_evidence}
+\alias{scientific_evidence}
+\title{Diagnose scientific evidence normalization}
+\usage{scientific_evidence(object, n = 8192L, reps = 8L, seed = 620L,
+ log_tol = 0.02, confidence = 0.99)}
+\arguments{
+\item{object}{A fit or current internal object with recorded target provenance.}
+\item{n,reps,seed,log_tol,confidence}{Historical integration controls, validated but not used for the exact unit-support-mass scope.}
+}
+\description{Return evidence normalization information for the initial proved normalized Gaussian path scope. The prior support mass is exactly one. General covariance-support correction is not yet reconciled; unsupported fits are refused.}
+\value{A list with raw evidence approximation, exact log prior support mass, adjusted approximation, scope and provenance. This is not a posterior-integral accuracy certificate.}

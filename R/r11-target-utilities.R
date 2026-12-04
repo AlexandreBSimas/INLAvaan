@@ -1,0 +1,179 @@
+
+# R11 bounded restoration of historical public utilities.
+# This is deliberately a narrow proof of normalized target support, not a
+# normalizer for arbitrary SEM covariance priors.
+r11_normalized_path <- function(object, fn) {
+  int <- if (inherits(object,"inlavaan_internal")) object else get_inlavaan_internal(object)
+  int <- check_fit_layout(int, fn)
+  pr <- int$target_provenance
+  unsupported <- function(reason) cli_abort(
+    "{fn}(): {reason}", class="inlavaan_target_unsupported")
+  if (is.null(pr) || !identical(pr$schema, 1L) || !isTRUE(pr$add_priors))
+    unsupported("requires recorded fit-time prior and likelihood provenance; refit with priors")
+  pt <- int$partable; lm <- int$lavmodel; ld <- int$lavdata
+  opts <- pr$lavoptions
+  if (!identical(lm@estimator,"ML") || !isTRUE(lm@meanstructure) ||
+      isTRUE(lm@conditional.x) || !identical(opts$fixed.x,FALSE) ||
+      ld@ngroups != 1L || ld@nlevels != 1L ||
+      isTRUE(int$lavsamplestats@missing.flag) || has_sampling_weights(ld) ||
+      length(attr(pt,"centring")) || has_random_slopes(lm) ||
+      !all(pt$op %in% c("~","~~","~1")) ||
+      isTRUE(int$cov_as_cor))
+    unsupported("only complete single-group recursive observed Gaussian paths with explicit means and joint likelihood")
+  X <- ld@X[[1L]]
+  vars <- ld@ov.names[[1L]]
+  if (!is.matrix(X) || ncol(X)!=length(vars) || any(!is.finite(X)) ||
+      anyDuplicated(vars) || !length(vars))
+    unsupported("complete observed rows required")
+  ed <- which(pt$op=="~")
+  free <- which(pt$free>0L)
+  vi <- which(pt$op=="~~" & pt$lhs==pt$rhs)
+  co <- which(pt$op=="~~" & pt$lhs!=pt$rhs)
+  mi <- which(pt$op=="~1")
+  if (!length(ed) || !setequal(ed,free) || anyDuplicated(pt$free[free]) ||
+      !identical(as.integer(sort(pt$free[free])),seq_along(free)) ||
+      !all(pt$lhs[ed] %in% vars & pt$rhs[ed] %in% vars) ||
+      anyDuplicated(paste(pt$lhs[ed],pt$rhs[ed],sep="\r")) ||
+      length(vi)!=length(vars) || !setequal(pt$lhs[vi],vars) ||
+      length(mi)!=length(vars) || !setequal(pt$lhs[mi],vars))
+    unsupported("only free directed coefficients, one fixed variance and intercept per observed variable")
+  fixed <- function(i) vapply(i,function(j) pt$ginv[[j]](pt$parstart[j]),numeric(1))
+  variances <- fixed(vi)
+  if (any(!is.finite(variances)|variances<=0) ||
+      any(!is.finite(fixed(mi))|fixed(mi)!=0) ||
+      any(!is.finite(fixed(co))|fixed(co)!=0))
+    unsupported("known positive independent disturbances and fixed zero intercepts required")
+  # A DAG is necessary for the residual-product likelihood to normalize.
+  left <- vars
+  while(length(left)) {
+    roots <- setdiff(left,pt$lhs[ed][pt$lhs[ed] %in% left & pt$rhs[ed] %in% left])
+    if(!length(roots)) unsupported("cycle in directed graph")
+    left <- setdiff(left,roots)
+  }
+  cache <- prepare_priors_for_optim(pt)
+  if (length(cache$free_id)!=length(free) ||
+      !setequal(cache$free_id,pt$free[free]) ||
+      any(cache$trans_type!=0L | cache$prior_type!=1L) ||
+      any(!is.finite(cache$p1)|!is.finite(cache$p2)|cache$p2<=0) ||
+      !is.null(cache$tether) ||
+      !all(vapply(pt$ginv[free],identical,logical(1),identity)))
+    unsupported("each free coefficient must have an independent normalized Gaussian identity-scale prior")
+  # Re-use precisely the fit's R evaluator, including its original ML options.
+  # No historical joint_lp closure or NORTA carrier is stored or assumed.
+  map <- pars_to_x_map(pt)
+  fiml <- fiml_setup(lm,int$lavsamplestats,ld)
+  ml <- multilevel_setup(lm,int$lavsamplestats,ld,NULL)
+  lp <- function(theta) {
+    x <- pars_to_x(theta,pt,map)
+    ll <- inlav_model_loglik(x,lm,int$lavsamplestats,ld,opts,NULL,
+      fiml=fiml,multilevel=ml)
+    if (!is.finite(ll) || ll == -1e40)
+      cli_abort("Numerically unresolved normalized path likelihood.",
+        class="inlavaan_target_numerical_error")
+    val <- ll+prior_logdens_vectorized(theta,cache)
+    if (!is.finite(val)) cli_abort("Nonfinite path log joint.",
+      class="inlavaan_target_numerical_error")
+    val
+  }
+  mode <- int$theta_star_novbc
+  if (length(mode)!=length(free) || any(!is.finite(mode)) ||
+      !is.finite(int$engine$lp_max) ||
+      abs(lp(mode)-int$engine$lp_max)>1e-8*max(1,abs(int$engine$lp_max)))
+    unsupported("reconstructed fit-time target does not agree with saved mode log joint")
+  list(int=int,lp=lp,map=map,names=pt$names[free[order(pt$free[free])]],
+    provenance=list(schema=1L,scope="normalized complete observed Gaussian DAG",
+      likelihood="full joint, fixed zero means",prior="independent normal on coefficients",
+      support_mass=1,engine=int$engine$Commit))
+}
+
+#' Diagnose normalization of the scientific evidence
+#' @export
+scientific_evidence <- function(object, n = 8192L, reps = 8L, seed = 620L,
+                                log_tol = 0.02, confidence = 0.99) {
+  stopifnot(length(n)==1L,is.finite(n),n>=64,log2(n)==floor(log2(n)),
+    length(reps)==1L,is.finite(reps),reps>=4,reps==floor(reps),
+    length(seed)==1L,is.finite(seed),seed>=0,seed==floor(seed),
+    length(log_tol)==1L,is.finite(log_tol),log_tol>0,
+    length(confidence)==1L,is.finite(confidence),confidence>0,confidence<1)
+  z <- r11_normalized_path(object,"scientific_evidence")
+  raw <- z$int$mloglik
+  if (length(raw)!=1L || !is.finite(raw)) cli_abort("Nonfinite evidence approximation.")
+  list(status="PASS_NORMALIZER_EXACT",raw_log_joint_integral_approx=raw,
+    log_prior_mass_estimate=0,log_prior_mass_iid_ci=c(0,0),log_prior_mass_mcse=0,
+    log_evidence_approx=raw,candidate_log_evidence_approx=raw,
+    normalizer_gates=c(exact=0),log_tol=log_tol,confidence=confidence,
+    low=NULL,high=NULL,iid=NULL,scope=z$provenance$scope,
+    target_provenance=z$provenance,posterior_integral_accuracy_certified=FALSE)
+}
+
+#' Sample the recorded fit target by random-walk Metropolis
+#' @export
+mcmc_from_inlavaan <- function(fit, n_samples = 2000L, burnin = 1000L,
+                               thin = 1L, seed = NULL, verbose = TRUE) {
+  whole <- function(x,min) length(x)==1L && is.finite(x) &&
+    x>=min && x==floor(x) && x<=.Machine$integer.max
+  if (!whole(n_samples,2) || !whole(burnin,0) || !whole(thin,1) ||
+      (!is.null(seed) && !whole(seed,0))) cli_abort("Invalid MCMC controls.")
+  total <- as.double(burnin)+as.double(n_samples)*thin
+  if(total>.Machine$integer.max) cli_abort("MCMC iteration limit exceeded.")
+  z <- r11_normalized_path(fit,"mcmc_from_inlavaan")
+  m <- length(z$names)
+  if(as.double(n_samples)*m>1e7) cli_abort("MCMC draw storage limit exceeded.")
+  # Preserve global RNG state for explicitly seeded calls.
+  if (!is.null(seed)) {
+    had <- exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+    if(had) old <- get(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+    on.exit(if(had) assign(".Random.seed",old,envir=.GlobalEnv) else
+      if(exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE))
+        rm(".Random.seed",envir=.GlobalEnv),add=TRUE)
+    set.seed(seed)
+  }
+  theta <- z$int$theta_star_novbc
+  L <- t(chol(z$int$Omega))
+  lp <- z$lp(theta)
+  scale <- 2.38/sqrt(m)
+  out <- matrix(NA_real_,n_samples,m,dimnames=list(NULL,z$names))
+  nacc <- postacc <- blockacc <- j <- 0L
+  for(i in seq_len(total)) {
+    prop <- theta+scale*drop(L%*%stats::rnorm(m))
+    lprop <- z$lp(prop)
+    if(log(stats::runif(1L))<lprop-lp) {
+      theta<-prop;lp<-lprop;nacc<-nacc+1L
+      if(i<=burnin) blockacc<-blockacc+1L else postacc<-postacc+1L
+    }
+    if(i<=burnin && i%%100L==0L) {
+      scale<-max(1e-8,min(20,scale*exp(.5*(blockacc/100-.234))))
+      blockacc<-0L
+    }
+    if(i>burnin && (i-burnin)%%thin==0L) {
+      j<-j+1L;out[j,]<-theta
+    }
+  }
+  stopifnot(j==n_samples,all(is.finite(out)))
+  # The accepted scope has identity free-coordinate transforms; nevertheless
+  # exercise the current model map and refuse rather than drop bad draws.
+  draws<-t(vapply(seq_len(n_samples),function(i)
+    as.numeric(pars_to_x(out[i,],z$int$partable,z$map)),numeric(m)))
+  colnames(draws)<-z$names
+  if(any(!is.finite(draws))) cli_abort("Nonfinite mapped MCMC draw.")
+  # Conservative initial-positive-pair autocorrelation ESS diagnostic.
+  ess<-vapply(seq_len(m),function(j) {
+    x<-draws[,j]
+    if(stats::sd(x)==0) return(NA_real_)
+    ac<-as.numeric(stats::acf(x,lag.max=min(length(x)-1L,1000L),plot=FALSE)$acf)
+    if(length(ac)<3L) return(NA_real_)
+    k<-floor(length(ac)/2);pairs<-ac[seq.int(1L,2L*k,by=2L)]+ac[seq.int(2L,2L*k,by=2L)]
+    first<-which(pairs<=0);if(length(first)) pairs<-head(pairs,first[1L]-1L)
+    if(!length(pairs)) return(NA_real_)
+    min(length(x),length(x)/max(1,2*sum(cummin(pairs))-1))
+  },numeric(1))
+  names(ess)<-z$names
+  mcse<-apply(draws,2L,stats::sd)/sqrt(ess)
+  if(isTRUE(verbose)) message(sprintf("Post-burn-in acceptance %.1f%% (one chain; convergence not certified).",
+    100*postacc/(total-burnin)))
+  structure(list(draws=draws,theta=out,acceptance_rate=nacc/total,
+    postburn_acceptance_rate=postacc/(total-burnin),n_samples=n_samples,
+    burnin=burnin,thin=thin,seed=seed,ess=ess,mcse=mcse,
+    target_provenance=z$provenance,independent_implementation=FALSE,
+    convergence_certified=FALSE),class="inlavaan_mcmc")
+}
