@@ -14,6 +14,7 @@ params:
   results: "showcase-results.rds"
   strict: false
   binary_offline: "v56-evidence"
+  r9_offline: ""
 ---
 
 ## Purpose and status
@@ -412,3 +413,53 @@ Both archives CRC and all 99 manifest hashes, nine original pack members each an
 
 ## R8 final historical host reconciliation (2026-12-04)
 Exact historical test-only correction 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed now passes actual Linux R CMD check --no-manual Status: OK, zero errors/warnings/notes, 2321 pass/0 fail/3 skip/0 warn. Source receipt 34/34 matches dispatched pins and independently retrieved Git tree; verified one test-only change relative to 71178938b5e30c85d5dc712164c4981473541ad8 and prior dedicated sampling/serial regression archive exact SHA. R4.6.2 Ubuntu26.04.1 GCC15.2.0; examples/vignettes/rebuild and code analysis all OK. Build78.04s, check130.54s peak3053952KiB, not inference speedup. Original R7/R8 failures retained. Current-upstream R8 dea2b52323fb6b545a511eb961ce26349f532e26 previously accepted actual opt-in fit, strict Linux check and remaining ten correlated stage comparisons; no repeat. Both strict Linux development check gates closed at exact pins; no PDF manual, incoming, cross-platform or full native inference certification. Three historical skips remain explicit, absent-ggplot fallback independently passed R7. Balanced REVIEW, rare original PASS_PILOT, structural REVIEW. Actual nonstrict HTML preview remains pinned to prior QMD, full plots and model bundle outstanding. User located only balanced-v12.rds from v59 host work; original v56 archive and other required v55/v11 inputs not located. Do not rerun expensive scientific fits merely to reconstruct v56. Preserve v12 and consider a distinct, labeled offline comparison from available frozen carrier/reference after central review; do not claim original v56 reproduction or change its expected hashes. No immediate user-local execution needed, no production merge. See core evidence/R8-repair2-return.md.
+
+## Round 9 development checkpoint (2026-12-04)
+
+R8 accepted historical 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed and U dea2b52323fb6b545a511eb961ce26349f532e26 remain closed at exact pins. No repeated historical check. The R9 upstream INLAvaan 0.4.2 ded3bd2b39c118185f211d1804821479d37289a6 and inlavanilla development 92daf2f6cd113660d3a18e6a7a27136f1d2847e4 lock v26.12.04 49599818ad48535996274dca2fe95e3316149c5e verified, all 13 vendored identities exact. New theme role options and message stream/suppressMessages, progress, printed scan and column headings, prior/simulation messages, prediction and cached LOO conditions preserved. R9 independent integration 891ac0f9dbbdb2cf574e6b43ed3b266ef1b5bb27 (initial 73f7fea3ffed9fa04b96ddd4a85b12bc2dabb435), native curvature remains opt-in and new Taylor batch opt-in; actual matched new reference/default/on tests and strict checks pending.
+
+### Positive tail-targeted experiment
+
+For normalized pi and iid self-normalized importance sampling, the asymptotic variance for g is the integral of pi squared times (g-E_pi g) squared divided by q. The sum of weighted variances is minimized by q proportional to pi times the square root of the weighted sum of squared centered integrands, when integrable. R9 approximates this using frozen R6 transport training, pilot scientific mean/variance and upper-tail cut; defensive raw-coordinate mixture .5 t7 moment-target weighted, .25 t7 ordinary, .25 broad t5, no truncation and no final reference use. Full support and polynomial lower bound imply integrability for scientific polynomial moments under Gaussian physical loading/threshold/raw-correlation priors and bounded likelihood (exact arithmetic). Four independently scrambled 1024-point replicates, 4096 guarded calls, 18.51s, training fitting .012s on 4096 existing pilot points (original generation cost not free). R6 comparison uses 4096 attempts but 3745 evaluations; 351 zero-weight invalid support outcomes retained.
+
+| Method | Replication mean | SD | CDF | ESS range | Min variance ESS |
+|---|---:|---:|---:|---:|---:|
+| R6 positive carrier | .0489800 | .0979877 | .0644289 | 455–494 | 20.88 |
+| R9 moment-target mixture | .1346505 | .2435632 | .1450708 | 114–187 | 4.03 |
+
+Both REVIEW at unchanged .03/.03/.02; R9 worse, training reweight ESS120.89. Max weight .05335 vs .01070, common pilot upper-tail ESS2.31 vs4.68, correlation replication range .37158 vs .24031. No further tuning of this proposal; retain R6. R8 Stein invalid CDFs and hidden-mode counterexample remain recorded; positive weights and finite-sample diagnostics do not certify global coverage.
+
+### Structural target and bounded native inference
+
+New q3 nine-item 21-parameter binary precision-star disturbance model: free positions (2,0),(1,0), d0=(3,2,1), fill L21=-xy/2, correlation C with C23=rs and inverse C23=0. Structural eta3 = beta eta2 + disturbance3; one free cross-loading, two positive markers, third fixed1, unit probit residuals. Uniform scientific r,s density 1/4 and exact determinant 2 sqrt(x^2+4)/[(1+t^2)D^(3/2)], t=y sqrt(x^2+4)/2, D=4+x^2(1+t^2). Normalized priors and analytic prior chain; 240 obs,225 patterns with missingness, fixed GH7^3. Independent NumPy/SciPy direct log-domain quadrature and finite differences: maximum value6.82e-13, score1.78e-8, map2.22e-16, Jacobian5.03e-11, prior1.07e-14, prior score2.87e-10, scaled H3.96e-6. SciPy BFGS using C++ score converges with stat4.37e-7, min H eigen5.17. Fully native optimizer stalls (111 calls, 3.72e-7 vs 3e-7), initial sanitizer assertion failures preserved. Independently polished starting mode gives native final-curvature stat3.78e-14, 85 calls, logjoint -1265.716225212801, log evidence -1284.598818419739; GCC and Clang ASAN/UBSAN pass final curvature and transactional refusal tests. Not general identification proof, GH refinement, arbitrary graph/bifactor or fully native optimization acceptance. Structural posterior remains REVIEW.
+
+New bounded Taylor batches whiten scores/Hessians using supplied covariance root. 480 per-unit and 60 aggregate LOO/WAIC/trace comparisons per compiler, max scaled gaps 4.16e-15 and 1.98e-15. Separate divergent integrals, standard errors, singleton undefined SE, boundary/resource refusal tested. R9 new opt-in Taylor replaces only the second-order term calculation in fresh predictive passes via engine adapter; R derivative extraction, composite adjustments, aggregation and warnings retained. Default unchanged, unsupported dimensions/first-order R explicitly counted, stored results retain original route and fresh cache distinguishes option. No native speedup claim, actual fit-time tests pending.
+
+New noncontracting scalar VB fixture with support limits. Native compilers agree byte-for-byte; unconstrained solve 36 calls, shift14.5201889; bound16.3 invalid trial backtracks, 38 calls incl one rejected, shift14.5201828; narrower bounds fail explicitly; tight 12-call budget refuses with last accepted mode. R matched comparison prepared with complete-vs-short-circuit sweep counts distinguished. No full parity, alternate marginal scans or all model support acceptance.
+
+Additive v2 guarded score C ABI with versioned caller-owned controls, explicit resource/cancelled statuses, cooperative polls within both quadrature passes and trie rows, transactional no-output failure, v1 interface unchanged. GCC/Clang ASAN/UBSAN exact v1/v2 on fixture, 11 cancellation polls and resource/version refusal pass. Stable fallback not yet cancellable inside tiers; no all-state v1 revalidation or new full-fit speed measurement.
+
+### R9 offline figure
+
+The original v56 evidence is unavailable; preserve all expected v56 hashes. A distinct descriptive offline comparison has been prepared from the frozen R6 GH81 carrier (3745 finite-weight draws of 4096 attempts) and exact available balanced-v12.rds (four extension chains, not original eight-chain reference; weighted IID reference also retained if valid). Verify reference SHA and 350-row pattern counts, mapping and chain scope; do not infer same finite quadrature target or use reference for training. Compare empirical CDFs, means, SDs, variances, quantiles, dependence, tail and variance ESS, discrete common-bin JS/TV/L1 sensitivity with exterior tails, shared-bandwidth weighted KDE. Zero likelihood calls, balanced remains REVIEW. New plot and rendered preview pending actual host return. Never relabel as v56. Existing accepted nonstrict HTML preserved.
+
+### R9 descriptive comparison with archived v12 (not v56)
+
+The optional preview panel below reads the R9 offline return only when explicitly supplied. It is a descriptive cross-quadrature comparison, not an accuracy acceptance or a reconstruction of the original figure. Host-produced artifacts must be independently reconciled before final release.
+
+```{r}
+#| label: r9-offline
+#| echo: false
+if (!identical(params$r9_offline, "") && dir.exists(params$r9_offline)) {
+  d9 <- params$r9_offline
+  stopifnot(identical(trimws(readLines(file.path(d9,"reference.sha256"))),
+    "4230335d5d059a162bc3e7b6ba618bffd8d746fe84ad75951b89f21966f784cf"))
+  stopifnot(identical(trimws(readLines(file.path(d9,"exit-status.txt"))),"0"))
+  cat(paste(readLines(file.path(d9,"scope.txt")),collapse="\n"))
+  print(knitr::include_graphics(file.path(d9,"R9-frozen-r6-v12.png")))
+  m9 <- read.delim(file.path(d9,"metrics.tsv"))
+  print(knitr::kable(m9[,c("reference","coordinate","mean_error_SD","relative_SD","CDF","tail_ESS","variance_ESS")],digits=4))
+} else {
+  cat("R9 offline comparison not yet supplied; no new reference plot is claimed.")
+}
+```

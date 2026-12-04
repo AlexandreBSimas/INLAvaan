@@ -215,3 +215,5 @@
 - R8 repair1: remaining bounded inference-stage checks passed; historical original NOTE issues resolved, single new test error repaired pending strict check.
 
 - R8 final historical Linux strict package check Status: OK, 2321 passing assertions, zero failures. Both tested integration branches now have clean Linux development checks; no production merge.
+
+- R9 development: new bounded structural binary target, positive-tail experiment nonpass retained, additive cancellable score, bounded Taylor and new v26.12.04 integration candidate. No production merge or new posterior acceptance.
