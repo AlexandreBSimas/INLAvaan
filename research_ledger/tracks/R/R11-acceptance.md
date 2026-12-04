@@ -13,3 +13,5 @@ Exact tested commit 71b6bd8974586a92bd75da6748f32ad0e173b353 (NOT the later docs
 
 Accepted closed: targeted behavioral and reporting recovery at exact source only. Actual R11 native initialization and curvature, tested API and fallback/refusal, Taylor routing, serialization and public-interface cases. No broad posterior accuracy, full native replacement, full R CMD check, portability, release or performance claim. Do not rerun unchanged accepted tests. R12 new ABI/utility sources require separate validation. Original binary archive remains the separate user attachment; committed receipt and original manifest are not substitute RDS. No copying of host user paths from logs.
 
+
+Byte-identical repository copies of original status.json, original manifest and separate recovered CSV are retained beside this receipt. Their independently calculated Git blob IDs are 0aca4bf66a638ef50fb65d7af0ead8d3856ec1be, 4146bcff70f876c45ad6d6234dc4444ac4aa2069 and 67689af07618f50e7643071644f356c91c58a3dc, respectively.

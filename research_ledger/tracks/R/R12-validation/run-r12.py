@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R12 candidate validation. Explicit central authorization; no network fetch/install of dependencies."""
 import argparse, hashlib, json, os, pathlib, shutil, subprocess, tarfile, zipfile
-PIN="a14c2ee587f3e22364fbd837f10d653ef9b6dc55"
+PIN="78422dde404023aeae8d0071d0f7754c5106615a"
 def sha(p):
     h=hashlib.sha256()
     with p.open("rb") as f:
