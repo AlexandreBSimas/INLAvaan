@@ -24,6 +24,10 @@ test_that("experimental native CFA compares exact U prior and row likelihood wit
       expect_lt(z$native$info[["raw_score"]],3e-7)
       expect_lt(max(abs(z$native$H%*%z$native$cov-diag(length(z$native$mode)))),1e-8)
       expect_identical(names(z$native$mode),names(coef(fit)))
+      expect_lt(z$oracle$scaled_curvature_gap,3e-5)
+      expect_lt(z$oracle$log_evidence_gap,3e-5)
+      expect_lt(z$oracle$literal_offset_gap,1e-12)
+      expect_lt(z$oracle$row_likelihood_gap,1e-8)
       expect_false(z$native$posterior_accuracy_certified)
       expect_false(z$native$scientific_means_sd_available)
       # Nonconjugate fit agreement is diagnostic, not a replacement for exact

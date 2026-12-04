@@ -36,9 +36,12 @@ r14_cfa_native_descriptor <- function(int) {
   }
   prior<-cbind(as.numeric(fam),a,b,power);storage.mode(prior)<-"double"
   mask<-!is.na(X);storage.mode(mask)<-"integer";X[!mask]<-0;storage.mode(X)<-"double"
-  if(length(unique(apply(mask,1,paste0,collapse="")))>257L)bad("too many missing patterns")
+  if(length(unique(apply(mask[rowSums(mask)>0L,,drop=FALSE],1,paste0,collapse="")))>256L)bad("too many nonempty missing patterns")
+  expected_meta<-cbind(kind=as.integer(c(rep(1L,sum(!marker)),rep(2L,p),rep(3L,q),if(q==2L)4L)),
+    index=as.integer(c(which(!marker)-1L,seq_len(p)-1L,seq_len(q)-1L,if(q==2L)0L)),
+    transform=as.integer(c(rep(0L,sum(!marker)),rep(1L,p+q),if(q==2L)2L)))
   list(X=X,mask=mask,group=as.integer(group),prior=prior,ids=ids,
-       names=d$names[ids],mass=d$log_prior_mass,desc=d,provenance=pr)
+       names=d$names[ids],mass=d$log_prior_mass,desc=d,provenance=pr,metadata=expected_meta)
 }
 
 # Returns the normalized CORE joint plus explicit literal-U offset.
@@ -59,7 +62,7 @@ r14_cfa_native_probe <- function(int,theta,fit=FALSE,budget=2000L) {
     literal_U_offset=d$mass,ids=d$ids,names=d$names)
   back<-order(d$ids)
   if(!fit){ans$score<-setNames(z$score[back],d$desc$names);return(ans)}
-  if(!identical(z$ids,d$ids)||z$info[1]!=1||z$info[2]!=2||
+  if(!identical(z$ids,d$ids)||!identical(unname(z$metadata),unname(d$metadata))||z$info[1]!=1||z$info[2]!=2||
      abs(z$info[8]-d$mass)>1e-12)
     cli_abort("CFA result identity/normalization mismatch.",class="inlavaan_cfa_native_error")
   ans$mode<-setNames(z$mode[back],d$desc$names)
@@ -113,7 +116,25 @@ r14_cfa_matched_compare <- function(object,budget=2000L) {
     literal_U_laplace_gap=native$literal_U_laplace-int$engine$logml_laplace,
     R_score_at_R_mode=max(abs(evaluate(theta)$score)),
     R_score_at_native_mode=max(abs(evaluate(unname(native$mode))$score))) else NULL
-  list(fit_comparison=fit_comparison,fixed_points=do.call(rbind,rows),native=native,R_mode=theta,R_cov=int$Omega,
+  # Independent R analytic-score finite differences at the native mode;
+  # this checks numerical curvature and local Laplace implementation, not posterior accuracy.
+  oracle<-NULL
+  if(native$status==0L){
+    x<-unname(native$mode);k<-length(x)
+    hessian<-function(scale)vapply(seq_len(k),function(j){
+      e<-numeric(k);e[j]<-scale*1e-4*max(1,abs(x[j]))
+      -(evaluate(x+e)$score-evaluate(x-e)$score)/(2*e[j])
+    },numeric(k))
+    H1<-hessian(1);H2<-hessian(.5);H<-(4*H2-H1)/3;H<-(H+t(H))/2
+    L<-chol(H);r<-evaluate(x)
+    ref<-r$joint-d$mass+.5*k*log(2*pi)-sum(log(diag(L)))
+    oracle<-list(negative_hessian=H,normalized_laplace=ref,
+      scaled_curvature_gap=max(abs(native$H-H)/pmax(1,abs(H))),
+      log_evidence_gap=abs(native$normalized_laplace-ref),
+      literal_offset_gap=abs(native$literal_U_laplace-native$normalized_laplace-d$mass),
+      row_likelihood_gap=abs(r$ll-r$row_ll))
+  }
+  list(oracle=oracle,fit_comparison=fit_comparison,fixed_points=do.call(rbind,rows),native=native,R_mode=theta,R_cov=int$Omega,
     R_raw_laplace=int$engine$logml_laplace,scope="matched bounded CFA target; fit comparisons descriptive until validated",
     R_optimizer=int$opt,R_engine=int$engine$diagnostics)
 }
