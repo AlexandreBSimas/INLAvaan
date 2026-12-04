@@ -1,0 +1,465 @@
+---
+title: "INLAvaan: native computation and full binary likelihood"
+subtitle: "Reproducible pre-release showcase and independent validation"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    self-contained: true
+execute:
+  echo: true
+  warning: true
+params:
+  results: "showcase-results.rds"
+  strict: false
+  binary_offline: "v56-evidence"
+  r9_offline: ""
+---
+
+## Purpose and status
+
+This is a living pre-release showcase, not a release claim. All reported numerical results must come from version-pinned, archived experiments. The original C++ PR branch is preserved. The report uses the visual convention of the [INLAvaan homepage](https://inlavaan.haziqj.ml/): gray reference posterior densities, colored approximation curves, and normalized Jensen–Shannon similarity percentages. For weighted positive integration, densities are computed directly with weights, without resampling. The similarity is a smoothed marginal diagnostic, not a proof of joint posterior agreement.
+
+## Experimental contract
+
+For established models compare (i) upstream INLAvaan at an explicitly pinned commit, (ii) the original C++ PR where compatible, (iii) the revised native implementation, and (iv) an independent MCMC reference (e.g. blavaan/Stan when priors and likelihood match). If the upstream version implements a different prior or likelihood, report that comparison separately, not as a speedup on the same target. For new full binary likelihood models, compare the revised method against independent full-likelihood MCMC, not upstream PML as if it were the same target. PML may be illustrated separately as a different statistical approximation.
+
+Use identical frozen data, syntax, identification, scientific priors, parameter transformations and estimands. Archive chain draws and diagnostics, weighted posterior draws or deterministic marginal grids, compiler and package versions, commit IDs, seeds, time and memory logs, failures and SHA256 manifests. For binary cases include loadings, thresholds, factor correlations, predictive pattern probabilities and any structural/derived quantities. Compare joint dependence and predictive distributions in addition to marginal densities. Do not accept same-kernel MCMC as the sole independent oracle. Check quadrature independently at modes and dispersed posterior states. Reference REVIEW must remain visible.
+
+Time single-core end-to-end inference (warmup and sampling included for MCMC, initialization, proposal construction, corrections and posterior extraction included for approximate inference). Use separate fresh R processes/libraries for each version, identical hardware and thread controls, randomized repeated timing order, no system sleep, record wall/CPU time and peak RSS. Separate install/compile, cold start, warm runtime, and oracle-only costs. Report all repetitions, median and IQR. Also give parallel timings separately with declared core counts. Do not claim speedup at equal accuracy unless accuracy gates and target equivalence pass.
+
+## Model registry
+
+```{r}
+registry <- data.frame(
+  id = c("cfa","sem_poldem","composites","growth","equality","multigroup",
+         "multilevel","mediation_fixed_x","missing_fiml","gcp_sparse",
+         "binary_1_balanced","binary_1_rare","binary_2_balanced","binary_2_rare",
+         "binary_crossloading","binary_correlated_residual","binary_sem","binary_missing"),
+  model = c("Continuous CFA","Political Democracy SEM","Composites","Growth curve",
+    "Equality constraints","Multigroup","Multilevel SEM","Mediation / fixed-x",
+    "Missing-data FIML","Sparse GCP correlation structure",
+    "One-factor binary CFA, balanced","One-factor binary CFA, rare",
+    "Two-factor binary CFA, balanced","Two-factor binary CFA, rare",
+    "Binary CFA with cross-loadings","Binary CFA with correlated residuals",
+    "Structural binary SEM","Binary missing-data patterns"),
+  baseline = c(rep("Upstream + independent MCMC",10),rep("Independent full-likelihood MCMC",8)),
+  stringsAsFactors = FALSE)
+knitr::kable(registry)
+```
+
+The first ten entries are a planned audit inventory; actual upstream compatibility and target equivalence must be verified case by case. The four simple binary cases are existing research carriers. The last four are required scope extensions, not claims of implementation. Expand the registry with additional supported model classes and adverse configurations before final review.
+
+## Result schema and validation
+
+The final runner must export one RDS bundle with `provenance` and named `cases` entries keyed by the registry IDs. Each case includes `model_code` (actual executable model/data generation code), `estimands` (unique scientific names of all nonconstant quantities), `methods` (named list including `MCMC` and `Native`; each has named numeric matrix `draws`, optional nonnegative `weights`, `target_id` identifying a frozen scientific target, and `status`), `reference_status`, `reference_diagnostics` (table of Rhat, ESS, MCSE, independent likelihood and convergence checks), `joint_predictive_diagnostics` (table), `accuracy_gate` (PASS/REVIEW/FAIL), `timings` (data frame: method, repetition, protocol, target_id, phase, cores, elapsed_s, cpu_s, peak_rss_mb, valid), and `notes`. Preserve chain identities and source artifacts separately in the manifest. Timing protocol IDs certify the same machine/settings and matched requested outputs, not identical algorithms. Missing records are shown as pending; strict rendering fails on incomplete coverage, non-PASS gates, missing provenance or invalid data. Rendering never runs benchmarks implicitly.
+
+```{r}
+results <- if (file.exists(params$results)) readRDS(params$results) else
+  list(provenance = NULL, cases = list())
+if (!is.list(results$cases)) stop("Malformed cases")
+if (length(setdiff(names(results$cases), registry$id)))
+  stop("Unregistered model IDs: update the registry explicitly")
+status <- vapply(registry$id, function(id) {
+  a <- results$cases[[id]]
+  if (is.null(a)) "PENDING" else paste(a$reference_status, a$accuracy_gate, sep=" / ")
+}, character(1))
+knitr::kable(data.frame(model=registry$model,status=status))
+if (is.null(results$provenance)) cat("Provenance bundle not supplied.") else
+  print(results$provenance)
+if (isTRUE(params$strict)) {
+  stopifnot(!is.null(results$provenance),all(status=="PASS / PASS"))
+}
+```
+
+## Common posterior comparison functions
+
+```{r}
+get_draws <- function(a, estimands) {
+  x <- as.matrix(a$draws)
+  if (!is.numeric(x) || nrow(x)<2L || anyDuplicated(colnames(x)) ||
+      !setequal(colnames(x),estimands)) stop("Scientific estimands do not align")
+  x <- x[,estimands,drop=FALSE]
+  w <- if(is.null(a$weights)) rep(1/nrow(x),nrow(x)) else a$weights
+  stopifnot(length(w)==nrow(x),all(is.finite(w)),all(w>=0),sum(w)>0,
+            all(is.finite(x[w>0,,drop=FALSE])))
+  list(x=x[w>0,,drop=FALSE],w=w[w>0]/sum(w))
+}
+cdf <- function(x,w,g) {
+  i <- order(x); c(0,cumsum(w[i]))[findInterval(g,x[i])+1L]
+}
+wquant <- function(x,w,p) {
+  i <- order(x); x[i][vapply(p,function(a) which(cumsum(w[i])>=a)[1L],integer(1))]
+}
+trap <- function(x,y) sum(diff(x)*(head(y,-1)+tail(y,-1))/2)
+compare_one <- function(ref,a,j) {
+  x<-ref$x[,j]; y<-a$x[,j]; w<-ref$w; v<-a$w
+  mx<-sum(w*x); my<-sum(v*y)
+  sx<-sqrt(sum(w*(x-mx)^2)); sy<-sqrt(sum(v*(y-my)^2))
+  if(!is.finite(sx)||sx<=0||!is.finite(sy)||sy<=0) stop("Degenerate estimand")
+  # Common explicit bandwidth; KDE smoothing is for visual/JS comparison only.
+  bw<-max(stats::bw.nrd0(x),sx*1e-4)
+  lim<-range(c(x,y))+c(-5,5)*bw
+  dx<-stats::density(x,weights=w,bw=bw,from=lim[1],to=lim[2],n=4096)
+  dy<-stats::density(y,weights=v,bw=bw,from=lim[1],to=lim[2],n=4096)
+  g<-dx$x; p<-pmax(dx$y,0); q<-pmax(dy$y,0)
+  p<-p/trap(g,p); q<-q/trap(g,q); m<-(p+q)/2
+  js<-trap(g,(p*log(pmax(p,1e-300)/pmax(m,1e-300))+
+              q*log(pmax(q,1e-300)/pmax(m,1e-300)))/2)
+  grid<-sort(unique(c(x,y)))
+  metrics<-data.frame(parameter=j,JS_similarity=100*(1-js/log(2)),
+     TV=trap(g,abs(p-q))/2,CDF=max(abs(cdf(x,w,grid)-cdf(y,v,grid))),
+     mean_error_SD=abs(my-mx)/sx,relative_SD_error=abs(sy/sx-1),
+     q025_error_SD=abs(wquant(x,w,.025)-wquant(y,v,.025))/sx,
+     q975_error_SD=abs(wquant(x,w,.975)-wquant(y,v,.975))/sx)
+  list(metrics=metrics,reference=data.frame(parameter=j,x=g,y=p),
+       approx=data.frame(parameter=j,x=g,y=q))
+}
+```
+
+## Posterior agreement and performance by model
+
+```{r}
+#| results: asis
+#| fig-width: 10
+#| fig-height: 7
+for(id in registry$id) {
+  cat("\n\n### ",registry$model[match(id,registry$id)],"\n\n",sep="")
+  a<-results$cases[[id]]
+  if(is.null(a)) {cat("Pending validated model output.\n\n");next}
+  cat("**Reference:** ",a$reference_status,"; **accuracy gate:** ",a$accuracy_gate,"\n\n",sep="")
+  cat("```r\n",a$model_code,"\n```\n\n",sep="")
+  cat(a$notes,"\n\n")
+  stopifnot(is.character(a$estimands),length(a$estimands)>0L,!anyDuplicated(a$estimands),
+            all(c("MCMC","Native") %in% names(a$methods)))
+  ref<-get_draws(a$methods$MCMC,a$estimands)
+  target<-a$methods$MCMC$target_id
+  meth<-setdiff(names(a$methods),"MCMC")
+  same<-vapply(meth,function(k) identical(a$methods[[k]]$target_id,target),logical(1))
+  if(!all(same)) cat("Different targets (excluded from matched comparisons): ",
+                     paste(meth[!same],collapse=", "),"\n\n",sep="")
+  meth<-meth[same]
+  if(!length(meth)) {cat("No matched scientific targets.\n\n");next}
+  if(isTRUE(params$strict)) stopifnot("Native" %in% meth,
+       all(vapply(a$methods[meth],function(x) identical(x$status,"PASS"),logical(1))))
+  out<-lapply(meth,function(k) {
+    d<-get_draws(a$methods[[k]],a$estimands)
+    lapply(a$estimands,function(j) {
+      b<-compare_one(ref,d,j);b$approx$method<-k;b$metrics$method<-k;b
+    })
+  })
+  flat<-unlist(out,recursive=FALSE)
+  den<-do.call(rbind,lapply(flat,`[[`,"approx"))
+  # Each method can have a different grid; display the same reference once per panel.
+  rd<-do.call(rbind,lapply(out[[1]],`[[`,"reference"))
+  mt<-do.call(rbind,lapply(flat,`[[`,"metrics"))
+  mt$label<-sprintf("%s %.1f%%",mt$method,mt$JS_similarity)
+  mt$rank<-match(mt$method,meth)
+  mt$y<-vapply(mt$parameter,function(j) max(c(rd$y[rd$parameter==j],den$y[den$parameter==j])),numeric(1))*
+    (0.95-0.14*(mt$rank-1))
+  mt$x<-vapply(mt$parameter,function(j) max(den$x[den$parameter==j]),numeric(1))
+  cols<-setNames(rep(c("#00A6AA","#F18F00","#adbf04","#9C6FAE"),length.out=length(meth)),meth)
+  if("Native" %in% meth) {i<-match("Native",meth);cols<-setNames(rep(c("#00A6AA","#F18F00","#adbf04","#9C6FAE"),length.out=length(meth)),c("Native",meth[-i]))}
+  for (page in split(a$estimands,ceiling(seq_along(a$estimands)/12))) {
+    p<-ggplot2::ggplot()+
+      ggplot2::geom_area(data=rd[rd$parameter %in% page,],ggplot2::aes(x,y,fill="MCMC"),alpha=.38)+
+      ggplot2::geom_line(data=den[den$parameter %in% page,],ggplot2::aes(x,y,colour=method),linewidth=.75)+
+      ggplot2::geom_text(data=mt[mt$parameter %in% page,],ggplot2::aes(x,y,label=label,colour=method),
+                        hjust=1,size=2.7,show.legend=FALSE)+
+      ggplot2::facet_wrap(~parameter,scales="free",ncol=3)+
+      ggplot2::scale_colour_manual(values=cols)+ggplot2::scale_fill_manual(values=c(MCMC="#131516"))+
+      ggplot2::theme_minimal()+ggplot2::theme(legend.position="top")+
+      ggplot2::labs(x=NULL,y=NULL,fill=NULL,colour=NULL)
+    print(p);cat("\n\n")
+  }
+  print(knitr::kable(mt[,setdiff(names(mt),c("label","rank","x","y"))],digits=4));cat("\n\n")
+  for(nm in c("reference_diagnostics","joint_predictive_diagnostics")) {
+    cat("**",nm,"**\n\n",sep="")
+    if(is.null(a[[nm]])) {cat("Pending.\n\n");if(isTRUE(params$strict)) stop(nm)} else
+      print(knitr::kable(a[[nm]]));cat("\n\n")
+  }
+  t<-a$timings
+  if(is.null(t)||!nrow(t)) {cat("Controlled timings pending.\n\n");if(isTRUE(params$strict)) stop("No timings");next}
+  print(knitr::kable(t,digits=4));cat("\n\n")
+  ok<-t[t$valid %in% TRUE & t$target_id==target & t$phase=="end_to_end" &
+          t$cores==1L & is.finite(t$elapsed_s) & t$elapsed_s>0,,drop=FALSE]
+  for(pr in unique(ok$protocol)) {
+    z<-ok[ok$protocol==pr,,drop=FALSE]
+    stats<-do.call(rbind,lapply(split(z$elapsed_s,z$method),function(x)
+      c(reps=length(x),median=median(x),IQR=IQR(x))))
+    cat("**Protocol:** ",pr,"\n\n",sep="");print(knitr::kable(stats,digits=4));cat("\n\n")
+    if("Native" %in% rownames(stats) && all(c(a$reference_status,a$accuracy_gate)=="PASS")) {
+      good<-intersect(rownames(stats)[stats[,"reps"]>=3],names(a$methods))
+      good<-good[vapply(a$methods[good],function(x) identical(x$status,"PASS") && identical(x$target_id,target),logical(1))]
+      if("Native" %in% good) {
+        ratio<-stats[setdiff(good,"Native"),"median"]/stats["Native","median"]
+        print(knitr::kable(data.frame(baseline=names(ratio),speedup=as.numeric(ratio)),digits=2));cat("\n\n")
+      }
+    } else cat("Speedup claims withheld until reference and accuracy gates pass.\n\n")
+  }
+}
+```
+
+
+
+## Verified interim binary evidence (v56)
+
+The balanced two-factor binary CFA has a frozen full-likelihood target (350 observations, six items, 13 unrestricted coordinates), 320,000 pooled MCMC draws and 159,997 weighted independent reference nodes. The verified offline archive INLAvaan-v56-20261203T071353Z.zip has SHA256 cfcf519892b2a679b60b9ff41e2e541791551400ba46ef341a4c8272758e59e8. Both numerical and extraction gates passed. These are retrospective research integrations, not controlled end-to-end timings.
+
+| Method | Previously evaluated nodes | Max standardized mean | Max relative SD | Max CDF | Status |
+|---|---:|---:|---:|---:|---|
+| Ordinary pooled | 98,304 | .014634 | .031781 | .007332 | REVIEW |
+| Balance pooled | 98,304 | .014433 | .032155 | .007086 | REVIEW |
+
+Both miss the unchanged .03 SD threshold. The ordinary pooled approximation's minimum discrete JS agreement across both references and 26 coordinates is 99.927470%, 99.870020%, 99.779738% for 64, 128, 256 interior bins plus explicit tails. The separate weighted KDE plot covers all 13 scientific coordinates; it is not the source of those discrete divergence values. The eight-chain reference batch-mean relative SD MCSE maxima range from .007507 to .008221. Rare two-factor v54 both PASS_PILOT; no claim of general binary production accuracy.
+
+To display the actual verified v56 figure and tables in a non-strict render, extract the verified archive into a directory named v56-evidence adjacent to this QMD (or use the binary_offline parameter below). Strict release rendering remains blocked by incomplete registry and timings. Do not rerun simulation at render time.
+
+```{r}
+#| echo: false
+p56 <- params$binary_offline
+if (dir.exists(p56)) {
+  files56 <- c("balanced-scientific-marginals.png","summary.tsv","shannon-agreement.tsv",
+               "reference-batch.tsv")
+  expected56 <- c("97c0d783773e4093d19a5bac191bbe79eb5b54ada4769d97c5fe74f86209e64f",
+    "fcf9d25fef9f0793620fac41b4903cd602f27254b89940e5160e5cfbe6a4b58c",
+    "aa995875996149aa38925127172a4be89d40389b31fd4618ce536df4b8fc943d",
+    "0d06f5866322522e30efc31df5c27491f35974059023670950f2c5bb62b489be")
+  paths56 <- file.path(p56, files56)
+  stopifnot(all(file.exists(paths56)))
+  if (!requireNamespace("digest", quietly=TRUE)) stop("digest is required for v56 evidence verification")
+  actual56 <- vapply(paths56,function(x) digest::digest(file=x,algo="sha256",serialize=FALSE),character(1))
+  stopifnot(identical(unname(actual56),expected56))
+  print(knitr::include_graphics(paths56[1]))
+  print(knitr::kable(read.delim(paths56[2]),digits=5))
+  j56<-read.delim(paths56[3])
+  print(knitr::kable(aggregate(similarity~method+reference+interior_bins,j56,min),digits=5))
+  b56<-read.delim(paths56[4])
+  print(knitr::kable(aggregate(sd_mcse_rel~batch,b56,max),digits=6))
+} else cat("Verified v56 evidence directory not supplied; archived figure not displayed.")
+```
+
+
+
+## Verified fast binary approximation limits (v57–v58)
+
+The full-covariance warped Gaussian variational experiment v58 (archive SHA256 74c22a847e55b3d7672236fe06855e8e7d2df3a21729346b15d7b4cfe0185f3d) passed its exact Gaussian oracle but both binary fits failed the independent expected-score audit. All binary statistical results remain REVIEW. The earlier positive importance rules are not replaced by Gaussian VB.
+
+| Model | Method | Max standardized mean | Max relative SD | Max CDF |
+|---|---|---:|---:|---:|
+| Balanced | Initial warped pilot Gaussian | .132488 | .257073 | .050444 |
+| Balanced | Full warped VB | .098728 | .335236 | .058391 |
+| Rare | Initial warped pilot Gaussian | .054059 | .096014 | .051989 |
+| Rare | Full warped VB | .053962 | .156669 | .040574 |
+
+Independent variational stationarity .021181/.037552 exceeds .01; training-rule convergence alone is insufficient. The v57 empirical quantile copula reproduced its input pilot closely but did not correct the pilot's posterior error. These are negative results and cannot support release speedup claims.
+
+
+## Verified Linux native binary score bridge (v59)
+
+The pinned v32 Linux build and v59 score-path gate passed on Ryzen AI 9 HX 370, R 4.6.2. Max objective/score gaps 6.82e-13/2.45e-13; all nine tail fallbacks exact. Median GH161 score-batch acceleration 6.79x balanced and 5.46x rare; one-factor complete fit .038/.046s (accelerated slower). These are component results, not controlled full posterior or upstream speedups. v60 complete-fit comparison pending.
+
+
+## Controlled same-version fit comparison (v60)
+
+All 42 fresh-process workers completed on Linux; six of seven configurations meet numerical fit equivalence, Political Democracy remains REVIEW. Three repetitions per method, one thread; these timings are not upstream/MCMC speedups.
+
+| Model | Reference median (s) | Native median (s) | Fit ratio | Status |
+|---|---:|---:|---:|---|
+| CFA | .315 | .150 | 2.10 | PASS |
+| GCP CFA | .431 | .187 | 2.30 | PASS |
+| Political Democracy | .474 | .201 | withheld | REVIEW |
+| Multigroup | .679 | .211 | 3.22 | PASS |
+| FIML | .591 | .180 | 3.28 | PASS |
+| Balanced binary CFA | 2.459 | .850 | 2.89 | PASS fit only |
+| Rare binary CFA | 1.586 | .748 | 2.12 | PASS fit only |
+
+Political Democracy common-state log joint gap 5.479395; light initialization normalization defect identified in source, v61 verification pending. Binary figures are mode/curvature fits, not full posterior correction timings. Original archive SHA256 77b7ad9d4cf3738fd6890cdce28b89764a262c3584f3933760f4e01eeeda0d0f.
+
+
+## Standalone engine development and synthetic negative result (Round 1)
+
+The independent INLAvaanCore repository now contains a guarded fast masked-factor score and a separately tested research-only log-domain candidate. The latter passed a high-precision finite-rule oracle on GCC and Clang (625 scalar points, 24 masked three-factor fixtures; ordinary/tail scaled likelihood-score errors 4.04e-15 / 1.51e-12). No frozen R equivalence, fitted-model, standalone end-to-end, or posterior speed claim yet. The production R path is unchanged.
+
+A new matched-call synthetic posterior study compared direct importance and fixed-ladder tempered SMC using 8704 target evaluations per replicate and eight independent replicates. The metrics below are pooled analytic synthetic reference errors, NOT results on the binary CFA and NOT MCMC comparisons.
+
+| Synthetic target | Method | Max standardized mean | Max relative SD | Max marginal grid CDF | Status |
+|---|---|---:|---:|---:|---|
+| Gaussian | Direct importance | .008912 | .007825 | .006669 | PASS_PILOT |
+| Gaussian | Tempered SMC | .026375 | .029435 | .022656 | REVIEW |
+| Tail mixture | Direct importance | .219970 | .371098 | .071855 | REVIEW |
+| Tail mixture | Tempered SMC | .221332 | .295454 | .074797 | REVIEW |
+
+The new SMC protocol is not selected; original balanced/rare v54-v58 statuses are unchanged. See [standalone evidence and coordination ledger](https://github.com/AlexandreBSimas/INLAvaanCore/tree/3fdd6f0811da712b5ed36b31a5aa65b7e72619ef/research_ledger). Upstream PR #21 closed unmerged; original four-source comparison remains incomplete (corr unavailable). Pending v61 targeted Political Democracy replay. Standalone actual timing, independent full posterior gates and the rendered HTML remain pending. 
+
+## Targeted Political Democracy repair (v61)
+
+The sole failed v60 configuration now passes the original six numerical fit-equivalence gates in all three corrected fits, using the pinned repaired R source over the existing verified Linux v32 compiled installation. Old v60 failure remains visible above. The v61 archive SHA256 is a119d669dc5d1d256fca45488560d1215c8f97396c47430cf4c8cb2fa9400a72.
+
+| Diagnostic | v60 original | v61 repaired |
+|---|---:|---:|
+| Standardized mode gap | .07365852109 | 5.75132e-6 |
+| Covariance gap | .00224681996 | 2.57300e-6 |
+| Evidence gap | 5.43798926906 | 1.69481e-6 |
+| Common-state value gap | 5.47939508385 | 4.54747e-13 |
+| Scaled score gap | .44098334090 | 4.88238e-14 |
+| Covariance gap against full initializer | .207730882956911 | 0 |
+
+All three common-state differences match the exact predicted covariance scatter discrepancy to within 5.42e-13. Fit median .214 s, versus archived v60 reference .474 s (approximately 2.21x cross-session descriptive ratio, not a new paired timing trial); extraction median .116 s. Process memory includes additional diagnostics and is not comparable to v60. Six original passing configurations plus this corrected configuration now have scoped complete-fit equivalence evidence. No claim of full binary posterior accuracy or upstream comparison. Full installed-package regression and HTML rendering remain pending.
+
+
+## Round 2–3 standalone research results (not posterior certification)
+
+| Experiment | Scope | Result |
+|---|---|---|
+| R2 sampled complement | synthetic | REVIEW, even Gaussian |
+| R2 analytic complement | exact constructed ratio | 12/12 PASS |
+| R2 hidden-tail reliability | local diagnostics pass but 10% mass missed | REVIEW |
+| R3 dispersed mode / positive active quadrature | synthetic | 11/16 all-gate PASS; five refinement nonpasses |
+| R3 centered score | finite rule, 21 fixtures per compiler | preliminary numerical PASS |
+| R3 score-only inference | three analytic nonGaussian targets, Gaussian carrier sampler | implementation PASS |
+| R3 native one-factor CFA | synthetic counts, two rules and two compilers | 4/4 finite-rule implementation PASS |
+
+The hidden-tail construction is recovered in all four R3 repetitions, but finite dispersed starts still cannot certify global coverage. No real binary posterior accuracy claim; v54/v56 and v57/v58 limitations retained. The restricted standalone fit uses 61 score calls, including final curvature checks; isolated fit times .000451–.001270 s, sample times .0188–.0199 s for 100000 Gaussian carrier draws. No matched upstream or R speedup claim. Frozen actual R comparator, independent binary posterior checks, broader integration, actual offline R installation and rendered HTML remain pending. See INLAvaanCore research_ledger evidence and exact source pins.
+
+## Round 4 research checkpoints
+
+| Experiment | Result | Scope |
+|---|---|---|
+| Adaptive active-plane refinement | 16/16 | Reused synthetic cases; no global certificate |
+| Nonlinear conditional scientific moments | 3/4 | Known conditional oracle; one refinement REVIEW |
+| Centered hostile score additions | 3/3 per compiler | Finite-rule numerical checks |
+| Restricted multifactor binary CFA | 2-factor fit; 3-factor map/score | Synthetic implementation checks, no R or MCMC fit parity |
+| Skew-normal summaries | 294/294 per compiler | Density and identity/exp moments only |
+| Frozen comparator / offline R fixture | Host trial dispatched | Actual R results outstanding |
+
+The two-factor synthetic fit took 0.0548–0.0600 s (122 evaluations), not a controlled real-model speedup. All original posterior gates remain; balanced REVIEW, rare PASS_PILOT, structural REVIEW. Previous v61 and six accepted v60 configurations are unchanged. No new independent reference fits. The host trial is staged independently and preserves failure archives. HTML rendering remains outstanding.
+
+## Release assessment
+
+The final independent auditor must rerun the frozen experiments from source, verify target equivalence and diagnostic gates, inspect every marginal and the worst-case metrics (not only averages), verify joint/predictive behavior, and reproduce controlled timing results. Missing results, unsupported configurations, incompatible upstream targets, and failures must be documented. This scaffold has no numerical result bundle yet; a non-strict render is not release certification. The runner and model adapters will be filled as implementations and independent references become available.
+
+## Round 4 actual host closure — 2026-12-03
+The Linux development R fixture passed actual R CMD build/install/check (Status: OK), 8.40s and 156944 KiB; see Core evidence/R4-fixture-return.md. Frozen comparison original return had 68/107 PASS, 39 resource-policy refusals, preserved. Targeted replay INLAvaan-R4-cap-replay-frozen-20261203T160259Z.zip SHA256 fbe6cc62338c05b40d34d31b87a44fc3bb4f176aa2fdd8799349affa0ac32fc9: 39/39 outstanding rows plus one linkage smoke PASS, exit0, 61/61 manifest entries verified; original TSV and archive receipts byte-identical. Combined 107/107 scoped comparison records, including original linkage smoke and masked cross-loading check. Guarded paths 98 ordinary successful comparisons and 9 matching intentional tail refusals; centered path resolves all 107. Max centered absolute log-value 4.656613e-10, absolute score 3.146124e-8, scaled score 2.047736e-13; original 1e-8 absolute value/scaled score thresholds unchanged (absolute score descriptive). Six archived probes exactly match. Independent exported finite-rule replay of all 39 cases against SciPy and recompiled GCC14.2/Clang17 each 39/39 PASS. Same finite quadrature target only, not continuum quadrature convergence or posterior accuracy; original R-loaded C++ log evaluator, not pure R. Host replay 18.53s and 197772 KiB process RSS. Summed recorded method elapsed across 98 ordinary rows: reference 1.797s, R guard .417s, core guard .373s, centered 7.720s; descriptive cross-session totals (4.82x guarded vs reference, centered 4.30x slower than reference), not a controlled repeated complete-fit benchmark. Preserve slower centered fallback cost; no production dispatch change. All R4 host execution actions closed; balanced REVIEW, rare original PASS_PILOT, structural REVIEW unchanged. General structural GCP, full posterior inference, compatibility, CRAN and HTML remain outstanding.
+
+## Round 5 actual-target development (2026-12-03)
+
+Round 4 finite-rule equivalence and Linux fixture gates remain closed. New standalone C++ fits of exported archived actual balanced (GH81) and rare (GH161) binary targets passed independent finite-rule numerical comparison (maximum scaled Hessian discrepancy 3.34e-8, covariance 6.84e-11, evidence 4.42e-10). Balanced raw BFGS and diagonal-scaled BFGS initially stalled; checked Newton polish and scaled fit resolved this without relaxing tolerance. Balanced/rare native fit time 0.382/0.462 s, not a paired R speedup. Actual archived R covariance/evidence comparison pending read-only export; rare GH161 is not the archived v60 GH81 fit. GCC/Clang ASAN/UBSAN balanced integrated fit and 1024 transformed carrier draws passed. General structural GCP and cross-loadings remain open.
+
+Experimental guarded->centered dispatch passed 10 cases/compiler (3 guarded, 7 fallback); actual balanced investigation 4434/4434 guarded. The existing 98-row R4 timing table is unchanged. Cached log weights and expm1 preserve centered arithmetic, but paired median changes were only 1.042x ordinary balanced, 1.025x tail balanced, 0.967x tail rare. Do not promote the centered path to default. No conventional-log intermediate tier or unrestricted reliability certificate. No new public ABI or audit-branch production dispatch.
+
+Actual balanced full-density positive importance investigation: 256 training points, four paired independent scrambled Sobol replicates of 512 each per proposal, five active coordinates Student-t7 with conditional Gaussian complement and 20% Gaussian defensive mixture. Maximum replication mean/SD/CDF discrepancies Gaussian .7524/.5138/.6049, structured .5222/.3670/.4288; both REVIEW against .03/.03/.02 internal screens. No independent MCMC acceptance samples used. 4434 evaluations, 20.73 s internal, peak RSS 148120 KiB, earlier failed fits additional. First 3/5 empirical residual-score directions explain .7923/.9025 on broader training design, not the earlier selected .94794/.997198. Preserve original failures; no posterior acceptance changed. Positive full-density weights account for complement discrepancy, but proposal not reliable enough.
+
+Upstream inlavanilla inspected at 391d9805725df47fef1effee30b49bc7bd1f0a66: canonical correlation root, signed axis gradient cubature, directional contraction check and capped Broyden; marginal linear-width correction and conditional scans, log-density weighted skew-normal fit, exact-tail quantile and score spline; default Gaussian copula uses Laplace correlation. Native one-dimensional checked VB/Broyden oracle and bounded SN CDF/quantile oracle pass, not complete upstream parity. No vanilla R files modified.
+
+Separate source-only opt-in R integration branch native-core-snapshot-r5 at 0a661d3661c4ba2659a881fd1a41d2e82f1c7bbe vendors accepted guarded ABI v1 at exact R4 core pin; default unchanged, explicit log-domain compatibility fallback, no experimental hybrid. Actual integration build/check pending. All original four-branch, continuous acceleration, independent MCMC, scientific figures, JS agreement and compatibility obligations preserved; no new MCMC plots, HTML not rendered here. See Core research_ledger/evidence/R5-execution.md and handoffs/R5-return.md.
+
+## R5 reference return and current upstream separation (2026-12-03)
+Actual historical R export PASS (16/16 manifest, exact receipts), no new R fit/MCMC. New standalone rare GH81 native fit 81 calls plus initialization, .2703s, 82 guarded, stationarity1.701e-13. Both balanced and rare GH81 saved R mode/covariance/Laplace comparisons pass: standardized mode2.532e-6/7.119e-7, standardized covariance2.378e-6/5.199e-7, absolute logjoint4.775e-12/1.137e-13, evidence1.095e-6/4.281e-7. Hessian discrepancies2.024e-6/3.423e-7 against inverse of saved covariance, not separately saved Hessian. Independent rare GH81 oracle passes. Historical scope only, no full posterior gate. Evidence and exact source pins: INLAvaanCore 71900ce26158040fa6e9ee6e02faf2badf2dbc45, research_ledger/evidence/R5-reference-return.md.
+Current upstream heads independently verified: INLAvaan 0.4.1.9002 2ea8e784bd8a6ca81221ee40712572ce6e5acec5, inlavanilla 26.12.03.9000 391d9805725df47fef1effee30b49bc7bd1f0a66; actual inst/inlavanilla.lock pins v26.12.03 2f50d1a91e3d75ffff5cfb0f39629204673d99fb. All 13 vanilla source blobs identical across vendored release/development/upstream INLAvaan. Release/dev delta DESCRIPTION and NEWS only; previous upstream INLAvaan 07a7cf3 to current NEWS only. Preserve distinct H historical audit, U current upstream compatibility, N new native scientific improvements. Rolling algorithm-by-algorithm registry research_ledger/UPSTREAM_COMPATIBILITY.md in core. At every round recheck live heads, lock, tree deltas, inspect all relevant algorithm/API changes. Upstream engine adapter remains single engine entry, no modifications of vendored vanilla files, no rebase or original PR modification. Do not restore historical NORTA, unchecked VB or ordinal/PML defaults. Upstream now explicitly rejects ordinal/binary; new full likelihood binary is a new extension, not evidence of U parity. Existing integration branch is historical source-only, must be reviewed against latest adapter before build/merge. Preserve 23 upstream-only and 7 audit-only declarations and behavioral gates. No code modifications in this audit documentation commit. Balanced REVIEW, rare PASS_PILOT, structural REVIEW unchanged. No local execution required; HTML and full current-upstream parity outstanding.
+
+## Round 6 actual balanced posterior and native inference development
+Historical GH81 equivalence remains closed. All upstream heads and lock verified unchanged from R5. H historical, U current upstream, N native extension remain distinct. Actual new standardized-threshold conditional proposal: 64 train/16 held-out conditional Laplace fits; mode RMSE .013449 -> .004403, logSD RMSE .005068 -> .000473. Four independent 1024-point replications mean/SD/CDF gaps .298372/.582102/.145892, min tail ESS2.8173; REVIEW. 5623 full target calls, internal24.252s, RSS149308KiB. Loading4 tail state contributed 80.3% of one replicate variance. New loading-product ridge proposal (r=a/sqrt(1+a^2), marker and within-factor products), exact invertible-domain Jacobian and defensive mixture; train only on previous proposal samples, no final independent MCMC. Four new held-out 1024-point designs; 3745 target calls,351 invalid-domain zero-weight outcomes; ESS455–494, max weight .010697, mean/SD/CDF gaps .048980/.097988/.064429, min upper-tail ESS4.4504; still REVIEW at .03/.03/.02. Internal16.6275s, RSS149548KiB. Combined additional investigation 9368 calls,40.88s internal; not production timing. Preserve both negative results.
+
+Native canonical root, checked VB, linear marginal scans, ridge bend, SN fits and direct Laplace-correlation copula integrated. 2D analytic quartic workflow passes both compilers. Actual accepted balanced carrier reused: 54 VB+313 scan calls, all guarded; contraction .140330, j0 -.213751,j1 .041132, shift .404866 SD, max NMAD .046281, unscanned mass .006756, ridge bend .318765 exceeds upstream .25 summary flag. 13 marginals and128 draws; compiler-identical finite outputs; 4.628/4.751s correction only, not complete fit. No statistical acceptance or U parity. SN objective same as upstream but independent solver, bounded quantiles; alternative scans and exact budget accounting outstanding.
+
+General bounded GCP map with explicit precision/covariance graph choice, caller-ordered free positions, d0 and fill recurrence, analytic Jacobian: 32 configurations/compiler; max correlation error6.66e-16, FD Jacobian1.204e-10, graph zeros2.22e-16. No full structural-model integration or transformed-prior Jacobian. Transactional dispatch pre/post cancellation passes strict sanitizer tests both compilers; internal allocation and cancellation coverage incomplete. ABI unchanged. Historical integration development branch ffd49ee0843e2677886c051eca81f8070b917170 distinguishes uncertainty/resource fallback; current-upstream baseline 2568166a45329f09ab225896b1a5d02e226759c5 from exact upstream, private registered guarded probe only, adapter and all13 vanilla files unchanged. Actual host validation pending. See Core R6 ledger. No original contribution changes or production merge.
+
+Showcase HTML render: from exact audit checkout, with archived showcase-results.rds and v56-evidence supplied as appropriate, run `cd docs/native-audit; quarto render INLAvaan-native-showcase.qmd --to html -P results:/absolute/path/to/showcase-results.rds -P binary_offline:/absolute/path/to/v56-evidence -P strict:true`. Requires R, Quarto, knitr and existing plotting dependencies. Use actual archive paths, not invented files; missing inputs must remain explicit. No rendered HTML here because R/Quarto unavailable; no new MCMC plots or JS comparison claimed. Preserve all previous plots, models and benchmark obligations.
+
+## Round 6 actual Linux integration return
+Actual R 4.6.2, Ubuntu 26.04.1, GCC 15.2.0. Historical ffd49ee0843e2677886c051eca81f8070b917170 and current-upstream 2568166a45329f09ab225896b1a5d02e226759c5 both compile/install and pass dedicated regression. Historical synthetic one-factor GH15/31 off/on mode, standardized covariance, logjoint, Laplace evidence gaps all exactly zero; explicit ordinary/tail/invalid/resource and opt-in fallback gates PASS. Times .011/.009 s single observation, not reliable speedup. Upstream untouched reference 2ea8e784bd8a6ca81221ee40712572ce6e5acec5 and integration engine fixtures PASS and returned RDS bytes identical; matched adapter, normalized Gaussian and mode Hessian hook, checked VB/Broyden/budget, linear width and bend, SN fitting, direct copula, Taylor LOO/WAIC, ordinal refusal and selected exports. Private native probe gaps 3.552714e-15/8.881784e-16/8.881784e-16 (value/loading/threshold). This is U preservation of the R default route, not native corrected-inference parity. Full upstream source-tree comparison: only DESCRIPTION/NAMESPACE changed plus 11 new snapshot files; all original R computational code, vendored files and tests identical.
+Strict package-check gates remain REVIEW. Historical 2221 pass/2 fail/15 skip/0 warn; 1 ERROR,6 WARNINGs,3 NOTEs. Both failures test-plot.R lines26/29 expect ggplot despite unavailable optional ggplot2; source confirms base graphics fallback and NULL return, and test lacks dependency guard. Likely dependency-driven, not confirmed by rerun. Additional check issues: missing suggests/vignettes, missing demo index, Rd signature/argument discrepancies, GNU Makevars, unsafe unlockBinding and undeclared globals, hidden .git from runner worktree. Current integration 3510 pass/0 fail/306 skip/1 warn; R CMD check exit0, 2 WARNINGs,2 NOTEs: optional dependencies/quarto, unbuilt vignettes, .git, vignette note. No clean CRAN claim, warning detail not isolated in returned test summary; upstream reference R CMD check not run, so no matched baseline check attribution. Runner built directly from worktree, should use clean git archive source export in future. Historical installation51.39s/3058312KiB RSS, check101.65s/3055472KiB; current integration install7.92s/152892KiB, check118.81s/349956KiB. These are installation/check costs, not fitting benchmarks. No numerical regression reruns needed. Follow-up package hygiene and optional-dependency plotting verification should be separately scoped; preserve all original nonpasses and do not change Status: OK gate. No immediate local action, pending central reconciliation. Core evidence R6-host-return.md. Balanced posterior REVIEW/rare PASS_PILOT/structural REVIEW unchanged. No production merge.
+
+## Round 7 research and packaging checkpoint
+R6 host accepted bounded scopes retained, strict checks REVIEW. Actual balanced new exact-support marker transform: for r_i=a_i/sqrt(1+a_i^2), p_j=r_0 r_j, s=max|p_j|, marker a_0^2>s^2/(1-s^2); v=.5 log(a_0^2-s^2/(1-s^2)), z_j=atanh(p_j). Inverse a_0=sqrt(s^2/(1-s^2)+exp(2v)), r_j=p_j/r_0, a_j=r_j/sqrt(1-r_j^2). Raw log-marker Jacobian per factor log(exp(2v))-2log(a_0)-2log(r_0)+sum[log(1-p_j^2)-1.5log(1-r_j^2)], plus standardized-threshold scale and asinh correlation Jacobians. Exact a.e., max tie has measure zero. Inverse and FD Jacobian discrepancies 3.21e-12/9.89e-10. Fixed positive defensive t mixture trained on R6 proposals only. 4x1024 per method; direct mean/SD/CDF gaps .06288/.15549/.08574, 4x4 conditional stratification over two markers with 64 outer states .16910/.28460/.15391. Both fail unchanged .03/.03/.02; conditional grouped min tail ESS1.12, variance ESS2.62, outer ESS39.5–49.5. Direct min tail ESS4.11, variance ESS13.68. Prior R6 proposal remains better empirical candidate, CDF grids differ; neither method establishes MCMC accuracy. Initial run interrupted during final direct replication, resumed only missing seed after verifying regenerated coordinates exact; 8192 completed evaluations, unknown partial extra calls, no total clean timing claim. Conditional17.30s internal, last direct seed plus saved-result processing4.26s, resume RSS150040KiB. No independent acceptance-reference access or repeated closed fits. Balanced REVIEW, rare PASS_PILOT, structural REVIEW.
+
+Upstream 0.4.2 at 225e0536e39a264e7a9cfbe39b8865c0866dd795, eleven commits and thirteen changed/added files independently compared. New model_checks internal field, information condition warning at 1e10, free variance median <.005 implied variance, negative pD; separate inlavaan_model_warning, wiggle/scope exclusions. New lavaan fixed.x=FALSE random slope construction catches only targeted refusal and rebuilds cache using fixed moments; retain tests and API. Locked vanilla source unchanged, all thirteen blobs match release/development. New independent native-core-current-upstream-r7 e09a08c43faf3f9f82828eec93b17fc7f1c511b5 from 0.4.2, exact R6 snapshot copied, default R engine unchanged by source inspection; actual new baseline test pending. R6 branch retained. Historical integration 08229e5d289e782660786904881a619c9657d1eb adds optional ggplot test and absent fallback, Rd/roxygen fixes, demo index, stats imports, portable R-configured OpenMP flags and consistent local VB argument name; no changed kernel. The inla_integration undefined variable and unlockBinding safety note are genuine unresolved issues, not hidden; macOS configured OpenMP behavior requires testing. Matched clean archive build and full examples/vignettes/tests check except PDF manual; dependency and Quarto preflight. New validation package INLAvaan-R7-linux-validation.zip SHA256 2b588e13980b683151ac96ceebadd69390824798846b1f88c19c453303c22a35. R unavailable in hosted runner; manifest/tamper/missing-R archive checks only, source-pinned first host execution. Strict Status: OK remains mandatory, no CRAN claim.
+
+Native bounded Taylor predictive diagnostics (whitened score/Hessian, unit terms, separate LOO/WAIC fallback) 40/40 per compiler, maximum scaled discrepancy2.24e-15 vs NumPy. R6 analytic fixture fallback reproduced. Near divergence boundary explicitly refuses as numerical uncertainty rather than silently changing sign; this is not exact U boundary parity. Full SEM derivative extraction, trace approximation, standard errors and public diagnostics pending. R6 native pipeline and GCP retained unchanged; broader structural integration, intra-tier cancellation, matched full VB/scans/copula parity not completed in R7. No new full-model speedup, reference plots or HTML rendered. Prior rendering instructions preserved. See core research_ledger/evidence/R7-execution.md. All prior deliverables remain mandatory.
+
+## R7 actual Linux host reconciliation
+At historical 08229e5d289e782660786904881a619c9657d1eb, actual clean-export build/install, ggplot-present and explicit base plots, separate absent-ggplot fallback, examples, vignettes/rebuild, documentation, portable Makevars, compiled-code and package tests all PASS. Full suite 2302 pass/0 fail/3 skip/0 warn; R CMD check --no-manual exit0, Status: 1 NOTE. R6 1 ERROR/6 WARNINGs/3 NOTEs and 2221 pass/2 fail/15 skip/0 warn retained as historical evidence. Original plot failures resolved. Remaining note includes two real findings: unlockBinding on parallel detectCores in R/utils.R and unbound inla_integration in inlavaan(). Neither suppressed nor certified. Strict H gate remains REVIEW. H build/install/check 88.92/49.98/122.70s; check peak3055488KiB, not inference benchmark. H dedicated tests here are plotting regressions, not a new off/on binary fit. Previously accepted R6 binary scope retained at its pin.
+U reference 225e0536e39a264e7a9cfbe39b8865c0866dd795 and integration e09a08c43faf3f9f82828eec93b17fc7f1c511b5 both actual matched Linux R CMD check --no-manual Status: OK, 5608 pass/0 fail/26 skip/2 identical scientific warnings (WAIC divergence, identification); engine and model-check RDS pairs byte-identical, private native probe PASS. U strict Linux gate closed at exact pins, not full native replacement or universal CRAN certification. R 4.6.2, Ubuntu26.04.1, lavaan0.7-3, GCC15.2.0. NOT_CRAN=true, incoming checks disabled, no manual. No new source changes or user-local execution needed pending central reconciliation. H/U/N distinctions maintained; balanced REVIEW, rare PASS_PILOT, structural REVIEW. Core evidence R7-historical-host-return.md and R7-upstream-host-return.md. HTML and remaining scientific deliverables outstanding.
+
+## R8 frozen binary posterior and opt-in native curvature
+
+R7 acceptance remains pinned; both original host archives rehashed unchanged. No final MCMC reference used, no new proposal or accepted fit rerun. The R6 positive loading-ridge carrier remains frozen (four independent evaluation replicates, 3745 valid weighted points of 4096; 351 invalid-support draws retain zero weight). Training uses independent R6 transport replicates (4096 points). With y=L^{-1}(theta-mode), L from the frozen Laplace covariance, the score is L' times the raw-coordinate target score. For any compactly supported C1 vector field v, integrating div(pi v) gives E_pi[div(v)+v' score]=0 for the normalized smooth raw-coordinate density. The radial C1 taper b is one through radius 8, zero beyond 16, and cubic 1-3t^2+2t^3 between. This tapers the controls, not the target. For coordinate vector fields b e_i and b y_i e_i, and symmetric affine off-diagonal fields b(y_j e_i+y_i e_j), the controls follow directly by the product rule. Fixed weighted training centering/scaling and ridge coefficient 0.01; 26 diagonal/constant or 104 constant/affine controls. For normalized positive IS weights w, moment-specific estimator sum w(f-beta'h) is not exactly unbiased: self-normalized ratios remain biased in finite samples. Positive carrier unchanged; no corrected density implied.
+
+| Method | Max standardized mean replication gap | Max relative SD gap | Max CDF gap | Gate |
+|---|---:|---:|---:|---|
+| R6 frozen | .0489800 | .0979877 | .0644289 | REVIEW |
+| R8 26 controls | .0304538 | .1544462 | .0593754 | REVIEW |
+| R8 104 controls | .0224902 | .1107053 | .0557079 | REVIEW |
+
+Original thresholds .03/.03/.02 unchanged. Loading2 SD gap .0980 -> .0584/.0740; loading5 .0897 -> .0839/.0723, but loading4 worst SD .1544/.1107. Training-standardized covariance maximum gap .20529 -> .16616/.14532; empirical min eigenvalues .18433/.17568/.18012, no positivity guarantee for arbitrary moment-corrected covariance. Corrected CDFs invalid (max 1.000075/1.001755, min increment -.0006404/-.0014372); retain failure, no clipping or projection to conceal it. Pooled variance contribution ESS loading2 147.23 and loading5 127.00 out of 3745; tail ESS 34.28/29.25 at valid proposal 95th percentiles (not posterior quantiles); original per-rep min tail ESS 4.4504. LogZ across four reps -1368.018474,-1368.031329,-1368.012141,-1368.041885. Stable normalization is not stable tail variance, and Stein controls do not identify missed modes. 7841 replay scores all guarded, 33.295s scoring/compression then interrupted summary; resume uses saved scores only, .314s summary, peak 313412 KiB. No clean combined runtime or speedup claim. Rare PASS_PILOT, balanced REVIEW, structural REVIEW. Do not select control family using independent MCMC, and do not substitute moment-specific controls for the positive carrier.
+
+R8 native SPD inverse bounded n<=64, diagonal equilibration, Cholesky solves, symmetric result, scaled residual <=1e-10, transactional failure. GCC/Clang 18 SPD configurations each, max equilibrated gap 2.81e-14 against NumPy, four refusal configurations each. Core 1176b3c2e264d06e64284b97cb72e131f6a50807, header blob 1dc3f8a797a35eb2ea04ecfc4269972956d32ba1. New independent R candidate native-core-current-upstream-r8 dea2b52323fb6b545a511eb961ce26349f532e26 derived from accepted R7 U e09a08c43faf3f9f82828eec93b17fc7f1c511b5. Option inlavaan.native_curvature=TRUE replaces only the inverse in the existing saturated-means Gaussian Hessian hook; unchanged target, prior, parameter order, R likelihood/optimizer/corrections, no new default fields, native and unsupported route counters when enabled. Unsupported dimension uses R; numerical/resource errors are explicit. No native full inference or speedup claim. Actual R off/on fit and changed package check pending; upstream ordinal refusal retained. Exact thirteen vanilla blobs and lock unchanged against both release and development.
+
+New 3D correlated native quartic fixture: canonical root, VB shift (.0526,.0318,-.0269), contraction (.501362,-.387106,-.383713), 14 gradient calls of 98 budget, VB evidence correction .00160235, widths (.0382,-.00239709,-.01944895), bends (.00520988,.01166970,.00112213), scan 73 calls, three SN fits and 21 quantiles. GCC/Clang stage TSV byte-identical. Matched R-stage export prepared against exact locked engine; not yet executed. SN fits are diagnostics because GN and nlminb differ. No complete native parity claim.
+
+Historical source audit recovered original cpp_port b1874b96dd32ee42d30f00ffe88fd65f89c81fd9 Gaussian sampling. Port 49364abe01bbeae04f293b606893e2fbcce9f85a added explicit grid consumer and dangling argument, no fit producer. Historical Laplace/PML fit passes NULL specifically on this route, saved-grid consumer retained. Lazy evaluation masked defect outside sampling. For unknown core count lavaan >=0.7-2 uses supported serial options without namespace mutation; old affected lavaan gives classed upgrade refusal only on unavailable core detection. H candidate 93bff587583e289ca3dd2ab4d70320a7f1891f14, new fit-time sampling and saved grid tests, injected NA detection and namespace immutability checks; old skipped PML fixture and source-only documentation lint remain explicitly skipped, not passed. R not available here: source changes pending host strict check. No new structural integration or intra-tier cancellation completed in this R8 checkpoint; previous validated bounded structural maps and guarded kernel retained.
+
+Showcase preview remains non-strict because registry/acceptance incomplete. Render the single authoritative QMD at this revision with verified v56 evidence (archive INLAvaan-v56-20261203T071353Z.zip SHA256 cfcf519892b2a679b60b9ff41e2e541791551400ba46ef341a4c8272758e59e8) if available. The four plot/table hashes inside QMD are mandatory. No final independent MCMC draws available in hosted runner; no new reference plots fabricated. Existing R6/R7 timing and failures retained; no new matched full-workflow acceleration measurement. Quarto host rendering and new package gates remain open. 
+
+## R8 actual host returns and repair 1 (2026-12-04)
+All 87 manifest hashes across three archives verified. H original 93bff587583e289ca3dd2ab4d70320a7f1891f14 failed vignette rebuild before standalone install/regression/check because native_lisrel_build_options still called removed with_safe_detectCores. This is our source migration oversight, not a demonstrated numerical failure. H repair 71178938b5e30c85d5dc712164c4981473541ad8 applies safe_lavaan_args directly before lavOptions, preserves nonmutating compatibility helper, tests injected NA in light options; no changed kernel/grid semantics. Actual H regression and strict check remain pending.
+U exact dea2b52323fb6b545a511eb961ce26349f532e26 actual clean build/install, three actual CFA fits, dedicated off/on field/counter and unsupported route assertions PASS. Scaled coefficient/mode/mean/log evidence gaps zero, Omega 3.453831e-18. R CMD check --no-manual Status: OK, suite 5608 pass/0 fail/26 skip/2 same scientific warnings. First bounded actual fitting curvature component gate PASS (not native full inference). Build25.86s, install10.54s, check536.81s peak785544KiB; single validation times not speedups. Remaining standalone inverse/refusal and correlated stage comparisons not reached because upstream.R missing closing parenthesis. Fix validation script only; no U source changes. Repair pack INLAvaan-R8-host-repair1.zip SHA256 9b45a294a45961038b586a236eff117fc8eda7b8c3b41113119852a083609be3 reuses exact original U return hash and pin, skips completed fits and strict check, parses fixtures before build, runs only outstanding stages. H full check genuinely required after changed source. R/Quarto unavailable in hosted runner, actual repaired fixture execution pending.
+Quarto actual nonstrict HTML render PASS for exact prior QMD blob c2f6f4cf30c37cb96fa6c33df5bec1fd41f71dc7, audit commit 6e295ad53d7e47e68a6e5a2ff67afe31345cf636. HTML SHA256 483089152fcb27bc6823729f857d820b1b96681dc22bf2ddf36973a6a38a688f, 1319193 bytes, title and R8 section inspected; 18 model registry cases pending and no embedded posterior plot (results RDS not supplied, exact v56 archive absent). Preserve actual HTML as returned preview, not a complete scientific showcase or strict release render. Rerender only when exact v56 evidence or valid results bundle becomes available, or after substantive report updates. All original failures and prior accepted scopes retained. No new scientific posterior acceptance, no merge, no production speedup claim.
+
+## R8 repair1 host reconciliation (2026-12-04)
+Both archives CRC and all 99 manifest hashes, nine original pack members each and 72 source receipts verified. Historical 71178938b5e30c85d5dc712164c4981473541ad8 clean build/install, dedicated sampling/grid/serial regression PASS; R code analysis OK (both previous NOTE findings resolved), all examples/vignettes PASS. Strict check remains REVIEW: 2318 pass/1 error/3 skip/0 warn, Status: 1 ERROR. Sole failure is new test fixture within(int,...) on class inlavaan_internal, while identical direct-list assignment in dedicated fixture passes. Test-only commit 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed, new test blob 5ab6095583157b498f8fc24e992335a5460f4264; exact diff verified one test file only, no implementation change. New repair2 pack SHA256 fb80653a2a173d28ed50e102557e821c41b0073fff96f5fe97048e565a8bbcbf verifies prior H regression return, parent and test-only diff, parses test before full clean build/check. No separate accepted regression or U fit/check repeated. Actual R execution pending. U dea2b52323fb6b545a511eb961ce26349f532e26 remaining inverse/refusal/ordinal checks PASS. Correlated 3D stage scaled gaps root4.6274e-16, shift6.7571e-17, check1.0353e-15, VB counts0, evidence1.0825e-18, grid4.9343e-16, raw1.2097e-15, width3.4033e-18, bend1.0354e-17, quantile1.59335e-10. All ten numerical gates pass, SN optimizer diagnostic only. Prior U actual fit/strict Linux check retained at identical pin. No broader inference parity or speedup claim. v56 original source recovered at 42386bd8f7ecf587599fc678c4565cdd0de4de79, run-v56.R blob702980fa3547c8f70116594e6ce30502efb643c6; requires saved balanced-v11/v12 and v55 three rule RDS and summary, zero new likelihood calls by contract. Recover original archive or offline replay only if inputs available; new archive/figure hashes must be independently audited rather than replacing old hashes blindly. No new MCMC or scientific acceptance. Existing preview preserved.
+
+## R8 final historical host reconciliation (2026-12-04)
+Exact historical test-only correction 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed now passes actual Linux R CMD check --no-manual Status: OK, zero errors/warnings/notes, 2321 pass/0 fail/3 skip/0 warn. Source receipt 34/34 matches dispatched pins and independently retrieved Git tree; verified one test-only change relative to 71178938b5e30c85d5dc712164c4981473541ad8 and prior dedicated sampling/serial regression archive exact SHA. R4.6.2 Ubuntu26.04.1 GCC15.2.0; examples/vignettes/rebuild and code analysis all OK. Build78.04s, check130.54s peak3053952KiB, not inference speedup. Original R7/R8 failures retained. Current-upstream R8 dea2b52323fb6b545a511eb961ce26349f532e26 previously accepted actual opt-in fit, strict Linux check and remaining ten correlated stage comparisons; no repeat. Both strict Linux development check gates closed at exact pins; no PDF manual, incoming, cross-platform or full native inference certification. Three historical skips remain explicit, absent-ggplot fallback independently passed R7. Balanced REVIEW, rare original PASS_PILOT, structural REVIEW. Actual nonstrict HTML preview remains pinned to prior QMD, full plots and model bundle outstanding. User located only balanced-v12.rds from v59 host work; original v56 archive and other required v55/v11 inputs not located. Do not rerun expensive scientific fits merely to reconstruct v56. Preserve v12 and consider a distinct, labeled offline comparison from available frozen carrier/reference after central review; do not claim original v56 reproduction or change its expected hashes. No immediate user-local execution needed, no production merge. See core evidence/R8-repair2-return.md.
+
+## Round 9 development checkpoint (2026-12-04)
+
+R8 accepted historical 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed and U dea2b52323fb6b545a511eb961ce26349f532e26 remain closed at exact pins. No repeated historical check. The R9 upstream INLAvaan 0.4.2 ded3bd2b39c118185f211d1804821479d37289a6 and inlavanilla development 92daf2f6cd113660d3a18e6a7a27136f1d2847e4 lock v26.12.04 49599818ad48535996274dca2fe95e3316149c5e verified, all 13 vendored identities exact. New theme role options and message stream/suppressMessages, progress, printed scan and column headings, prior/simulation messages, prediction and cached LOO conditions preserved. R9 independent integration 891ac0f9dbbdb2cf574e6b43ed3b266ef1b5bb27 (initial 73f7fea3ffed9fa04b96ddd4a85b12bc2dabb435), native curvature remains opt-in and new Taylor batch opt-in; actual matched new reference/default/on tests and strict checks pending.
+
+### Positive tail-targeted experiment
+
+For normalized pi and iid self-normalized importance sampling, the asymptotic variance for g is the integral of pi squared times (g-E_pi g) squared divided by q. The sum of weighted variances is minimized by q proportional to pi times the square root of the weighted sum of squared centered integrands, when integrable. R9 approximates this using frozen R6 transport training, pilot scientific mean/variance and upper-tail cut; defensive raw-coordinate mixture .5 t7 moment-target weighted, .25 t7 ordinary, .25 broad t5, no truncation and no final reference use. Full support and polynomial lower bound imply integrability for scientific polynomial moments under Gaussian physical loading/threshold/raw-correlation priors and bounded likelihood (exact arithmetic). Four independently scrambled 1024-point replicates, 4096 guarded calls, 18.51s, training fitting .012s on 4096 existing pilot points (original generation cost not free). R6 comparison uses 4096 attempts but 3745 evaluations; 351 zero-weight invalid support outcomes retained.
+
+| Method | Replication mean | SD | CDF | ESS range | Min variance ESS |
+|---|---:|---:|---:|---:|---:|
+| R6 positive carrier | .0489800 | .0979877 | .0644289 | 455–494 | 20.88 |
+| R9 moment-target mixture | .1346505 | .2435632 | .1450708 | 114–187 | 4.03 |
+
+Both REVIEW at unchanged .03/.03/.02; R9 worse, training reweight ESS120.89. Max weight .05335 vs .01070, common pilot upper-tail ESS2.31 vs4.68, correlation replication range .37158 vs .24031. No further tuning of this proposal; retain R6. R8 Stein invalid CDFs and hidden-mode counterexample remain recorded; positive weights and finite-sample diagnostics do not certify global coverage.
+
+### Structural target and bounded native inference
+
+New q3 nine-item 21-parameter binary precision-star disturbance model: free positions (2,0),(1,0), d0=(3,2,1), fill L21=-xy/2, correlation C with C23=rs and inverse C23=0. Structural eta3 = beta eta2 + disturbance3; one free cross-loading, two positive markers, third fixed1, unit probit residuals. Uniform scientific r,s density 1/4 and exact determinant 2 sqrt(x^2+4)/[(1+t^2)D^(3/2)], t=y sqrt(x^2+4)/2, D=4+x^2(1+t^2). Normalized priors and analytic prior chain; 240 obs,225 patterns with missingness, fixed GH7^3. Independent NumPy/SciPy direct log-domain quadrature and finite differences: maximum value6.82e-13, score1.78e-8, map2.22e-16, Jacobian5.03e-11, prior1.07e-14, prior score2.87e-10, scaled H3.96e-6. SciPy BFGS using C++ score converges with stat4.37e-7, min H eigen5.17. Fully native optimizer stalls (111 calls, 3.72e-7 vs 3e-7), initial sanitizer assertion failures preserved. Independently polished starting mode gives native final-curvature stat3.78e-14, 85 calls, logjoint -1265.716225212801, log evidence -1284.598818419739; GCC and Clang ASAN/UBSAN pass final curvature and transactional refusal tests. Not general identification proof, GH refinement, arbitrary graph/bifactor or fully native optimization acceptance. Structural posterior remains REVIEW.
+
+New bounded Taylor batches whiten scores/Hessians using supplied covariance root. 480 per-unit and 60 aggregate LOO/WAIC/trace comparisons per compiler, max scaled gaps 4.16e-15 and 1.98e-15. Separate divergent integrals, standard errors, singleton undefined SE, boundary/resource refusal tested. R9 new opt-in Taylor replaces only the second-order term calculation in fresh predictive passes via engine adapter; R derivative extraction, composite adjustments, aggregation and warnings retained. Default unchanged, unsupported dimensions/first-order R explicitly counted, stored results retain original route and fresh cache distinguishes option. No native speedup claim, actual fit-time tests pending.
+
+New noncontracting scalar VB fixture with support limits. Native compilers agree byte-for-byte; unconstrained solve 36 calls, shift14.5201889; bound16.3 invalid trial backtracks, 38 calls incl one rejected, shift14.5201828; narrower bounds fail explicitly; tight 12-call budget refuses with last accepted mode. R matched comparison prepared with complete-vs-short-circuit sweep counts distinguished. No full parity, alternate marginal scans or all model support acceptance.
+
+Additive v2 guarded score C ABI with versioned caller-owned controls, explicit resource/cancelled statuses, cooperative polls within both quadrature passes and trie rows, transactional no-output failure, v1 interface unchanged. GCC/Clang ASAN/UBSAN exact v1/v2 on fixture, 11 cancellation polls and resource/version refusal pass. Stable fallback not yet cancellable inside tiers; no all-state v1 revalidation or new full-fit speed measurement.
+
+### R9 offline figure
+
+The original v56 evidence is unavailable; preserve all expected v56 hashes. A distinct descriptive offline comparison has been prepared from the frozen R6 GH81 carrier (3745 finite-weight draws of 4096 attempts) and exact available balanced-v12.rds (four extension chains, not original eight-chain reference; weighted IID reference also retained if valid). Verify reference SHA and 350-row pattern counts, mapping and chain scope; do not infer same finite quadrature target or use reference for training. Compare empirical CDFs, means, SDs, variances, quantiles, dependence, tail and variance ESS, discrete common-bin JS/TV/L1 sensitivity with exterior tails, shared-bandwidth weighted KDE. Zero likelihood calls, balanced remains REVIEW. New plot and rendered preview pending actual host return. Never relabel as v56. Existing accepted nonstrict HTML preserved.
+
+### R9 descriptive comparison with archived v12 (not v56)
+
+The optional preview panel below reads the R9 offline return only when explicitly supplied. It is a descriptive cross-quadrature comparison, not an accuracy acceptance or a reconstruction of the original figure. Host-produced artifacts must be independently reconciled before final release.
+
+```{r}
+#| label: r9-offline
+#| echo: false
+if (!identical(params$r9_offline, "") && dir.exists(params$r9_offline)) {
+  d9 <- params$r9_offline
+  stopifnot(identical(trimws(readLines(file.path(d9,"reference.sha256"))),
+    "4230335d5d059a162bc3e7b6ba618bffd8d746fe84ad75951b89f21966f784cf"))
+  stopifnot(identical(trimws(readLines(file.path(d9,"exit-status.txt"))),"0"))
+  cat(paste(readLines(file.path(d9,"scope.txt")),collapse="\n"))
+  print(knitr::include_graphics(file.path(d9,"R9-frozen-r6-v12.png")))
+  m9 <- read.delim(file.path(d9,"metrics.tsv"))
+  print(knitr::kable(m9[,c("reference","coordinate","mean_error_SD","relative_SD","CDF","tail_ESS","variance_ESS")],digits=4))
+} else {
+  cat("R9 offline comparison not yet supplied; no new reference plot is claimed.")
+}
+```

@@ -1,0 +1,11 @@
+# Local verification 14 — 2026-12-01
+
+Candidate 162fa63b0086df159cb3009d35a1ec6d27409811. Archive inlavaan-local-results-20261201T195354Z-17074.zip, SHA256 6fc0d39a0958aaa79610eeabb170aae5c24eae24c357ce6035948450a1f913cd. CRC and 47 SHA256 entries verified. All 13 stages zero; full 1019/focused 457 passing assertions, no errors/failures/test warnings, two optional test cases skipped plus legacy file skips. New masked/profile tests 22 pass.
+
+Masked value kernel at 13 states: GH41/81/121 speedups 10.46/13.93/21.65 versus fused score, maximum absolute gaps 6.821e-13/4.547e-13/5.684e-13, zero fallback. Short timing intervals, not controlled end-to-end measurements.
+
+CFA profile experiment, MCMC max mean/SD, relative SD, CDF: balanced baseline .051557/.102705/.022490 (45056 final,33.175s), profile .020476/.037753/.012743 (43008,35.138s). Rare baseline .017485/.029505/.012447 (32768,24.789s), profile .024602/.053223/.009708 (49152,39.316s). All REVIEW; different allocations, not matched budgets. GH161/201 max gap 1.399e-7 across selected high-contribution states. Preserve negative results.
+
+Recursive SEM independent latent Gibbs (4 x 8000 retained): rank Rhat 1.026699956, mean MCSE/SD .067509, 35.137s. Native candidate (20480 final +5120 pilot) 116.73s; maximum mean/SD .101103, SD .217968, CDF .065303 vs Gibbs. Positive reference 40960 nodes, ESS 815.999, mean MCSE/SD .071582, SD MCSE .077757, 302.057s; gaps .122484/.109588/.070655 vs Gibbs. Both reference mechanisms insufficient precision; REVIEW_REFERENCE retained. GH81/121 max gap .000232641, independent GH121 gap 2.274e-12. No equal-accuracy speedup claim; current candidate slower than Gibbs in this uncontrolled run.
+
+Next checkpoint: positive one-coordinate conditional-Laplace joint mixture with conditional modes and nuisance covariance, continuous piecewise-linear marginal, exact sampling of interpolated approximate law, high-order value correction at conditional modes. Select directions by mode-only diagnostic. This avoids tens of thousands of likelihood calls but can be biased by non-Gaussian conditionals; require grid refinement, boundary checks, independent references. New R code and tests pending local execution. Extend Gibbs reference independently, not use reference draws to train production approximations.

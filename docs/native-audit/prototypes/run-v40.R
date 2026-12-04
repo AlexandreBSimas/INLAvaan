@@ -1,0 +1,30 @@
+# Local v40 targeted replay. Uses installed v32 package; no rebuild.
+args<-commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)==4L)
+out<-args[1]
+.libPaths(c(args[2],args[3],.libPaths()))
+library(INLAvaan)
+library(testthat)
+library(Rcpp)
+library(RcppEigen)
+stopifnot(normalizePath(find.package("INLAvaan"))==
+          normalizePath(file.path(args[2],"INLAvaan")))
+capture.output(sessionInfo(),file=file.path(out,"sessionInfo.txt"))
+capture.output(Sys.getenv(c("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS",
+  "MKL_NUM_THREADS","VECLIB_MAXIMUM_THREADS","BLIS_NUM_THREADS")),
+  file=file.path(out,"thread-settings.txt"))
+env<-new.env(parent=asNamespace("INLAvaan"))
+for(f in c("predictive-row-derivatives.R","predictive-lisrel-jet.R",
+  "predictive-ordinary-jet.R","predictive-gcp-jet.R","predictive-fitted-native.R"))
+  sys.source(file.path(out,"source",f),envir=env)
+tm<-system.time(Rcpp::sourceCpp(file.path(out,"source","predictive-row-native.cpp"),
+  env=env,cacheDir=args[4],rebuild=FALSE,verbose=FALSE))
+capture.output(tm,file=file.path(out,"compile-time.txt"))
+res<-testthat::test_dir(file.path(out,"tests"),reporter="summary",env=env,
+  stop_on_failure=FALSE,stop_on_warning=FALSE)
+saveRDS(res,file.path(out,"test-results.rds"))
+d<-as.data.frame(res);s<-d[,setdiff(names(d),"result")]
+write.csv(s,file.path(out,"test-summary.csv"),row.names=FALSE)
+print(s)
+stopifnot(nrow(d)==4L,all(d$passed>0L),sum(d$failed)==0L,
+  !any(d$error),sum(d$warning)==0L,!any(d$skipped))

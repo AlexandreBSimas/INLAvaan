@@ -1,0 +1,9 @@
+# Local verification 29 — 2026-12-02
+
+Candidate 44181609e29d26f7181605032bcc74c3c702233c. Archive inlavaan-local-results-20261202T115528Z-87925.zip (2366089 bytes), SHA256 f7981bb86de29e700e09d3804d23ce89b5772b243f00da9e36f895231cf8eaa4. ZIP CRC and all 34 SHA256 entries verified. Nine of nine stages zero; 1220 full/656 focused passing assertions, zero failed/error/warning; two optional full test-case skips. Eight new assertions. Nine model and four initialization comparisons PASS. Nine evidence/support cases PASS.
+
+Four 8192-row support batches (32768 total): diagonal 8189 accepted, sparse 6335, dense 5010, cycle 3306. Zero native/R and independent installed-lavaan classification disagreements. Native/R seconds sparse .00366667/.34333333, dense .00433333/.35466667, cycle .00633333/.379; ratios 93.6364,81.8462,59.8421. Diagonal native timer zero; do not report artificial ratio. Kernel-only comparisons, not fit speedups.
+
+Raw/normalized approximate log joint integrals: two-factor ordinary -2572.99211321018/-2572.99211221074, GCP -2572.99365435539/-2572.99365435595; three-factor ordinary -3820.48187465628/-3819.99626847020, GCP -3820.51577188769/-3820.03016870160. Three-factor log mass estimation error .00247423722, RQMC MCSE .000914309118, max gate .01242801483 <=.02. Two-factor mass exact (within floating point), IID interval radius .0000808459. Missing-prior-provenance guard PASS. No evidence-integral accuracy certificate.
+
+Next: begin selective upstream reconciliation, no rebase or replacement of GCP. Port isolated evidence/deviance APIs with explicit raw-integral semantics, adapt multigroup simulation group size and packed free-index assignments from current upstream, retain legacy compare column names but label raw differences. Local validation pending. Full upstream feature parity (engine, ordinal, composites, random slopes, LOO/WAIC, centring, argument changes) not established. Original PR unchanged.
