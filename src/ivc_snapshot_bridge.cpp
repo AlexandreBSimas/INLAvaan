@@ -59,5 +59,6 @@ extern "C" SEXP ivc_snapshot_taylor(SEXP l,SEXP s,SEXP H,SEXP A) {
  INTEGER(st)[0]=rc;UNPROTECT(3);return ans;
 }
 extern "C" SEXP ivc_snapshot_path(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
-static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{"ivc_snapshot_taylor",(DL_FUNC)&ivc_snapshot_taylor,4},{"ivc_snapshot_path",(DL_FUNC)&ivc_snapshot_path,8},{nullptr,nullptr,0}};
+extern "C" SEXP ivc_snapshot_cfa(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{"ivc_snapshot_taylor",(DL_FUNC)&ivc_snapshot_taylor,4},{"ivc_snapshot_path",(DL_FUNC)&ivc_snapshot_path,8},{"ivc_snapshot_cfa",(DL_FUNC)&ivc_snapshot_cfa,8},{nullptr,nullptr,0}};
 extern "C" void attribute_visible R_init_INLAvaan(DllInfo*dll){R_registerRoutines(dll,nullptr,entries,nullptr,nullptr);R_useDynamicSymbols(dll,FALSE);R_forceSymbols(dll,TRUE);}

@@ -1,0 +1,13 @@
+{
+  "commit": "aced9f997beeafa6861b45993b60390d6c3e5266",
+  "scope": "experimental public CFA ABI, exact zero mean marker one/two factor; no ordinary fit dispatch",
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/cfa_v1.h": "a67ff603aaa64bf316b72882da8e485f65e10fd8",
+    "src/ivc_snapshot/src/api/cfa_v1.cpp": "58c14ef7fde4cd8ea7280dbbdb282330bec7c789",
+    "src/ivc_snapshot/src/sem/gaussian_measurement.hpp": "5fce36d64ad068792f4aa00f0fc4d50b042cb5e9",
+    "src/ivc_snapshot/src/sem/probit_logcdf.hpp": "9ffae818c5802ea6ab10b0246ae7eed9ba69e119",
+    "src/ivc_snapshot/src/inference/dense_newton.hpp": "f10fcc9d98c6c52fb91bbf2e5a7bceedb39b93f5",
+    "src/ivc_snapshot/include/inlavaan/fit_v1.h": "3224831e8fe39920b0809f3cdf4788cd801fb809",
+    "src/ivc_snapshot/src/inference/score_fit.hpp": "cc43f3ca80c5bef98985441208068653036f9744"
+  }
+}
