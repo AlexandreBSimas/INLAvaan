@@ -237,9 +237,9 @@ main<-function(){
       portable(pe,file.path(out,paste0("supplementary-parameterestimates-",i)))
     }
     if(name=="growth"){
-      portable(get("Demo.growth",env,inherits=FALSE),file.path(out,"private-original-data"))
+      portable(get("Demo.growth",env,inherits=TRUE),file.path(out,"private-original-data"))
     }else if(name=="composites"){
-      portable(get("HolzingerSwineford1939",env,inherits=FALSE),file.path(out,"private-original-data"))
+      portable(get("HolzingerSwineford1939",env,inherits=TRUE),file.path(out,"private-original-data"))
       ml<-get("fit_ml",env,inherits=FALSE);stopifnot(inherits(ml,"lavaan"),!inherits(ml,"INLAvaan"))
       saveRDS(ml,file.path(out,"private-ML-fit.rds"))
       cmp<-round(cbind(INLAvaan=coef(fits[[1L]]),lavaan=coef(ml)),3)

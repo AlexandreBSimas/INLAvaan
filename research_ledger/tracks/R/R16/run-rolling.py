@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Separately pinned rolling-current R candidate. No historical reruns or full check."""
 import argparse,hashlib,json,os,pathlib,shutil,subprocess,tarfile,zipfile
-PIN="a327096307b3fd6f531c3865eb0fe6e065a5e8e3"
+PIN="7030c047ec3d565b43d306161632b85ee31ed653"
 BASE="research_ledger/tracks/R"
 def sha(p):
     h=hashlib.sha256()
