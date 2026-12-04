@@ -87,3 +87,4 @@ R13-R-22	Stable fitted-object layout, nested target provenance and legacy serial
 R14-R-23	Experimental native CFA ABI, marker and normalized target identity	test-r14-native-cfa.R	candidate-new
 R14-R-24	Selective marginal Laplace fallback and exact curved-ridge conditional scan	test-r14-fallback.R	candidate-new
 R15-R-25	Derived draw identity, permutation and undefined alignment	test-r15-derived.R	candidate-new
+R16-R-26	Experimental general SEM literal-prior owner/slot translation and local Laplace ABI	test-r16-native-sem.R	candidate-new
