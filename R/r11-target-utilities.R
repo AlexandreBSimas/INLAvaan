@@ -78,8 +78,10 @@ r11_normalized_path <- function(object, fn) {
   narrow <- tryCatch(r11_path_descriptor(pt,lm,ld,int$lavsamplestats,opts,
     int$cov_as_cor,unsupported),inlavaan_target_unsupported=function(e)e)
   if(inherits(narrow,"inlavaan_target_unsupported")) {
-    desc <- r12_normalized_dag_descriptor(pt,lm,ld,int$lavsamplestats,opts,
-      int$cov_as_cor,unsupported)
+    desc <- tryCatch(r12_normalized_dag_descriptor(pt,lm,ld,int$lavsamplestats,opts,
+      int$cov_as_cor,unsupported),inlavaan_target_unsupported=function(e)e)
+    if(inherits(desc,"inlavaan_target_unsupported"))
+      desc<-r13_cfa_descriptor(pt,lm,ld,int$lavsamplestats,opts,int$cov_as_cor,unsupported)
   } else {
     desc <- narrow
     desc$scope <- "normalized complete observed Gaussian DAG"
@@ -98,8 +100,11 @@ r11_normalized_path <- function(object, fn) {
     if (!is.finite(ll) || ll == -1e40)
       cli_abort("Numerically unresolved normalized path likelihood.",
         class="inlavaan_target_numerical_error")
-    val <- ll+prior_logdens_vectorized(theta,cache)
-    if (!is.finite(val)) cli_abort("Nonfinite path log joint.",
+    pl <- prior_logdens_vectorized(theta,cache)
+    if (!is.finite(pl) || pl == -1e40)
+      cli_abort("Numerically unresolved prior density.",class="inlavaan_target_numerical_error")
+    val <- ll+pl
+    if (!is.finite(val)) cli_abort("Nonfinite target log joint.",
       class="inlavaan_target_numerical_error")
     val
   }
@@ -118,8 +123,9 @@ r11_normalized_path <- function(object, fn) {
   }
   list(int=int,lp=lp,map=map,names=desc$names,
     provenance=list(schema=1L,scope=desc$scope,
-      likelihood=if(is.null(desc$residual_ll)) "full joint, fixed zero means" else "full joint, explicit intercepts",prior=desc$prior,
-      support_mass=1,engine=int$engine$commit))
+      likelihood=desc$likelihood %||% if(is.null(desc$residual_ll)) "full joint, fixed zero means" else "full joint, explicit intercepts",prior=desc$prior,
+      support_mass=exp(desc$log_prior_mass %||% 0),log_prior_mass=desc$log_prior_mass %||% 0,
+      engine=int$engine$commit))
 }
 
 #' Diagnose normalization of the scientific evidence
@@ -134,9 +140,10 @@ scientific_evidence <- function(object, n = 8192L, reps = 8L, seed = 620L,
   z <- r11_normalized_path(object,"scientific_evidence")
   raw <- z$int$mloglik
   if (length(raw)!=1L || !is.finite(raw)) cli_abort("Nonfinite evidence approximation.")
+  mass<-z$provenance$log_prior_mass
   list(status="PASS_NORMALIZER_EXACT",raw_log_joint_integral_approx=raw,
-    log_prior_mass_estimate=0,log_prior_mass_iid_ci=c(0,0),log_prior_mass_mcse=0,
-    log_evidence_approx=raw,candidate_log_evidence_approx=raw,
+    log_prior_mass_estimate=mass,log_prior_mass_iid_ci=rep(mass,2L),log_prior_mass_mcse=0,
+    log_evidence_approx=raw-mass,candidate_log_evidence_approx=raw-mass,
     normalizer_gates=c(exact=0),log_tol=log_tol,confidence=confidence,
     low=NULL,high=NULL,iid=NULL,scope=z$provenance$scope,
     target_provenance=z$provenance,posterior_integral_accuracy_certified=FALSE)
@@ -186,13 +193,13 @@ mcmc_from_inlavaan <- function(fit, n_samples = 2000L, burnin = 1000L,
     }
   }
   stopifnot(j==n_samples,all(is.finite(out)))
-  # The accepted scope has identity free-coordinate transforms; nevertheless
-  # exercise the current model map and refuse rather than drop bad draws.
+  # Map all retained working-coordinate draws through the exact fit map;
+  # refuse rather than drop bad draws, including covariance coordinates.
   mapped<-vapply(seq_len(n_samples),function(i)
     as.numeric(pars_to_x(out[i,],z$int$partable,z$map)),numeric(m))
   draws<-t(matrix(mapped,nrow=m,ncol=n_samples))
   colnames(draws)<-z$names
-  if(any(!is.finite(draws))) cli_abort("Nonfinite mapped MCMC draw.")
+  if(any(!is.finite(draws))) cli_abort("Nonfinite mapped MCMC draw.",class="inlavaan_target_numerical_error")
   # Conservative initial-positive-pair autocorrelation ESS diagnostic.
   ess<-vapply(seq_len(m),function(j) {
     x<-draws[,j]

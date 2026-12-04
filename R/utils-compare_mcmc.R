@@ -776,7 +776,14 @@ r11_comparison_metrics <- function(z, ref) {
   va <- max(0, v2-mu^2)
   F <- c(0,cumsum(w)); F[length(F)] <- 1
   prob <- c(.025,.5,.975)
-  qa <- stats::approx(F,x,xout=prob,ties=min,rule=2)$y
+  qa <- vapply(prob,function(p) {
+    k<-which(F[-1L]>=p & w>0)[1L]
+    if(is.na(k))return(tail(x,1L))
+    m<-max(0,p-F[k])
+    slope<-(v[k]-u[k])/h[k]
+    den<-u[k]+sqrt(max(0,u[k]^2+2*slope*m))
+    a[k]+if(m==0)0 else if(den>0)min(h[k],2*m/den) else h[k]
+  },numeric(1))
   qr <- as.numeric(stats::quantile(ref,prob))
   F_at <- function(q) {
     idx <- findInterval(q,x)
