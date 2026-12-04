@@ -209,3 +209,5 @@
 - R7 actual Linux checks: matched upstream 0.4.2 and integration both Status: OK; historical integration zero errors/warnings, one remaining code-analysis NOTE; both plotting routes pass. No production merge.
 
 - R8: frozen binary Stein diagnostics remain REVIEW; opt-in saturated-means curvature component and historical sampling/core resolution candidates prepared, host validation pending. No production merge.
+
+- R8 actual Linux opt-in curvature fits and strict changed-candidate package check passed. Historical initializer repair and remaining comparison harness pending; actual nonstrict showcase HTML rendered without missing v56 evidence.
