@@ -1,0 +1,21 @@
+test_that("corrected SEM bridge retains working and scientific draw identities",{
+  skip_on_cran()
+  X<-matrix(c(-1,0,1,2),ncol=1)
+  d<-list(X=X,mask=matrix(1L,4,1),owners=matrix(c(2,1,2,1,1),1),
+    slots=matrix(c(2,0,0,0,0),1),names="v",ids=1L,q=0L,mean_mode=0L,measure="literal_U")
+  nodes<-rbind(c(0,0,0,0),c(1,0,0,2),c(4,0,1,0),c(3,0,0,0),c(5,0,3,0))
+  z<-r17_sem_corrected_probe(d,0,nodes,c("v","two","twov","zero","undefined"),
+    gaussian=1L,vb=FALSE,draws=64L,seed=16051)
+  expect_identical(z$status,0L)
+  if(z$status==0L){
+    a<-z$arrays
+    expect_equal(unname(a$scientific_draws[,"v"]),exp(unname(a$working_draws[,"v"])),tolerance=1e-12)
+    expect_equal(unname(a$scientific_draws[,"twov"]),2*unname(a$scientific_draws[,"v"]),tolerance=1e-12)
+    expect_true(all(!z$validity[,"undefined"]))
+    expect_true(all(is.nan(a$common_row_covariance)))
+    expect_equal(a$all_defined_covariance[1:4,1:4],cov(a$scientific_draws[,1:4]),tolerance=1e-12)
+    expect_identical(dim(a$scientific_draws),c(64L,5L))
+    expect_lt(z$info[["stationarity"]],3e-7)
+    expect_false(z$normalized_evidence_certified)
+  }
+})
