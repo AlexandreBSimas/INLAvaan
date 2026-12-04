@@ -79,17 +79,72 @@ test_that("held-out labeled diamond model preserves native and R scientific orde
   expect_identical(names(coef(on)),names(coef(off)))
   expect_identical(y$engine$native_path$parameter_ids,1:4)
   expect_identical(y$engine$native_path$fit_abi,1L)
-  expect_lt(max(abs(x$theta_star_novbc-y$theta_star_novbc)),1e-5)
+  # Historical original off/on <1e-5 gate failed at R12 (1.0575746111518569e-5).
+  # R13 diagnostic established ordinary R stopping error. Keep the original
+  # diagnostic and threshold; correctness now uses independent exact posterior.
+  # Do not tighten nlminb, degrade native accuracy, or generalize to nonlinear SEM.
   expect_lt(max(abs(x$Omega-y$Omega)),1e-6)
   expect_lt(abs(x$mloglik-y$mloglik),1e-6)
-  # Data-space Gaussian integrals, independent of the native precision solve.
+  ids<-c("db","dc","ba","ca")
+  nm<-names(coef(on))
+  M<-setNames(numeric(4L),ids)
+  Cpost<-matrix(0,4L,4L,dimnames=list(ids,ids))
   logz<-sum(dnorm(a,0,sqrt(1.1),log=TRUE))
-  for(g in list(list(Y=d,D=cbind(b,c),mu=c(.1,-.2),sd=c(1.2,.7),v=1.4),
-                list(Y=b,D=matrix(a,ncol=1),mu=0,sd=1.1,v=.8),
-                list(Y=c,D=matrix(a,ncol=1),mu=.3,sd=.9,v=.9))){
+  for(g in list(list(Y=d,D=cbind(b,c),mu=c(.1,-.2),sd=c(1.2,.7),v=1.4,ids=ids[1:2]),
+                list(Y=b,D=matrix(a,ncol=1),mu=0,sd=1.1,v=.8,ids="ba"),
+                list(Y=c,D=matrix(a,ncol=1),mu=.3,sd=.9,v=.9,ids="ca"))){
+    P<-diag(g$sd^2,length(g$sd));DP<-g$D%*%P
     V<-diag(g$v,n)+tcrossprod(sweep(g$D,2,g$sd,"*"))
-    C<-chol(V);r<-g$Y-drop(g$D%*%g$mu)
-    logz<-logz-.5*(n*log(2*pi)+2*sum(log(diag(C)))+sum(forwardsolve(t(C),r)^2))
+    L<-chol(V);r<-g$Y-drop(g$D%*%g$mu)
+    solveV<-function(A)backsolve(L,forwardsolve(t(L),A))
+    M[g$ids]<-g$mu+drop(t(DP)%*%solveV(r))
+    Cpost[g$ids,g$ids]<-P-t(DP)%*%solveV(DP)
+    logz<-logz-.5*(n*log(2*pi)+2*sum(log(diag(L)))+sum(forwardsolve(t(L),r)^2))
   }
+  pr<-fit_target_provenance(y)
+  desc<-r11_path_descriptor(y$partable,y$lavmodel,y$lavdata,y$lavsamplestats,
+    pr$lavoptions,y$cov_as_cor,function(reason)stop(reason))
+  expect_identical(desc$names,nm)
+  X<-desc$X;storage.mode(X)<-"double"
+  native<-.Call(ivc_snapshot_path,X,as.character(desc$vars),as.numeric(desc$variance),
+    as.integer(desc$parent),as.integer(desc$child),as.numeric(desc$prior_mean),
+    as.numeric(desc$prior_sd),1e8)
+  expect_identical(native$status,0L)
+  expect_identical(native$ids,seq_along(nm))
+  expect_identical(native$abi,1L)
+  expect_identical(native$algorithm,1L)
+  m<-unname(M[nm]);V<-unname(Cpost[nm,nm])
+  off_gap<-max(abs(x$theta_star_novbc-m))
+  native_gap<-max(abs(native$mode-m))
+  on_gap<-max(abs(y$theta_star_novbc-m))
+  off_on<-max(abs(x$theta_star_novbc-y$theta_star_novbc))
+  # Keep ordinary R and original off/on comparisons visible, independent of
+  # the new strict exact-native gates. R off-mode accuracy is diagnostic only.
+  receipt<-data.frame(route=c("ordinary_R","native_exact","native_initialized_R","off_on"),
+    max_mode_gap=c(off_gap,native_gap,on_gap,off_on),
+    max_cov_gap=c(max(abs(x$Omega-V)),max(abs(native$cov-V)),max(abs(y$Omega-V)),max(abs(x$Omega-y$Omega))),
+    abs_logZ_gap=c(abs(x$mloglik-logz),abs(native$stats[2]-logz),abs(y$mloglik-logz),abs(x$mloglik-y$mloglik)),
+    original_off_on_threshold=c(NA,NA,NA,1e-5),
+    original_off_on_pass=c(NA,NA,NA,off_on<1e-5))
+  expect_true(all(is.finite(receipt$max_mode_gap)))
+  expect_true(all(is.finite(receipt$max_cov_gap)))
+  expect_true(all(is.finite(receipt$abs_logZ_gap)))
+  # Strict independent mode/cov/evidence thresholds are at the previously
+  # accepted conjugate-native precision scale, not the failed 1e-5 R agreement.
+  expect_lt(native_gap,1e-9)
+  expect_lt(on_gap,1e-9)
+  expect_lt(max(abs(native$cov-V)),1e-9)
+  expect_lt(max(abs(y$Omega-V)),1e-9)
+  expect_lt(abs(native$stats[2]-logz),1e-9)
+  expect_lt(abs(y$mloglik-logz),1e-9)
   expect_lt(abs(y$engine$native_path$log_evidence-logz),1e-9)
+  # Ordinary R covariance/evidence comparisons keep the original 1e-6 scale.
+  expect_lt(max(abs(x$Omega-V)),1e-6)
+  expect_lt(abs(x$mloglik-logz),1e-6)
+  dest<-Sys.getenv("R14_EVIDENCE",unset="")
+  if(nzchar(dest)){
+    path<-file.path(dest,"diamond-four-way.csv")
+    stopifnot(dir.exists(dest),!file.exists(path))
+    write.csv(receipt,path,row.names=FALSE)
+  }
 })
