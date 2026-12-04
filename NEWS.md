@@ -1240,3 +1240,5 @@
 * Round 15 development: original historical layout and conjugate analytical-reference corrections accepted; derived-draw and W1 setup reviews separately preserved; source-prepared named-draw boundary and exact CFA oracle checks. No R runtime or release claim.
 
 * R15 receiving follow-up: isolated derived-draw correction accepted; W1 four actual R references captured and independent fixed-point audit passed; CFA data identity and mediation presentation recovery separate REVIEW, no new package runtime acceptance.
+
+* R16 development: historical CFA arithmetic and mediation presentation recovery accepted; terminal aggregation corrected for future runs. Rolling validation isolated from new private general SEM bridge; W2A source preparation. No new package runtime or release claim.
