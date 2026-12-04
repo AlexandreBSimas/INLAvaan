@@ -1238,3 +1238,5 @@
 * Round 14 development: isolated corrected conjugate analytical-reference regression (historical stopping nonpass preserved), synchronized upstream diagnostic and selective fallback interfaces, source-pinned private CFA experiment and official W1 reference capture proposal. Host flag attribution accepted; no R runtime/release or official reproduction claim.
 
 * Round 15 development: original historical layout and conjugate analytical-reference corrections accepted; derived-draw and W1 setup reviews separately preserved; source-prepared named-draw boundary and exact CFA oracle checks. No R runtime or release claim.
+
+* R15 receiving follow-up: isolated derived-draw correction accepted; W1 four actual R references captured and independent fixed-point audit passed; CFA data identity and mediation presentation recovery separate REVIEW, no new package runtime acceptance.
