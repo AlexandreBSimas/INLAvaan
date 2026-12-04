@@ -57,9 +57,17 @@ compare_mcmc <- function(
   use_ggplot = TRUE,
   parameterization = c("auto", "raw", "standardized"),
   nrow = NULL,
-  ncol = NULL
+  ncol = NULL,
+  joint_nsamp = 0L,
+  joint_seed = NULL
 ) {
   parameterization <- match.arg(parameterization)
+  if (!is.numeric(joint_nsamp)||length(joint_nsamp)!=1L||!is.finite(joint_nsamp)||
+      joint_nsamp!=floor(joint_nsamp)||joint_nsamp<0||joint_nsamp==1L||joint_nsamp>100000L)
+    cli_abort("joint_nsamp must be zero or an integer from 2 to 100000.")
+  if (!is.null(joint_seed)&&(!is.numeric(joint_seed)||length(joint_seed)!=1L||
+      !is.finite(joint_seed)||joint_seed<0||joint_seed!=floor(joint_seed)||joint_seed>.Machine$integer.max))
+    cli_abort("Invalid joint_seed.")
   is_blav <- inherits(fit_blavaan, "blavaan")
   if (identical(parameterization, "standardized") ||
       (is_blav && identical(parameterization, "auto") &&
@@ -125,6 +133,7 @@ compare_mcmc <- function(
   nm[!nzchar(nm)] <- paste0("INLAvaan ", which(!nzchar(nm)))
   if (anyDuplicated(nm)) cli_abort("Comparison method names must be unique.")
   names(fit_inlavaan_list) <- nm
+  joint_fits <- if(joint_nsamp>0L) fit_inlavaan_list else NULL
   fit_inlavaan_list <- lapply(fit_inlavaan_list, function(fit) {
     if (inherits(fit, "INLAvaan")) {
       int <- check_fit_layout(get_inlavaan_internal(fit), "compare_mcmc")
@@ -170,6 +179,7 @@ compare_mcmc <- function(
   plot_df_blav$name <- blav_chr
 
   if (anyDuplicated(parnames)) cli_abort("Ambiguous composite parameter mapping.")
+  colnames(draws)<-parnames
   common <- Reduce(intersect, c(list(parnames), lapply(fit_inlavaan_list, names)))
   reference_metadata$unmatched_reference <- setdiff(parnames, common)
   reference_metadata$unmatched_approximation <- lapply(fit_inlavaan_list,
@@ -223,6 +233,27 @@ compare_mcmc <- function(
     if (!is.null(truth) && !is.null(names(truth))) truth <- truth[parnames]
   }
 
+  if(anyDuplicated(parnames)||!length(parnames)) cli_abort("Select distinct scientific parameters.")
+  joint_metrics <- NULL
+  if(joint_nsamp>0L) {
+    if(!is.null(joint_seed)) {
+      had<-exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+      if(had) old<-get(".Random.seed",envir=.GlobalEnv,inherits=FALSE)
+      on.exit(if(had) assign(".Random.seed",old,envir=.GlobalEnv) else
+        if(exists(".Random.seed",envir=.GlobalEnv,inherits=FALSE)) rm(".Random.seed",envir=.GlobalEnv),add=TRUE)
+      set.seed(joint_seed)
+    }
+    joint_metrics<-lapply(joint_fits,function(fit){
+      int<-if(inherits(fit,"inlavaan_internal"))fit else get_inlavaan_internal(fit)
+      if(as.double(joint_nsamp)*length(int$theta_star)>1e6)
+        cli_abort("Joint diagnostic draw storage limit exceeded.")
+      a<-sampling(fit,type="lavaan",nsamp=as.integer(joint_nsamp))
+      r12_joint_comparison(draws[,parnames,drop=FALSE],a)
+    })
+    reference_metadata$joint_dependence_status <- "descriptive scientific-scale covariance/correlation; not certified"
+    reference_metadata$joint_nsamp <- joint_nsamp
+    reference_metadata$joint_seed <- joint_seed
+  }
   fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) pdfs[parnames])
   mycols <- c("#00A6AA", "#F18F00", "#adbf04", "#9C6FAE")
   if (length(inlav_names)>4L) mycols <- c(mycols,grDevices::hcl.colors(length(inlav_names)-4L,"Dark 3"))
@@ -546,7 +577,8 @@ compare_mcmc <- function(
       metrics_df = metrics_df,
       marginal_metrics = marginal_metrics,
       aligned_densities = plot_df_aligned,
-      reference_metadata = reference_metadata
+      reference_metadata = reference_metadata,
+      joint_metrics = joint_metrics
     ))
   }
 
@@ -720,7 +752,8 @@ compare_mcmc <- function(
     metrics_df = metrics_df,
     marginal_metrics = marginal_metrics,
     aligned_densities = plot_df_aligned,
-    reference_metadata = reference_metadata
+    reference_metadata = reference_metadata,
+      joint_metrics = joint_metrics
   )
 }
 # nocov end
@@ -766,4 +799,27 @@ r11_comparison_metrics <- function(z, ref) {
     upper_tail_error=1-F_at(qr[3])-mean(ref>qr[3]),
     reference_outside_grid=mean(ref<min(x)|ref>max(x)),
     scope="finite-grid descriptive; joint dependence and MCSE not certified")
+}
+
+# Compare actual joint scientific draws, not a reconstruction from marginals.
+r12_joint_comparison <- function(ref,approx) {
+  valid<-function(x) is.matrix(x)&&is.numeric(x)&&nrow(x)>=2L&&
+    !is.null(colnames(x))&&!anyNA(colnames(x))&&!anyDuplicated(colnames(x))&&
+    all(is.finite(x))
+  if(!valid(ref)||!valid(approx))cli_abort("Joint comparison requires finite named draw matrices.")
+  common<-intersect(colnames(ref),colnames(approx));omitted<-setdiff(colnames(ref),common)
+  if(length(common)<2L)return(list(status="insufficient_common_parameters",omitted=omitted,
+    names=common,n_reference=nrow(ref),n_approx=nrow(approx)))
+  a<-approx[,common,drop=FALSE];r<-ref[,common,drop=FALSE]
+  R<-stats::cov(r);A<-stats::cov(a)
+  if(any(diag(R)<=0)||any(diag(A)<=0))
+    return(list(status="degenerate_joint_margin",omitted=omitted,names=common,
+      reference_covariance=R,approx_covariance=A,n_reference=nrow(ref),n_approx=nrow(approx)))
+  RC<-stats::cov2cor(R);AC<-stats::cov2cor(A)
+  list(status="descriptive",names=common,omitted=omitted,n_reference=nrow(ref),
+    n_approx=nrow(approx),reference_covariance=R,approx_covariance=A,
+    reference_correlation=RC,approx_correlation=AC,
+    standardized_covariance_error=(A-R)/sqrt(outer(diag(R),diag(R))),
+    max_correlation_error=max(abs(AC-RC)),max_covariance_error=max(abs(A-R)),
+    convergence_certified=FALSE)
 }

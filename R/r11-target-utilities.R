@@ -75,7 +75,16 @@ r11_normalized_path <- function(object, fn) {
     unsupported("recorded engine or lavaan version differs; refit required")
   pt <- int$partable; lm <- int$lavmodel; ld <- int$lavdata
   opts <- pr$lavoptions
-  desc <- r11_path_descriptor(pt,lm,ld,int$lavsamplestats,opts,int$cov_as_cor,unsupported)
+  narrow <- tryCatch(r11_path_descriptor(pt,lm,ld,int$lavsamplestats,opts,
+    int$cov_as_cor,unsupported),inlavaan_target_unsupported=function(e)e)
+  if(inherits(narrow,"inlavaan_target_unsupported")) {
+    desc <- r12_normalized_dag_descriptor(pt,lm,ld,int$lavsamplestats,opts,
+      int$cov_as_cor,unsupported)
+  } else {
+    desc <- narrow
+    desc$scope <- "normalized complete observed Gaussian DAG"
+    desc$prior <- "independent normal on coefficients"
+  }
   cache <- desc$cache
   # Re-use precisely the fit's R evaluator, including its original ML options.
   # No historical joint_lp closure or NORTA carrier is stored or assumed.
@@ -99,9 +108,17 @@ r11_normalized_path <- function(object, fn) {
       length(int$engine$lp_max)!=1L || !is.finite(int$engine$lp_max) ||
       abs(lp(mode)-int$engine$lp_max)>1e-8*max(1,abs(int$engine$lp_max)))
     unsupported("reconstructed fit-time target does not agree with saved mode log joint")
+  if(!is.null(desc$residual_ll)) {
+    step<-0.05*rep(c(1,-1),length.out=length(mode))
+    for(q in list(mode,mode+step,mode-step)) {
+      expected<-desc$residual_ll(pars_to_x(q,pt,map))+prior_logdens_vectorized(q,cache)
+      if(!is.finite(expected)||abs(lp(q)-expected)>1e-8*max(1,abs(expected)))
+        unsupported("independent residual target check failed")
+    }
+  }
   list(int=int,lp=lp,map=map,names=desc$names,
-    provenance=list(schema=1L,scope="normalized complete observed Gaussian DAG",
-      likelihood="full joint, fixed zero means",prior="independent normal on coefficients",
+    provenance=list(schema=1L,scope=desc$scope,
+      likelihood=if(is.null(desc$residual_ll)) "full joint, fixed zero means" else "full joint, explicit intercepts",prior=desc$prior,
       support_mass=1,engine=int$engine$commit))
 }
 
@@ -171,8 +188,9 @@ mcmc_from_inlavaan <- function(fit, n_samples = 2000L, burnin = 1000L,
   stopifnot(j==n_samples,all(is.finite(out)))
   # The accepted scope has identity free-coordinate transforms; nevertheless
   # exercise the current model map and refuse rather than drop bad draws.
-  draws<-t(vapply(seq_len(n_samples),function(i)
-    as.numeric(pars_to_x(out[i,],z$int$partable,z$map)),numeric(m)))
+  mapped<-vapply(seq_len(n_samples),function(i)
+    as.numeric(pars_to_x(out[i,],z$int$partable,z$map)),numeric(m))
+  draws<-t(matrix(mapped,nrow=m,ncol=n_samples))
   colnames(draws)<-z$names
   if(any(!is.finite(draws))) cli_abort("Nonfinite mapped MCMC draw.")
   # Conservative initial-positive-pair autocorrelation ESS diagnostic.
@@ -195,4 +213,74 @@ mcmc_from_inlavaan <- function(fit, n_samples = 2000L, burnin = 1000L,
     burnin=burnin,thin=thin,seed=seed,ess=ess,mcse=mcse,
     target_provenance=z$provenance,independent_implementation=FALSE,
     convergence_certified=FALSE),class="inlavaan_mcmc")
+}
+
+# Complete observed Gaussian DAG with free intercepts and/or disturbance
+# variances. Independent positive disturbances ensure PD for every DAG
+# coefficient; all supported prior densities normalize on the working scale.
+r12_normalized_dag_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported) {
+  if(!identical(lm@estimator,"ML")||!isTRUE(lm@meanstructure)||
+     isTRUE(lm@conditional.x)||!identical(opts$fixed.x,FALSE)||
+     ld@ngroups!=1L||ld@nlevels!=1L||isTRUE(ss@missing.flag)||
+     has_sampling_weights(ld)||length(attr(pt,"centring"))||
+     has_random_slopes(lm)||!all(pt$op%in%c("~","~~","~1"))||isTRUE(cov_as_cor))
+    unsupported("requires complete observed Gaussian DAG and full joint likelihood with explicit means")
+  X<-ld@X[[1L]];vars<-ld@ov.names[[1L]]
+  if(!is.matrix(X)||ncol(X)!=length(vars)||any(!is.finite(X))||
+     (!is.null(colnames(X))&&!identical(colnames(X),vars))||
+     anyDuplicated(vars)||length(vars)<2L||
+     (!is.null(ld@ov$type)&&any(ld@ov$type!="numeric")))
+    unsupported("complete numeric observed data required")
+  ed<-which(pt$op=="~");vi<-which(pt$op=="~~"&pt$lhs==pt$rhs)
+  co<-which(pt$op=="~~"&pt$lhs!=pt$rhs);mi<-which(pt$op=="~1")
+  free<-which(pt$free>0L);m<-length(free)
+  if(!length(ed)||!m||!all(ed%in%free)||!all(free%in%c(ed,vi,mi))||
+     anyDuplicated(pt$free[free])||!identical(as.integer(pt$free[free]),seq_len(m))||
+     !all(pt$lhs[ed]%in%vars&pt$rhs[ed]%in%vars)||
+     anyDuplicated(paste(pt$lhs[ed],pt$rhs[ed],sep="\r"))||
+     length(vi)!=length(vars)||!setequal(pt$lhs[vi],vars)||
+     length(mi)!=length(vars)||!setequal(pt$lhs[mi],vars)||
+     !all(pt$lhs[co]%in%vars&pt$rhs[co]%in%vars)||
+     (isTRUE(lm@ceq.simple.only)&&
+      !isTRUE(all.equal(unname(lm@ceq.simple.K),diag(m),tolerance=0))))
+    unsupported("requires independent free IDs, free paths, no covariance parameters or constraints")
+  fixed<-function(i)vapply(i,function(j)pt$ginv[[j]](pt$parstart[j]),numeric(1))
+  fv<-setdiff(vi,free);fm<-setdiff(mi,free)
+  if(any(!is.finite(fixed(fv))|fixed(fv)<=0)||any(!is.finite(fixed(fm)))||
+     any(!is.finite(fixed(co))|fixed(co)!=0))
+    unsupported("fixed variances positive, fixed covariances zero")
+  left<-vars
+  while(length(left)){
+    roots<-setdiff(left,pt$lhs[ed][pt$lhs[ed]%in%left&pt$rhs[ed]%in%left])
+    if(!length(roots))unsupported("cycle in directed graph")
+    left<-setdiff(left,roots)
+  }
+  cache<-prepare_priors_for_optim(pt)
+  if(length(cache$free_id)!=m||!setequal(cache$free_id,seq_len(m))||
+     !is.null(cache$tether)||any(!is.finite(cache$p1)|!is.finite(cache$p2)|cache$p2<=0))
+    unsupported("complete independent proper priors required")
+  rows<-free[match(cache$free_id,pt$free[free])];isvar<-rows%in%vi
+  if(any(cache$trans_type[!isvar]!=0L|cache$prior_type[!isvar]!=1L)||
+     any(cache$trans_type[isvar]!=1L|!cache$prior_type[isvar]%in%c(1L,2L))||
+     any(cache$prior_type==2L&cache$p1<=0)||
+     any(!cache$power[isvar]%in%c(-1,.5,1))||
+     !all(vapply(pt$ginv[rows[!isvar]],identical,logical(1),identity))||
+     !all(vapply(pt$ginv[rows[isvar]],identical,logical(1),exp)))
+    unsupported("requires normal identity priors and normalized gamma or positive-truncated normal variance-scale priors")
+  residual_ll<-function(x){
+    getrow<-function(i){
+      v<-fixed(i);j<-which(pt$free[i]>0L)
+      if(length(j))v[j]<-x[pt$free[i[j]]]
+      v
+    }
+    means<-getrow(mi)[match(vars,pt$lhs[mi])]
+    variance<-getrow(vi)[match(vars,pt$lhs[vi])]
+    E<-sweep(X,2L,means,"-")
+    for(j in ed)E[,match(pt$lhs[j],vars)]<-
+      E[,match(pt$lhs[j],vars)]-x[pt$free[j]]*X[,match(pt$rhs[j],vars)]
+    sum(stats::dnorm(as.numeric(E),0,rep(sqrt(variance),each=nrow(X)),log=TRUE))
+  }
+  list(cache=cache,names=pt$names[free],residual_ll=residual_ll,
+       scope="normalized complete observed Gaussian DAG with independent positive disturbances",
+       prior="independent normal paths/intercepts and normalized variance-scale priors")
 }

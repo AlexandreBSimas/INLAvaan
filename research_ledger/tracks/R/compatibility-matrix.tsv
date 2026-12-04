@@ -80,3 +80,4 @@ R10-R-15	Progress alignment, ANSI and condition behavior (new candidate tests)	t
 R10-R-16	Serialized object and deterministic post-fit methods (new candidate tests)	test-r10-serialization.R	candidate-new
 R10-R-17	Native Taylor option cache key and off/on route accounting (new candidate tests)	test-r10-route.R	candidate-new
 R11-R-18	Historical utilities, exact target provenance and native Gaussian path	test-r11-target.R	candidate-new
+R12-R-19	Public fitting ABI resource contract and extended normalized DAG utilities	test-r12-abi.R	candidate-new
