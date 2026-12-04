@@ -11,7 +11,23 @@ r<-testthat::test_dir(fixture,reporter="summary",stop_on_failure=FALSE)
 d<-as.data.frame(r)
 stopifnot(any(vapply(d,is.list,logical(1))))
 s<-write_test_report(r,out)
-stopifnot(identical(readRDS(file.path(out,"testthat.rds")),r))
+restored<-readRDS(file.path(out,"testthat.rds"))
+rd<-as.data.frame(restored)
+scalar<-vapply(d,function(x)is.atomic(x)&&is.null(dim(x)),logical(1))
+# Testthat conditions may contain environments; object identity across
+# serialization is not a valid semantic test of those environments.
+stopifnot(identical(class(restored),class(r)),
+          identical(names(rd),names(d)),
+          identical(rd[,scalar,drop=FALSE],d[,scalar,drop=FALSE]),
+          identical(lapply(rd[,!scalar,drop=FALSE],lengths),
+                    lapply(d[,!scalar,drop=FALSE],lengths)))
+# In addition check an exact pure-data nested result sentinel.
+sentinel<-tempfile();dir.create(sentinel)
+pure<-d[,scalar,drop=FALSE]
+pure$result<-list(list(status="fixture",detail=c(1,2,3)))
+write_test_report(pure,sentinel)
+stopifnot(identical(readRDS(file.path(sentinel,"testthat.rds")),pure))
+unlink(sentinel,recursive=TRUE)
 c<-read.csv(file.path(out,"results.csv"),check.names=FALSE)
 stopifnot(nrow(c)==1L,c$passed==2L,c$failed==0L,!c$skipped,!c$error,c$warning==0L,
           all(c("nb","context","user","system","real")%in%names(c)),

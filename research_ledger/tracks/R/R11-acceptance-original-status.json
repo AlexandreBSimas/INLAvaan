@@ -1,0 +1,10 @@
+{
+  "pin": "71b6bd8974586a92bd75da6748f32ad0e173b353",
+  "codes": {
+    "R-version": 0,
+    "build": 0,
+    "install": 0,
+    "targeted": 1
+  },
+  "targeted_completed_without_reported_failure": false
+}
