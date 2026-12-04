@@ -5,6 +5,7 @@
 #include <Rinternals.h>
 #include <R_ext/Utils.h>
 #include "inlavaan/cfa_v1.h"
+#include <algorithm>
 #include <array>
 #include <vector>
 #include <new>
