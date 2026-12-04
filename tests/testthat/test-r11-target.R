@@ -82,9 +82,9 @@ test_that("historical utilities refuse unknown normalization and retain scientif
   expect_identical(e$log_prior_mass_estimate,0)
   expect_identical(e$log_evidence_approx,z$int$mloglik)
   expect_false(e$posterior_integral_accuracy_certified)
-  bad<-z$int;bad$target_provenance<-NULL
+  bad<-z$int;bad$engine$target_provenance<-NULL;bad$target_provenance<-NULL
   expect_error(scientific_evidence(bad),class="inlavaan_target_unsupported")
-  bad<-z$int;bad$target_provenance$add_priors<-FALSE
+  bad<-z$int;bad$engine$target_provenance$add_priors<-FALSE
   expect_error(mcmc_from_inlavaan(bad,10L,0L),class="inlavaan_target_unsupported")
   set.seed(123L);rng<-.Random.seed
   a<-mcmc_from_inlavaan(fit,32L,20L,seed=1102L,verbose=FALSE)

@@ -125,7 +125,7 @@ r13_cfa_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported,
 # SEM, defined rows, composites, constraints and nonzero means.
 r13_cfa_standardized <- function(int,draws) {
   bad<-function(reason)cli_abort("{reason}",class="inlavaan_comparison_unsupported")
-  pr<-int$target_provenance
+  pr<-fit_target_provenance(int)
   if(is.null(pr)||is.null(pr$lavoptions))bad("Standardisation requires recorded model options.")
   pt<-int$partable
   d<-r13_cfa_descriptor(pt,int$lavmodel,int$lavdata,int$lavsamplestats,

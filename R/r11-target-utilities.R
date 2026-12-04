@@ -65,7 +65,7 @@ r11_path_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupported) {
 r11_normalized_path <- function(object, fn) {
   int <- if (inherits(object,"inlavaan_internal")) object else get_inlavaan_internal(object)
   int <- check_fit_layout(int, fn)
-  pr <- int$target_provenance
+  pr <- fit_target_provenance(int)
   unsupported <- function(reason) cli_abort(
     "{fn}(): {reason}", class="inlavaan_target_unsupported")
   if (is.null(pr) || !identical(pr$schema, 1L) || !isTRUE(pr$add_priors))

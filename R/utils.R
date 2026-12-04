@@ -535,3 +535,18 @@ hold_auto_cov_rv <- function(lavargs) {
   # nocov end
   lavargs
 }
+
+
+# Read exact field names, never partial matches. New fits preserve the
+# upstream top-level layout; R11/R12 development fits remain readable.
+# Conflicting dual representations are not trusted. Old upstream fits
+# lack fit-time provenance: normalizer/MCMC must refuse, not infer it.
+fit_target_provenance <- function(int) {
+  nested <- int[["engine", exact = TRUE]][["target_provenance", exact = TRUE]]
+  legacy <- int[["target_provenance", exact = TRUE]]
+  if (!is.null(nested) && !is.null(legacy) && !identical(nested, legacy)) {
+    cli_abort("Conflicting fitted target provenance; refit required.",
+              class = "inlavaan_target_unsupported")
+  }
+  if (is.null(nested)) legacy else nested
+}

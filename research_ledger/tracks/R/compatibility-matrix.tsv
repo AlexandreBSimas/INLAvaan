@@ -83,3 +83,4 @@ R11-R-18	Historical utilities, exact target provenance and native Gaussian path	
 R12-R-19	Public fitting ABI resource contract and extended normalized DAG utilities	test-r12-abi.R	candidate-new
 R13-R-20	Finite-grid posterior quantile inversion	test-r13-grid.R	candidate-new
 R13-R-21	Bounded CFA evidence normalizer, standardised and derived draw comparison	test-r13-cfa.R	candidate-new
+R13-R-22	Stable fitted-object layout, nested target provenance and legacy serialization	test-r13-provenance.R	candidate-new

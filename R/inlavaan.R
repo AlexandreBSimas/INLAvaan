@@ -1025,6 +1025,14 @@ inlavaan <- function(
     )
     eng <- engine_fields(core, loglik_x_adj)
     if (!is.null(path_route)) eng$engine$native_path <- path_route
+    # Provenance belongs to the engine metadata, not the stable outer list.
+    # Store only plain fit-time settings; no evaluator closure or pointer.
+    eng$engine$target_provenance <- list(
+      schema = 1L, add_priors = isTRUE(add_priors),
+      lavoptions = lavoptions,
+      engine_commit = unname(engine_lock()[["commit"]]),
+      lavaan_version = as.character(utils::packageVersion("lavaan"))
+    )
     # The locals that the rest of the fit reads: theta_star is the mode, and
     # theta_star_vbc the VB mean
     theta_star <- eng$theta_star_novbc
@@ -1501,11 +1509,6 @@ inlavaan <- function(
       cov_pd = cov_pd,
       call = mc,
       version = as.character(utils::packageVersion("INLAvaan")),
-      # Fit-time target provenance, not a serialized closure.
-      target_provenance = list(schema = 1L, add_priors = isTRUE(add_priors),
-                               lavoptions = lavoptions,
-                               engine_commit = unname(engine_lock()[["commit"]]),
-                               lavaan_version = as.character(utils::packageVersion("lavaan"))),
       # The engine's own record of the fit
       engine = eng$engine
     )
