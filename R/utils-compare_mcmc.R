@@ -274,6 +274,8 @@ compare_mcmc <- function(
       r12_joint_comparison(draws[,parnames,drop=FALSE],a))
     reference_metadata$joint_dependence_status <- "descriptive scientific-scale covariance/correlation; not certified"
     reference_metadata$undefined_joint_parameters<-lapply(joint_draws,attr,"undefined_joint_parameters")
+    reference_metadata$aligned_derived_draws<-lapply(joint_draws,attr,"derived_draws")
+    reference_metadata$derived_row_index<-lapply(joint_draws,attr,"derived_row_index")
     reference_metadata$joint_nsamp <- joint_nsamp
     reference_metadata$joint_seed <- joint_seed
   }
@@ -860,15 +862,28 @@ r12_joint_comparison <- function(ref,approx) {
 r13_append_defined <- function(int,a) {
   pt<-int$partable
   if(!any(pt$op==":="))return(a)
+  bad<-function(reason)cli_abort("{reason}",class="inlavaan_comparison_unsupported")
   f<-pt$names[pt$free>0L & !duplicated(pt$free)]
-  if(!identical(colnames(a),f))
-    cli_abort("Joint draw parameter map mismatch.",class="inlavaan_comparison_unsupported")
-  d<-sample_defpars(a,pt,int$lavmodel)
-  if(nrow(d)!=nrow(a)||anyDuplicated(colnames(d))||any(colnames(d)%in%colnames(a)))
-    cli_abort("Ambiguous defined-parameter draw identities.",class="inlavaan_comparison_unsupported")
+  if(!is.matrix(a)||!is.numeric(a)||!nrow(a)||any(!is.finite(a))||
+     anyDuplicated(f)||is.null(colnames(a))||anyDuplicated(colnames(a))||
+     !setequal(colnames(a),f))
+    bad("Joint draw parameter map mismatch.")
+  # lavaan's definition callback consumes the packed scientific vector
+  # positionally. Resolve named columns first, then strip their names as the
+  # original sample_params() path does; do not strip or guess output labels.
+  d<-sample_defpars(unname(a[,f,drop=FALSE]),pt,int$lavmodel)
+  expected<-pt$names[pt$op==":="]
+  if(nrow(d)!=nrow(a)||!identical(colnames(d),expected)||
+     anyDuplicated(expected)||any(expected%in%colnames(a)))
+    bad("Ambiguous defined-parameter draw identities.")
+  rownames(d)<-rownames(a)
   share<-colMeans(!is.finite(d))
   keep<-share==0
   a<-cbind(a,d[,keep,drop=FALSE])
+  # Preserve complete aligned values (including nonfinite ones) and original
+  # row IDs for diagnostics. Only fully defined columns enter joint metrics.
+  attr(a,"derived_draws")<-d
+  attr(a,"derived_row_index")<-seq_len(nrow(a))
   attr(a,"undefined_joint_parameters")<-share[!keep]
   if(any(!keep)) cli_warn("Undefined derived quantities omitted from joint covariance; no draw rows dropped.",
     class="inlavaan_joint_undefined")
