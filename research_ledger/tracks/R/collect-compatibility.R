@@ -7,7 +7,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 5L) stop("SOURCE LIB OUT ROLE SHA required")
 src <- normalizePath(args[1], mustWork = TRUE)
 lib <- normalizePath(args[2], mustWork = TRUE)
-out <- normalizePath(args[3], mustWork = FALSE)
+out <- file.path(normalizePath(dirname(args[3]), mustWork = TRUE), basename(args[3]))
 role <- match.arg(args[4], c("upstream", "candidate"))
 pin <- args[5]
 if (!grepl("^[0-9a-f]{40}$", pin)) stop("Exact source SHA required")
@@ -65,8 +65,8 @@ summarize_file <- function(f) {
 }
 counts <- as.data.frame(t(vapply(mat$file, summarize_file, numeric(6))))
 mat <- cbind(mat, counts)
-mat$status <- with(mat, ifelse(cases == 0 | passed == 0, "NO_PASS_EVIDENCE",
-                        ifelse(failures + errors > 0, "FAIL",
+mat$status <- with(mat, ifelse(failures + errors > 0, "FAIL",
+                        ifelse(cases == 0 | passed == 0, "NO_PASS_EVIDENCE",
                         ifelse(skipped + warnings > 0, "REVIEW_SKIPS_WARNINGS", "TESTS_PASS"))))
 write.table(mat, file.path(out, "coverage.tsv"), sep = "\t", row.names = FALSE, quote = TRUE)
 writeLines(capture.output(sessionInfo()), file.path(out, "session-final.txt"))
