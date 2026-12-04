@@ -267,6 +267,20 @@ r12_normalized_dag_descriptor <- function(pt,lm,ld,ss,opts,cov_as_cor,unsupporte
      !all(vapply(pt$ginv[rows[!isvar]],identical,logical(1),identity))||
      !all(vapply(pt$ginv[rows[isvar]],identical,logical(1),exp)))
     unsupported("requires normal identity priors and normalized gamma or positive-truncated normal variance-scale priors")
+  # With unknown variance, require residual SSE bounded strictly away from
+  # zero even under unrestricted intercept and coefficient least squares.
+  # This conservative guard proves bounded likelihood and proper posterior
+  # for proper priors; nearly exact fits are refused, not regularized.
+  for(j in intersect(vi,free)) {
+    v<-pt$lhs[j];pa<-pt$rhs[ed[pt$lhs[ed]==v]]
+    D<-cbind(1,X[,match(pa,vars),drop=FALSE]);y<-X[,match(v,vars)]
+    Q<-qr(D)
+    if(Q$rank<ncol(D)||nrow(D)<=ncol(D))
+      unsupported("free variance requires a full-rank overdetermined residual design")
+    sse<-sum(qr.resid(Q,y)^2)
+    if(!is.finite(sse)||sse<=1e-12*max(1,sum(y^2)))
+      unsupported("free variance has unresolved positive residual SSE")
+  }
   residual_ll<-function(x){
     getrow<-function(i){
       v<-fixed(i);j<-which(pt$free[i]>0L)

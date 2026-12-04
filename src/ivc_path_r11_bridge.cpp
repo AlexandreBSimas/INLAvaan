@@ -80,7 +80,7 @@ extern "C" SEXP ivc_snapshot_path(SEXP X,SEXP vars,SEXP var,SEXP par,
    int s=ivc_model_create_v1(&md,&h.model);if(s)return s;
    std::vector<double> rows(static_cast<size_t>(n)*p);
    for(int i=0;i<n;++i){
-    if((i&255)==0 && poll(&interrupt))return IVC_FIT_CANCELLED;
+    if(poll(&interrupt))return IVC_FIT_CANCELLED;
     for(int j=0;j<p;++j)rows[static_cast<size_t>(i)*p+j]=xx[static_cast<size_t>(j)*n+i];
    }
    ivc_data_desc_v1 data={IVC_FIT_VERSION,uint32_t(sizeof(data)),uint32_t(p),0,
