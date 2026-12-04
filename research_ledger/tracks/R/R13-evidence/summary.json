@@ -1,0 +1,32 @@
+{
+  "scope": "independent mathematical fixture only; no R or CORE fitting",
+  "states": 36,
+  "max_fd_gap": 1.0052612964273067e-08,
+  "uniform_delta_min": -9.994405552049557e-07,
+  "uniform_delta_max": -9.994405552049557e-07,
+  "uniform_exact": -9.994405547608665e-07,
+  "nonuniform_delta_range": [
+    -4.0291613245813096e-07,
+    -1.64948417591404e-07
+  ],
+  "masses": {
+    "1,1": {
+      "mass": 0.9999990005599448,
+      "expected": 0.9999990005599447,
+      "error": 1.1102230246251565e-16
+    },
+    "2,3": {
+      "mass": 1.0000000005584453,
+      "expected": 1.0000000005584453,
+      "error": 0.0
+    },
+    "0.5,0.5": {
+      "mass": 0.99909968416825,
+      "expected": 0.9990996841682674,
+      "error": 1.7430501486614958e-14
+    }
+  },
+  "precision_missing_edge": 0.0,
+  "historical_correlation_at_missing_edge": -0.26962992551997095,
+  "covariance_graph_correlation_at_missing_edge": 0.0
+}
