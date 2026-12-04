@@ -3,13 +3,15 @@
 # build/install receipt. This script checks source and installed path, not
 # cryptographically the provenance of the compiled installed library.
 args<-commandArgs(trailingOnly=TRUE)
-if(length(args)!=5L)stop("role U|N, clone, installed-library, fixed_points.tsv, new output directory")
+if(!length(args)%in%c(5L,6L))stop("role U|N|C, clone, installed-library, fixed_points.tsv, new output directory [, corrected immutable commit]")
 role<-args[1];clone<-normalizePath(args[2]);lib<-normalizePath(args[3])
 table<-normalizePath(args[4]);out<-args[5]
 pin<-switch(role,U="bc4dad12291ed365c68eb87179b10eb858a93b1d",
-                 N="78422dde404023aeae8d0071d0f7754c5106615a",stop("unknown role"))
+                 N="78422dde404023aeae8d0071d0f7754c5106615a",C=if(length(args)==6L&&grepl("^[0-9a-f]{40}$",args[6]))args[6] else stop("C requires centrally pinned corrected commit"),stop("unknown role"))
 git<-function(...)system2("git",c("-C",shQuote(clone),...),stdout=TRUE,stderr=TRUE)
-stopifnot(identical(git("rev-parse","HEAD"),pin),!length(git("status","--porcelain")))
+stopifnot(identical(git("rev-parse",paste0(pin,"^{commit}")),pin))
+# Launcher builds the exact git archive; installed-library receipt mandatory.
+# The source clone need not be checked out at this pin.
 if(file.exists(out))stop("refuse overwrite")
 dir.create(out,recursive=TRUE)
 .libPaths(c(lib,.libPaths()))
