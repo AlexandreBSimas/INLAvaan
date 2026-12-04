@@ -32,8 +32,8 @@ write.table(d, file.path(out, "shared-files.tsv"), sep = "\t", row.names = FALSE
 cases <- function(z) {
   z <- z[z$file %in% shared, , drop = FALSE]
   vals <- c("failed", "error", "warning", "skipped", "passed")
-  aggregate(cbind(cases = 1L + 0L * z$passed, z[, vals]) ~ file + test,
-            data = z, FUN = sum)
+  counts <- cbind(data.frame(cases = rep.int(1L, nrow(z))), z[, vals, drop = FALSE])
+  aggregate(counts, by = list(file = z$file, test = z$test), FUN = sum)
 }
 a <- cases(u$cases); b <- cases(c$cases)
 j <- merge(a, b, by = c("file", "test"), suffixes = c(".upstream", ".candidate"), all = TRUE)
