@@ -1,0 +1,14 @@
+{
+  "commit": "152d5e398a10c34584bcffdb390b905c2759493c",
+  "scope": "experimental sem_v1 local Gaussian Laplace only, no production dispatch",
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/sem_v1.h": "3854b210a2d977c3bbd894f5dbaedc98081a3181",
+    "src/ivc_snapshot/src/api/sem_v1.cpp": "1914f85454f628f14ab9595a7f57753424d3c923",
+    "src/ivc_snapshot/src/sem/gaussian_sem_r14.hpp": "1aeac78a546f8aeba0e6f959c7a45656bbae024d",
+    "src/ivc_snapshot/src/inference/scientific_gaussian_r14.hpp": "fa90af7e4ce8748169aeeeacb965546f14a9f3b3",
+    "src/ivc_snapshot/src/inference/score_fit.hpp": "cc43f3ca80c5bef98985441208068653036f9744",
+    "src/ivc_snapshot/src/inference/dense_newton.hpp": "f10fcc9d98c6c52fb91bbf2e5a7bceedb39b93f5",
+    "src/ivc_snapshot/src/sem/probit_logcdf.hpp": "9ffae818c5802ea6ab10b0246ae7eed9ba69e119",
+    "src/ivc_snapshot/include/inlavaan/fit_v1.h": "3224831e8fe39920b0809f3cdf4788cd801fb809"
+  }
+}
