@@ -1,0 +1,23 @@
+test_that("Taylor option separates fresh cache keys and declares unit coverage", {
+  int <- list(theta_star = c(a = 0), Omega = matrix(1, 1, 1))
+  withr::local_options(list(inlavaan.native_taylor = FALSE))
+  off_key <- loo_cache_key(int)
+  expect_identical(names(off_key), c("theta_star", "Omega"))
+  l <- c(-1, -2)
+  s <- matrix(c(0.1, -0.2), 2, 1)
+  H <- array(c(-0.1, -0.2), c(2, 1, 1))
+  off <- engine_taylor_terms(l, s, H, int$Omega)
+  expect_null(attr(off, "native_taylor"))
+  withr::local_options(list(inlavaan.native_taylor = TRUE))
+  expect_false(identical(loo_cache_key(int), off_key))
+  on <- engine_taylor_terms(l, s, H, int$Omega)
+  expect_identical(attr(on, "native_taylor")$native_units, 2L)
+  expect_identical(attr(on, "native_taylor")$r_units, 0L)
+  attr(on, "native_taylor") <- NULL
+  # No new tolerance imposed: R9's actual host gate remains authoritative.
+  expect_equal(names(on), names(off))
+  expect_equal(dim(on), dim(off))
+  first <- engine_taylor_terms(l, s, NULL, int$Omega)
+  expect_identical(attr(first, "native_taylor")$native_units, 0L)
+  expect_identical(attr(first, "native_taylor")$r_units, 2L)
+})

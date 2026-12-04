@@ -1,0 +1,81 @@
+id	feature	file	scope
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-interface.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-arguments.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-syntax.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-partable.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-lavaan-contract.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-control.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-deprecate.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-deprecation.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-likelihood-argument.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-test-argument.R	shared
+R10-R-01	Public interface, syntax, argument handling, controls and lavaan interoperability	test-utils.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-cfa.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-sem.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-growth.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-mediation.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-composites.R	shared
+R10-R-02	Continuous CFA, SEM, growth, mediation and composites	test-approx-data.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-priors.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-priors_for.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-constraints.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-equality_constraints.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-fast_jacobian.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-pars-to-x-map.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-perm-invariance.R	shared
+R10-R-03	Priors, transformation, equality, wiggle, GCP and identification	test-wiggle.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-multigroup.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-missing-fiml.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-centring.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-fiml-kernels.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-loglik.R	shared
+R10-R-04	Multigroup, FIML, centring and Gaussian likelihood	test-mvn_loglik.R	shared
+R10-R-05	Multilevel and random slopes	test-multilevel.R	shared
+R10-R-05	Multilevel and random slopes	test-random-slopes.R	shared
+R10-R-05	Multilevel and random slopes	test-random-slope-kernels.R	shared
+R10-R-05	Multilevel and random slopes	test-rs-generator.R	shared
+R10-R-05	Multilevel and random slopes	test-rs-moments.R	shared
+R10-R-05	Multilevel and random slopes	test-twolevel-em.R	shared
+R10-R-05	Multilevel and random slopes	test-twolevel-kernels.R	shared
+R10-R-05	Multilevel and random slopes	test-twolevel-moments.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-engine-adapter.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-vb-correction.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-skew_normal.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-diagnostics.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-model-checks.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-vcov.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-ppp.R	shared
+R10-R-06	Inference, marginals, uncertainty and scientific diagnostics	test-fitmeasures.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-parameterestimates.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-standardised_solution.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-method-summary.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-print-estimates.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-fitted.R	shared
+R10-R-07	Posterior extraction, summaries, fitted and residuals	test-residuals.R	shared
+R10-R-08	Prediction, simulation and draws	test-predict.R	shared
+R10-R-08	Prediction, simulation and draws	test-sampling.R	shared
+R10-R-08	Prediction, simulation and draws	test-simulate.R	shared
+R10-R-08	Prediction, simulation and draws	test-score-draws.R	shared
+R10-R-09	Update and old fitted-object semantics	test-method-update.R	shared
+R10-R-09	Update and old fitted-object semantics	test-old-fit.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-cache.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-composites.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-conditional-x.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-existence.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-fixedx.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-hessians.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-loco.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-loso.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-missing-2l.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-missing.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-multigroup.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-rs.R	shared
+R10-R-10	LOO, LOCO, LOSO, conditional x, WAIC and cache	test-loo-weights.R	shared
+R10-R-11	Model comparison and likelihood methods	test-compare.R	shared
+R10-R-11	Model comparison and likelihood methods	test-method-loglik.R	shared
+R10-R-12	Plotting	test-plot.R	shared
+R10-R-13	Ordinal/binary refusal, no obsolete PML route	test-ordinal.R	shared
+R10-R-14	Engine lock and source tools	test-engine-lock.R	shared
+R10-R-15	Progress alignment, ANSI and condition behavior (new candidate tests)	test-r10-progress.R	candidate-new
+R10-R-16	Serialized object and deterministic post-fit methods (new candidate tests)	test-r10-serialization.R	candidate-new
+R10-R-17	Native Taylor option cache key and off/on route accounting (new candidate tests)	test-r10-route.R	candidate-new

@@ -29,3 +29,4 @@
 ^air\.toml$
 ^\.git-blame-ignore-revs$
 ^\.covrignore$
+^research_ledger$

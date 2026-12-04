@@ -1,0 +1,3 @@
+# R10 R track status — development only
+
+Source sync 277839c387131e56718b99cc9bc7ac8f9c20a15d. Old R9 candidate 891ac0f9dbbdb2cf574e6b43ed3b266ef1b5bb27 unchanged. Exact upstream bc4dad12291ed365c68eb87179b10eb858a93b1d, development inlavanilla 01f39370fc4a17f1667f2e3b9b0ca888503f7b19, lock ab03ddc2f707864e8ef8f1dd99190ca877ada91c, tag v26.12.04. Source-level sync only. 77/77 inherited test files mapped; three additional candidate tests prepared. Actual R and Quarto absent, no fits/checks/render executed. R9 host evidence not received. Existing H and U8 accepted scopes retained; U9/R10 open; binary balanced REVIEW, rare PASS_PILOT, structural REVIEW. No new local dispatch, no production merge or Python activation.
