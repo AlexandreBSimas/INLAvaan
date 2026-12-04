@@ -1216,3 +1216,5 @@
 * Round 12 development: R11 scoped Linux behavioral gate accepted (127 assertions; reporting recovery separate). Shared fit_v1 ABI migration, R-only normalized DAG extensions and optional joint diagnostics; new tests prepared, not executed. Default R and binary refusal unchanged; no CRAN/release claim.
 
 * Round 13 development: original architecture verified; R12 host candidate frozen; exact measurement prior/likelihood contract and independent arithmetic; bounded R-only CFA evidence and standardised/derived diagnostics, unexecuted R tests. Python initial scoped evidence recorded, no speedup/release claim. Vendored engine unchanged.
+
+* R13 recovery: move target provenance into existing engine metadata, preserving stable outer fitted-object layout and legacy reader. Source-only regression and website reference programme prepared. Original R12 build/install/reporting accepted by central; behavioral/check gates remain REVIEW. No optimizer change, no engine sync, no release claim.
