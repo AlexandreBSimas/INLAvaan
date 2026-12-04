@@ -1210,3 +1210,5 @@
 # R-track development notes (not released)
 
 * Round 10 source synchronization with exact upstream v26.12.04 engine lock; all 13 vendored files and 8 core snapshot receipts verified. Added prepared compatibility matrix and progress, serialization and route tests. No new R runtime or CRAN acceptance; R9 host checks pending. No change to default inference or ordinal refusal.
+
+* Round 11 (development only): independent nonbinary milestones; opt-in Gaussian path initialization/curvature and bounded historical APIs. R regression tests prepared, no R runtime or CRAN acceptance. Default route and binary refusal unchanged.
