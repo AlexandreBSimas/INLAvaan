@@ -1,0 +1,1648 @@
+{
+  "source": "8fcb845eadd12f62583d49e241dcd39152c3bdf2",
+  "r_commit": "91df190feb56384cdaa9e75a274f607e3b6b17e4",
+  "python_commit": "367ab3b0c1073622e1ecd143807e5c1d7f5c3239",
+  "scope": "Lexical correspondence only; not output cardinality or scientific equivalence. Python nested invocations require actual reference output manifest.",
+  "counts": {
+    "id_code_match": 45,
+    "position_code_match": 196,
+    "review": 23
+  },
+  "common_sources": 79,
+  "common_blob_mismatches": [],
+  "r_only_sources": [
+    "demo/00Index",
+    "demo/acfa.R",
+    "demo/asem.R",
+    "demo/twolevel.R",
+    "pkgdown/templates/head.html"
+  ],
+  "python_only_sources": [
+    "vignettes/articles/binary.qmd"
+  ],
+  "rows": [
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-cfa-R-support_script-1",
+      "python": "WEB-inst-examples-ex-cfa-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-growth-R-support_script-1",
+      "python": "WEB-inst-examples-ex-growth-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-inlavaan-control-R-support_script-1",
+      "python": "WEB-inst-examples-ex-inlavaan-control-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-inlavaan-R-support_script-1",
+      "python": "WEB-inst-examples-ex-inlavaan-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-loo-R-support_script-1",
+      "python": "WEB-inst-examples-ex-loo-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-model-comparison-R-support_script-1",
+      "python": "WEB-inst-examples-ex-model-comparison-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-parameterestimates-R-support_script-1",
+      "python": "WEB-inst-examples-ex-parameterestimates-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-sampling-R-support_script-1",
+      "python": "WEB-inst-examples-ex-sampling-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-sem-R-support_script-1",
+      "python": "WEB-inst-examples-ex-sem-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-simulate-R-support_script-1",
+      "python": "WEB-inst-examples-ex-simulate-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-skewnorm-fit-R-support_script-1",
+      "python": "WEB-inst-examples-ex-skewnorm-fit-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-inst-examples-ex-stdsoln-R-support_script-1",
+      "python": "WEB-inst-examples-ex-stdsoln-R-support_script-1",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-INLAvaan-class-Rd-reference_examples-101",
+      "python": "WEB-man-INLAvaan-class-Rd-reference_examples-101",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-as-fun-string-Rd-reference_examples-18",
+      "python": "WEB-man-as-fun-string-Rd-reference_examples-18",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-bfit-indices-Rd-reference_examples-104",
+      "python": "WEB-man-bfit-indices-Rd-reference_examples-104",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-compare-Rd-reference_examples-124",
+      "python": "WEB-man-compare-Rd-reference_examples-124",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-dbeta-box-Rd-reference_examples-26",
+      "python": "WEB-man-dbeta-box-Rd-reference_examples-26",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-deviance-Rd-reference_examples-53",
+      "python": "WEB-man-deviance-Rd-reference_examples-53",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-diagnostics-Rd-reference_examples-281",
+      "python": "WEB-man-diagnostics-Rd-reference_examples-281",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-dsnorm-Rd-reference_examples-71",
+      "python": "WEB-man-dsnorm-Rd-reference_examples-71",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-fit-skew-normal-Rd-reference_examples-59",
+      "python": "WEB-man-fit-skew-normal-Rd-reference_examples-59",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-fit-skew-normal-samp-Rd-reference_examples-55",
+      "python": "WEB-man-fit-skew-normal-samp-Rd-reference_examples-55",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-fitmeasures-Rd-reference_examples-68",
+      "python": "WEB-man-fitmeasures-Rd-reference_examples-68",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-fitted-Rd-reference_examples-63",
+      "python": "WEB-man-fitted-Rd-reference_examples-63",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-get-inlavaan-internal-Rd-reference_examples-78",
+      "python": "WEB-man-get-inlavaan-internal-Rd-reference_examples-78",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-inlavaan-control-Rd-reference_examples-163",
+      "python": "WEB-man-inlavaan-control-Rd-reference_examples-163",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-is-same-function-Rd-reference_examples-18",
+      "python": "WEB-man-is-same-function-Rd-reference_examples-18",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-logLik-Rd-reference_examples-65",
+      "python": "WEB-man-logLik-Rd-reference_examples-65",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-loo-Rd-reference_examples-258",
+      "python": "WEB-man-loo-Rd-reference_examples-258",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-parameterestimates-Rd-reference_examples-120",
+      "python": "WEB-man-parameterestimates-Rd-reference_examples-120",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-plot-Rd-reference_examples-49",
+      "python": "WEB-man-plot-Rd-reference_examples-49",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-predict-Rd-reference_examples-91",
+      "python": "WEB-man-predict-Rd-reference_examples-91",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-priors-for-Rd-reference_examples-89",
+      "python": "WEB-man-priors-for-Rd-reference_examples-89",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-qsnorm-fast-Rd-reference_examples-55",
+      "python": "WEB-man-qsnorm-fast-Rd-reference_examples-55",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-residuals-Rd-reference_examples-64",
+      "python": "WEB-man-residuals-Rd-reference_examples-64",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-sampling-Rd-reference_examples-108",
+      "python": "WEB-man-sampling-Rd-reference_examples-108",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-simulate-Rd-reference_examples-93",
+      "python": "WEB-man-simulate-Rd-reference_examples-93",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-standardisedsolution-Rd-reference_examples-148",
+      "python": "WEB-man-standardisedsolution-Rd-reference_examples-148",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-timing-Rd-reference_examples-44",
+      "python": "WEB-man-timing-Rd-reference_examples-44",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-update-Rd-reference_examples-96",
+      "python": "WEB-man-update-Rd-reference_examples-96",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-vcov-Rd-reference_examples-30",
+      "python": "WEB-man-vcov-Rd-reference_examples-30",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-waic-Rd-reference_examples-171",
+      "python": "WEB-man-waic-Rd-reference_examples-171",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-code_block-9",
+      "python": "WEB-README-Rmd-code_block-9",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-code_block-56",
+      "python": "WEB-README-Rmd-code_block-56",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-table_or_result_candidate-56",
+      "python": "WEB-README-Rmd-table_or_result_candidate-56",
+      "relation": "id_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-code_block-102",
+      "python": "WEB-README-Rmd-code_block-99",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-figure_candidate-102",
+      "python": "WEB-README-Rmd-figure_candidate-99",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-table_or_result_candidate-102",
+      "python": "WEB-README-Rmd-table_or_result_candidate-99",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-display_block-123",
+      "python": "WEB-README-Rmd-display_block-120",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-display_block-129",
+      "python": "WEB-README-Rmd-display_block-126",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-display_block-137",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-README-Rmd-display_block-134"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-code_block-161",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-code_block-165",
+      "python": "WEB-README-Rmd-code_block-162",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-README-Rmd-display_block-173",
+      "python": "WEB-README-Rmd-display_block-170",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-cfa-qmd-code_block-14",
+      "python": "WEB-vignettes-articles-cfa-qmd-code_block-14-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-cfa-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-cfa-qmd-code_block-14",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-cfa-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-cfa-qmd-code_block-20",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-eqcon-qmd-code_block-14",
+      "python": "WEB-vignettes-articles-eqcon-qmd-code_block-14-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-eqcon-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-eqcon-qmd-code_block-14",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-16",
+      "python": "WEB-vignettes-mediation-qmd-code_block-16-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-diagram_block-33",
+      "python": "WEB-vignettes-mediation-qmd-diagram_block-26",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-79",
+      "python": "WEB-vignettes-mediation-qmd-code_block-72",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-99",
+      "python": "WEB-vignettes-mediation-qmd-code_block-92",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-119",
+      "python": "WEB-vignettes-mediation-qmd-code_block-112",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-132",
+      "python": "WEB-vignettes-mediation-qmd-code_block-125",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-table_or_result_candidate-132",
+      "python": "WEB-vignettes-mediation-qmd-table_or_result_candidate-125",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-138",
+      "python": "WEB-vignettes-mediation-qmd-code_block-131",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-table_or_result_candidate-138",
+      "python": "WEB-vignettes-mediation-qmd-table_or_result_candidate-131",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-156",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-156-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-157",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-157-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-158",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-158-8fcb845e",
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-158-8fcb845e-537",
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-158-8fcb845e-538"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-159",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-159-8fcb845e",
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-159-8fcb845e-540",
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-159-8fcb845e-541"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-160",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-160-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-inline_result_candidate-162",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-mediation-qmd-inline_result_candidate-162-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-code_block-168",
+      "python": "WEB-vignettes-mediation-qmd-code_block-161",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-mediation-qmd-table_or_result_candidate-168",
+      "python": "WEB-vignettes-mediation-qmd-table_or_result_candidate-161",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-common-R-support_script-1",
+      "python": "WEB-vignettes-common-R-support_script-1-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-18",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-18-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-24",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-17",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-39",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-32",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-static_figure_candidate-67",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-74",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-67",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-74",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-67",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-111",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-104",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-158",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-137",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-158",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-137",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-167",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-146",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-167",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-146",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-184",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-163",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-184",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-163",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-194",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-173",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-194",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-173",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-205",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-184",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-205",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-184",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-218",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-197",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-218",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-197",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-232",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-210",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-239",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-217",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-249",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-227",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-figure_candidate-249",
+      "python": "WEB-vignettes-INLAvaan-qmd-figure_candidate-227",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-259",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-237",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-259",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-237",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-275",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-253",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-275",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-253",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-283",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-261",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-283",
+      "python": "WEB-vignettes-INLAvaan-qmd-table_or_result_candidate-261",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-300",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-278",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-308",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-286",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-INLAvaan-qmd-code_block-318",
+      "python": "WEB-vignettes-INLAvaan-qmd-code_block-296",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-composites-qmd-code_block-19",
+      "python": "WEB-vignettes-articles-composites-qmd-code_block-19-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-composites-qmd-code_block-25",
+      "python": "WEB-vignettes-articles-composites-qmd-code_block-18",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-composites-qmd-code_block-73",
+      "python": "WEB-vignettes-articles-composites-qmd-code_block-66",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-composites-qmd-table_or_result_candidate-73",
+      "python": "WEB-vignettes-articles-composites-qmd-table_or_result_candidate-66",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-composites-qmd-code_block-98",
+      "python": "WEB-vignettes-articles-composites-qmd-code_block-91",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-18",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-18-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-24",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-17",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-154",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-147",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-172",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-165",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-172",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-165",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-184",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-177",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-192",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-185",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-192",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-185",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-199",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-192",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-figure_candidate-199",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-figure_candidate-192",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-216",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-209",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-216",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-209",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-257",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-257-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-278",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-271",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-289",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-289-8fcb845e",
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-289-8fcb845e-322"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-298",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-291",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-298",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-291",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-306",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-306-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-331",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-324",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-331",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-324",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-338",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-338-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-347",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-340",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-347",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-340",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-code_block-361",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-code_block-354",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-361",
+      "python": "WEB-vignettes-articles-fit-indices-qmd-table_or_result_candidate-354",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-370",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-370-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-371",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-371-8fcb845e",
+        "WEB-vignettes-articles-fit-indices-qmd-inline_result_candidate-371-8fcb845e-327"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-growth-qmd-code_block-14",
+      "python": "WEB-vignettes-articles-growth-qmd-code_block-14-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-growth-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-growth-qmd-code_block-14",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-growth-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-growth-qmd-code_block-20",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-20-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-19",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-86",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-79",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-86",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-79",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-103",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-96",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-103",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-96",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-111",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-104",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-111",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-104",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-131",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-124",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-131",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-124",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-150",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-143",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-figure_candidate-150",
+      "python": "WEB-vignettes-articles-loo-qmd-figure_candidate-143",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-161",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-154",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-161",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-154",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-174",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-167",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-185",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-178",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-185",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-178",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-192",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-185",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-192",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-185",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-205",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-198",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-205",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-198",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-code_block-217",
+      "python": "WEB-vignettes-articles-loo-qmd-code_block-210",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-loo-qmd-table_or_result_candidate-217",
+      "python": "WEB-vignettes-articles-loo-qmd-table_or_result_candidate-210",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-code_block-17",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-code_block-17-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-code_block-23",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-code_block-17",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-code_block-111",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-code_block-105",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-code_block-137",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-code_block-131",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-table_or_result_candidate-137",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-table_or_result_candidate-131",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-code_block-162",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-code_block-156",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-meanstructure-qmd-table_or_result_candidate-162",
+      "python": "WEB-vignettes-articles-meanstructure-qmd-table_or_result_candidate-156",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-14",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-14-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-24",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-18",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-54",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-48",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-table_or_result_candidate-54",
+      "python": "WEB-vignettes-articles-missing-qmd-table_or_result_candidate-48",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-63",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-57",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-table_or_result_candidate-63",
+      "python": "WEB-vignettes-articles-missing-qmd-table_or_result_candidate-57",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-69",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-63",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-figure_candidate-69",
+      "python": "WEB-vignettes-articles-missing-qmd-figure_candidate-63",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-code_block-83",
+      "python": "WEB-vignettes-articles-missing-qmd-code_block-77",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-missing-qmd-table_or_result_candidate-83",
+      "python": "WEB-vignettes-articles-missing-qmd-table_or_result_candidate-77",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-20-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-19",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-52",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-45",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-83",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-76",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-83",
+      "python": "WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-76",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-104",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-97",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-104",
+      "python": "WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-97",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-129",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-122",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-129",
+      "python": "WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-122",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-146",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-139",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-146",
+      "python": "WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-139",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-175",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-168",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-192",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-185",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-204",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-197",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-204",
+      "python": "WEB-vignettes-articles-multigroup-qmd-table_or_result_candidate-197",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multigroup-qmd-code_block-213",
+      "python": "WEB-vignettes-articles-multigroup-qmd-code_block-206",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-16",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-16-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-diagram_block-60",
+      "python": "WEB-vignettes-articles-multilevel-qmd-diagram_block-53",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-figure_candidate-60",
+      "python": "WEB-vignettes-articles-multilevel-qmd-figure_candidate-53",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-94",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-87",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-94",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-87",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-108",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-101",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-127",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-120",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-135",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-128",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-135",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-128",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-143",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-136",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-152",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-152-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-156",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-156-8fcb845e"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-174",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-167",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-194",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-187",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-198",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-191",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-198",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-191",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-208",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-201",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-208",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-201",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-228",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-221",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-257",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-250",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-257",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-250",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-262",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-255",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-272",
+      "python": null,
+      "relation": "review",
+      "review_candidates": [
+        "WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-272-8fcb845e",
+        "WEB-vignettes-articles-multilevel-qmd-inline_result_candidate-272-8fcb845e-473"
+      ]
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-278",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-271",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-278",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-271",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-285",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-278",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-285",
+      "python": "WEB-vignettes-articles-multilevel-qmd-table_or_result_candidate-278",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-295",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-288",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-306",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-299",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-313",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-306",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-multilevel-qmd-code_block-321",
+      "python": "WEB-vignettes-articles-multilevel-qmd-code_block-314",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-20-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-20",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-68",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-62",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-84",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-78",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-84",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-78",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-122",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-116",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-131",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-125",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-131",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-125",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-183",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-177",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-code_block-195",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-code_block-189",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-195",
+      "python": "WEB-vignettes-articles-predictive-checks-qmd-figure_candidate-189",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-20-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-26",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-19",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-109",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-102",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-124",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-117",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-table_or_result_candidate-124",
+      "python": "WEB-vignettes-articles-sampling-qmd-table_or_result_candidate-117",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-133",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-126",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-143",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-136",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-code_block-155",
+      "python": "WEB-vignettes-articles-sampling-qmd-code_block-148",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sampling-qmd-figure_candidate-155",
+      "python": "WEB-vignettes-articles-sampling-qmd-figure_candidate-148",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sem-qmd-code_block-14",
+      "python": "WEB-vignettes-articles-sem-qmd-code_block-14-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sem-qmd-code_block-20",
+      "python": "WEB-vignettes-articles-sem-qmd-code_block-14",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-articles-sem-qmd-table_or_result_candidate-20",
+      "python": "WEB-vignettes-articles-sem-qmd-table_or_result_candidate-14",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-acfa-R-public_demo-1",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-asem-R-public_demo-1",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-demo-twolevel-R-public_demo-1",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-acfa-Rd-reference_examples-316",
+      "python": "WEB-man-acfa-Rd-reference_examples-306",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-agrowth-Rd-reference_examples-314",
+      "python": "WEB-man-agrowth-Rd-reference_examples-304",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-asem-Rd-reference_examples-316",
+      "python": "WEB-man-asem-Rd-reference_examples-306",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0",
+      "python": "WEB-man-figures-README-fig-compare-poldem-1-png-published_figure-0-8fcb845e",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-man-inlavaan-Rd-reference_examples-511",
+      "python": "WEB-man-inlavaan-Rd-reference_examples-501",
+      "relation": "position_code_match",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-figures-sem-kidney-png-static_asset-0",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    },
+    {
+      "r": "8fcb845eadd12f62583d49e241dcd39152c3bdf2::WEB-vignettes-figures-sem-kidney-tex-static_asset-0",
+      "python": null,
+      "relation": "review",
+      "review_candidates": []
+    }
+  ]
+}
