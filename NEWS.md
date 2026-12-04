@@ -213,3 +213,5 @@
 - R8 actual Linux opt-in curvature fits and strict changed-candidate package check passed. Historical initializer repair and remaining comparison harness pending; actual nonstrict showcase HTML rendered without missing v56 evidence.
 
 - R8 repair1: remaining bounded inference-stage checks passed; historical original NOTE issues resolved, single new test error repaired pending strict check.
+
+- R8 final historical Linux strict package check Status: OK, 2321 passing assertions, zero failures. Both tested integration branches now have clean Linux development checks; no production merge.
