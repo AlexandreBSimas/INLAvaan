@@ -533,3 +533,19 @@ Additive v2 guarded score C ABI with versioned caller-owned controls, explicit r
 ### R9 offline figure
 
 The original v56 evidence is unavailable; preserve all expected v56 hashes. A distinct descriptive offline comparison has been prepared from the frozen R6 GH81 carrier (3745 finite-weight draws of 4096 attempts) and exact available balanced-v12.rds (four extension chains, not original eight-chain reference; weighted IID reference also retained if valid). Verify reference SHA and 350-row pattern counts, mapping and chain scope; do not infer same finite quadrature target or use reference for training. Compare empirical CDFs, means, SDs, variances, quantiles, dependence, tail and variance ESS, discrete common-bin JS/TV/L1 sensitivity with exterior tails, shared-bandwidth weighted KDE. Zero likelihood calls, balanced remains REVIEW. New plot and rendered preview pending actual host return. Never relabel as v56. Existing accepted nonstrict HTML preserved.
+
+
+## Round 10 — parallel R track (development, not release)
+
+The R track starts from R9 candidate 891ac0f9dbbdb2cf574e6b43ed3b266ef1b5bb27, source synchronization 277839c387131e56718b99cc9bc7ac8f9c20a15d, upstream bc4dad12291ed365c68eb87179b10eb858a93b1d, locked inlavanilla ab03ddc2f707864e8ef8f1dd99190ca877ada91c (v26.12.04), dev 01f39370fc4a17f1667f2e3b9b0ca888503f7b19. Complete Git tree comparison found 5 upstream changes and 26 candidate-specific changes, disjoint. All 13 vendored engine blob identities and independently recomputed LF MD5s match the lock; all 8 native snapshot blobs match the exact originating core commits. New upstream change is stage timing alignment (44 UTF-8/50 ASCII display columns, one space for long messages or narrow consoles), no inference mathematics change. R9 native curvature and Taylor integration unchanged; native Taylor replaces per-unit bounded second-order terms only, R still computes derivatives and aggregates. Both R9 host acceptance packages remain pending central reconciliation. R8 accepted strict Linux checks retained at exact historical/current pins, not transferred to R10.
+
+| R10 compatibility item | Source-level result | Runtime scope |
+|---|---|---|
+| Engine lock | 13/13 exact blobs and LF MD5 | package check pending |
+| Core snapshot | 8/8 locked Git blobs | existing bounded acceptance only |
+| Current public declarations | 83/83 retained | full behavior open |
+| Existing tests | 77/77 mapped across 17 groups with 3 new test files | new R run not executed |
+| Historical extensions | 7 declarations need reconciliation | compare_mcmc, mcmc_from_inlavaan, scientific_evidence and method behavior open |
+| New binary extension | separate full-likelihood programme | balanced REVIEW; rare PASS_PILOT; structural REVIEW |
+
+No new R fit, timing, independent MCMC, figure or HTML execution in this round (R and Quarto unavailable). Original v56 figure unavailable; separate saved-v12 R9 comparison still descriptive and pending. Do not infer native speedups from source synchronization. Prior four-branch and full MCMC deliverables unchanged. R10 source audit, compatibility matrix and handoff are in the R track research ledger. The authoritative showcase is continued from the exact historical subtree at 93116600f4ad6afc81129954e94ff44bea749edb; old branch remains frozen. No production merge or release.

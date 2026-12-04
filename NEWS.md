@@ -1206,3 +1206,7 @@
 # INLAvaan 0.1
 
 * Used `rgeneric` functionality of R-INLA to implement a basic SEM framework.
+
+# R-track development notes (not released)
+
+* Round 10 source synchronization with exact upstream v26.12.04 engine lock; all 13 vendored files and 8 core snapshot receipts verified. Added prepared compatibility matrix and progress, serialization and route tests. No new R runtime or CRAN acceptance; R9 host checks pending. No change to default inference or ordinal refusal.
