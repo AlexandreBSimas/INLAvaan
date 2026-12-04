@@ -1242,3 +1242,5 @@
 * R15 receiving follow-up: isolated derived-draw correction accepted; W1 four actual R references captured and independent fixed-point audit passed; CFA data identity and mediation presentation recovery separate REVIEW, no new package runtime acceptance.
 
 * R16 development: historical CFA arithmetic and mediation presentation recovery accepted; terminal aggregation corrected for future runs. Rolling validation isolated from new private general SEM bridge; W2A source preparation. No new package runtime or release claim.
+
+* R17: accepted exact Linux rolling targeted scope; source-prepared retained compatibility and missing-article continuation, new experimental corrected SEM explicit-descriptor bridge. No full check or new ABI runtime acceptance.
