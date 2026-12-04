@@ -1234,3 +1234,5 @@
 * Round 13 development: original architecture verified; R12 host candidate frozen; exact measurement prior/likelihood contract and independent arithmetic; bounded R-only CFA evidence and standardised/derived diagnostics, unexecuted R tests. Python initial scoped evidence recorded, no speedup/release claim. Vendored engine unchanged.
 
 * R13 recovery: move target provenance into existing engine metadata, preserving stable outer fitted-object layout and legacy reader. Source-only regression and website reference programme prepared. Original R12 build/install/reporting accepted by central; behavioral/check gates remain REVIEW. No optimizer change, no engine sync, no release claim.
+
+* Round 14 development: isolated corrected conjugate analytical-reference regression (historical stopping nonpass preserved), synchronized upstream diagnostic and selective fallback interfaces, source-pinned private CFA experiment and official W1 reference capture proposal. Host flag attribution accepted; no R runtime/release or official reproduction claim.

@@ -105,7 +105,15 @@ r14_cfa_matched_compare <- function(object,budget=2000L) {
     data.frame(point=nm,status=0L,log_joint_gap=abs(z$literal_U_log_joint-r$joint),
       score_gap=max(abs(z$score-r$score)/pmax(1,abs(r$score))),row_ll_gap=abs(r$ll-r$row_ll))
   })
-  list(fixed_points=do.call(rbind,rows),native=native,R_mode=theta,R_cov=int$Omega,
+  # Preserve separate raw working-coordinate comparisons. Nonconjugate mode
+  # or evidence agreement is descriptive, not an exact posterior gate.
+  fit_comparison<-if(native$status==0L)list(
+    mode_gap=max(abs(native$mode-theta)),
+    covariance_gap=max(abs(native$cov-int$Omega)),
+    literal_U_laplace_gap=native$literal_U_laplace-int$engine$logml_laplace,
+    R_score_at_R_mode=max(abs(evaluate(theta)$score)),
+    R_score_at_native_mode=max(abs(evaluate(unname(native$mode))$score))) else NULL
+  list(fit_comparison=fit_comparison,fixed_points=do.call(rbind,rows),native=native,R_mode=theta,R_cov=int$Omega,
     R_raw_laplace=int$engine$logml_laplace,scope="matched bounded CFA target; fit comparisons descriptive until validated",
     R_optimizer=int$opt,R_engine=int$engine$diagnostics)
 }
