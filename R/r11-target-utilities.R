@@ -118,13 +118,14 @@ r11_normalized_path <- function(object, fn) {
     for(q in list(mode,mode+step,mode-step)) {
       expected<-desc$residual_ll(pars_to_x(q,pt,map))+prior_logdens_vectorized(q,cache)
       if(!is.finite(expected)||abs(lp(q)-expected)>1e-8*max(1,abs(expected)))
-        unsupported("independent residual target check failed")
+        unsupported("independent likelihood target check failed")
     }
   }
   list(int=int,lp=lp,map=map,names=desc$names,
     provenance=list(schema=1L,scope=desc$scope,
       likelihood=desc$likelihood %||% if(is.null(desc$residual_ll)) "full joint, fixed zero means" else "full joint, explicit intercepts",prior=desc$prior,
       support_mass=exp(desc$log_prior_mass %||% 0),log_prior_mass=desc$log_prior_mass %||% 0,
+      mass_convention="integrated raw prior kernel, including source constants; not necessarily a probability",
       engine=int$engine$commit))
 }
 

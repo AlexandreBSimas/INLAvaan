@@ -1,4 +1,5 @@
 test_that("finite-grid quantiles invert the piecewise-linear density", {
+  skip_on_cran()
   # density f(x)=2*x on [0,1], F(x)=x^2
   z<-data.frame(name="x",method="triangular",x=c(0,1),y=c(0,2))
   r<-seq(.01,.99,length.out=99L)

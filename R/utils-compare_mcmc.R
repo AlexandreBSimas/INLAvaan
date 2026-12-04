@@ -153,7 +153,7 @@ compare_mcmc <- function(
     if(as.double(joint_nsamp)*length(int$theta_star)>1e6)
       cli_abort("Joint diagnostic draw storage limit exceeded.")
     a<-sampling(fit,type="lavaan",nsamp=as.integer(joint_nsamp))
-    if(std)r13_cfa_standardized(int,a) else a
+    if(std)r13_cfa_standardized(int,a) else r13_append_defined(int,a)
   }) else NULL
   if(std) {
     reference_metadata$constant_parameters<-lapply(joint_draws,attr,"constant_parameters")
@@ -273,6 +273,7 @@ compare_mcmc <- function(
     joint_metrics<-lapply(joint_draws,function(a)
       r12_joint_comparison(draws[,parnames,drop=FALSE],a))
     reference_metadata$joint_dependence_status <- "descriptive scientific-scale covariance/correlation; not certified"
+    reference_metadata$undefined_joint_parameters<-lapply(joint_draws,attr,"undefined_joint_parameters")
     reference_metadata$joint_nsamp <- joint_nsamp
     reference_metadata$joint_seed <- joint_seed
   }
@@ -851,4 +852,25 @@ r12_joint_comparison <- function(ref,approx) {
     standardized_covariance_error=(A-R)/sqrt(outer(diag(R),diag(R))),
     max_correlation_error=max(abs(AC-RC)),max_covariance_error=max(abs(A-R)),
     convergence_certified=FALSE)
+}
+
+# Evaluate defined quantities on the SAME draws. If a requested derived row
+# is undefined anywhere, do not remove rows or produce conditional
+# covariance: omit the whole derived column and record its undefined share.
+r13_append_defined <- function(int,a) {
+  pt<-int$partable
+  if(!any(pt$op==":="))return(a)
+  f<-pt$names[pt$free>0L & !duplicated(pt$free)]
+  if(!identical(colnames(a),f))
+    cli_abort("Joint draw parameter map mismatch.",class="inlavaan_comparison_unsupported")
+  d<-sample_defpars(a,pt,int$lavmodel)
+  if(nrow(d)!=nrow(a)||anyDuplicated(colnames(d))||any(colnames(d)%in%colnames(a)))
+    cli_abort("Ambiguous defined-parameter draw identities.",class="inlavaan_comparison_unsupported")
+  share<-colMeans(!is.finite(d))
+  keep<-share==0
+  a<-cbind(a,d[,keep,drop=FALSE])
+  attr(a,"undefined_joint_parameters")<-share[!keep]
+  if(any(!keep)) cli_warn("Undefined derived quantities omitted from joint covariance; no draw rows dropped.",
+    class="inlavaan_joint_undefined")
+  a
 }
