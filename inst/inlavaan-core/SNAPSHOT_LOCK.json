@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "development-only guarded snapshot",
+  "repository": "AlexandreBSimas/INLAvaanCore",
+  "commit": "5ee47f60b7215338f9e7e3d8400505298fbdfa8d",
+  "abi": 1,
+  "files": {
+    "src/ivc_snapshot/include/inlavaan/core.h": "d6b51b7fc46cac9c8bb267cdd9148cb6467fa1dd",
+    "src/ivc_snapshot/src/sem/binary_masked_score.cpp": "b6a83bb16f72516d5268d804ea1e222b8eee3d64",
+    "inst/inlavaan-core/LICENSE.md": "175443ce8855883fcbf0122a6bfba12ac4cfb49d",
+    "inst/inlavaan-core/PROVENANCE.md": "96bf33fe27ef0678ffaf9db1721129a4f1aed532"
+  }
+}

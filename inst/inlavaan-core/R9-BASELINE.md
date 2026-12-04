@@ -1,0 +1,2 @@
+# R9 upstream snapshot
+Parent ded3bd2b39c118185f211d1804821479d37289a6; previous accepted R8 dea2b52323fb6b545a511eb961ce26349f532e26 preserved. All native snapshot blobs copied from R8, unchanged. Adapter retains optional native curvature, translates engine serial note using themed emit() rather than message(); default numerical behavior unchanged by source inspection. All thirteen vanilla files exact new v26.12.04 lock; no vendored changes. Actual new baseline and theme tests pending. No production merge.
