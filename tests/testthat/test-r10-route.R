@@ -18,7 +18,25 @@ test_that("Taylor option separates fresh cache keys and declares unit coverage",
   # Numerical acceptance remains the original R9 host gate.
   expect_equal(names(on), names(off))
   expect_equal(dim(on), dim(off))
+  expect_equal(on,off,tolerance=1e-10)
   first <- engine_taylor_terms(l, s, NULL, int$Omega)
   expect_identical(attr(first, "native_taylor")$native_units, 0L)
   expect_identical(attr(first, "native_taylor")$r_units, 3L)
+})
+
+test_that("native Taylor keeps divergent CPO and lpd boundaries distinct", {
+  withr::local_options(list(inlavaan.native_taylor=FALSE))
+  s<-matrix(c(.1,.2,-.3,.2),2,2)
+  H<-array(0,c(2,2,2));H[,,1]<-diag(c(-1.5,.2));H[,,2]<-diag(c(1.5,-.2))
+  off<-engine_taylor_terms(c(-1,-2),s,H,diag(2))
+  withr::local_options(list(inlavaan.native_taylor=TRUE))
+  on<-engine_taylor_terms(c(-1,-2),s,H,diag(2))
+  expect_identical(attr(on,"native_taylor")$native_units,2L)
+  attr(on,"native_taylor")<-NULL
+  expect_identical(is.na(on),is.na(off))
+  expect_equal(on,off,tolerance=1e-10)
+  expect_true(is.na(on$log_cpo_2[1L]))
+  expect_true(is.na(on$lpd_2[2L]))
+  expect_identical(taylor_loo(on)$order,1L)
+  expect_identical(taylor_waic(on)$order,1L)
 })

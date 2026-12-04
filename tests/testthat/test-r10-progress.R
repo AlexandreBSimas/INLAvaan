@@ -26,3 +26,13 @@ test_that("stage timing alignment respects display width and message handlers", 
   expect_silent(suppressMessages(progress_done(progress_new(TRUE), "Muted", 0.1)))
   expect_silent(progress_done(progress_new(FALSE), "Silent", 0.1))
 })
+
+test_that("muffling is condition based and does not suppress scientific warnings", {
+  seen<-FALSE
+  withCallingHandlers(
+    suppressMessages(progress_done(progress_new(TRUE),"Muted stage",0.1)),
+    message=function(m) seen<<-TRUE)
+  expect_false(seen)
+  expect_warning(suppressMessages(warning("scientific warning")),
+    "scientific warning")
+})

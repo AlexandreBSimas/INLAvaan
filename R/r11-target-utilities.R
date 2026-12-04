@@ -96,7 +96,7 @@ r11_normalized_path <- function(object, fn) {
   }
   mode <- int$theta_star_novbc
   if (length(mode)!=length(desc$names) || any(!is.finite(mode)) ||
-      !is.finite(int$engine$lp_max) ||
+      length(int$engine$lp_max)!=1L || !is.finite(int$engine$lp_max) ||
       abs(lp(mode)-int$engine$lp_max)>1e-8*max(1,abs(int$engine$lp_max)))
     unsupported("reconstructed fit-time target does not agree with saved mode log joint")
   list(int=int,lp=lp,map=map,names=desc$names,

@@ -43,7 +43,7 @@ if (role == "upstream") mat <- mat[mat$scope == "shared", , drop = FALSE]
 test_dir <- file.path(src, "tests", "testthat")
 actual <- list.files(test_dir, pattern = "^test-.*\\.R$")
 if (!setequal(mat$file, actual)) stop("Missing or unmapped test file: ", paste(setdiff(union(mat$file, actual), intersect(mat$file, actual)), collapse = ", "))
-options(inlavaan.native_curvature = FALSE, inlavaan.native_taylor = FALSE)
+options(inlavaan.native_curvature = FALSE, inlavaan.native_taylor = FALSE, inlavaan.native_path = FALSE)
 Sys.setenv(OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1")
 # Keep normal warnings, conditions, skips and the individual test results.
 # No automatic snapshot acceptance; run on the pinned source.

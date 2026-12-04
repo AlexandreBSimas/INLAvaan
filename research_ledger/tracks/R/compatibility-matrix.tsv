@@ -79,3 +79,4 @@ R10-R-14	Engine lock and source tools	test-engine-lock.R	shared
 R10-R-15	Progress alignment, ANSI and condition behavior (new candidate tests)	test-r10-progress.R	candidate-new
 R10-R-16	Serialized object and deterministic post-fit methods (new candidate tests)	test-r10-serialization.R	candidate-new
 R10-R-17	Native Taylor option cache key and off/on route accounting (new candidate tests)	test-r10-route.R	candidate-new
+R11-R-18	Historical utilities, exact target provenance and native Gaussian path	test-r11-target.R	candidate-new

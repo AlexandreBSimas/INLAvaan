@@ -104,6 +104,7 @@ compare_mcmc <- function(
   reference_metadata <- list(kind = reference_kind, chain_lengths = chain_lengths,
     n_draws = nrow(draws), parameterization = "raw scientific",
     target_equivalence_verified = FALSE,
+    joint_dependence_status = "not evaluated by marginal grids",
     reference_diagnostics = if (inherits(fit_blavaan, "inlavaan_mcmc"))
       fit_blavaan[c("acceptance_rate", "postburn_acceptance_rate", "seed",
                      "target_provenance", "ess", "mcse")] else NULL)
@@ -219,7 +220,7 @@ compare_mcmc <- function(
     fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) {
       pdfs[parnames]
     })
-    if (!is.null(truth)) truth <- truth[parnames]
+    if (!is.null(truth) && !is.null(names(truth))) truth <- truth[parnames]
   }
 
   fit_inlavaan_list <- lapply(fit_inlavaan_list, function(pdfs) pdfs[parnames])
@@ -266,8 +267,7 @@ compare_mcmc <- function(
   # draws outside that grid, and the distances would come out too good (9.66%
   # of the draws of x2~~x2 on Political Democracy). INLAvaan's density is 0
   # off its own grid. Where the draws and INLAvaan's grid both stay in [0, Inf)
-  # or [-1, 1], the KDE is cut at that bound: the mass it spills beyond is an
-  # error of the KDE, not of the fit.
+  # or [-1, 1], a finite sample alone cannot establish support; no clipping.
   plot_df_aligned <- do.call(
     rbind,
     lapply(

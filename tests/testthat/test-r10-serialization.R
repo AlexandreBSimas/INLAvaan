@@ -21,4 +21,12 @@ test_that("serialized Gaussian fit preserves class, scientific fields and post-f
     expect_identical(get_inlavaan_internal(restored, field), x)
   }
   expect_identical(update(restored, evaluate = FALSE), update(fit, evaluate = FALSE))
+  expect_identical(get_inlavaan_internal(restored)$target_provenance,
+                   get_inlavaan_internal(fit)$target_provenance)
+  expect_error(logLik(restored,type="plugin"),"DIC")
+  expect_error(deviance(restored),"DIC")
+  expect_equal(as.numeric(logLik(restored)),as.numeric(logLik(fit)))
+  set.seed(1023L);a<-sampling(fit,type="lavaan",nsamp=4L)
+  set.seed(1023L);b<-sampling(restored,type="lavaan",nsamp=4L)
+  expect_identical(a,b)
 })
