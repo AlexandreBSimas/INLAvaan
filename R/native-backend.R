@@ -456,8 +456,10 @@ native_lisrel_ngroups <- function(data, group = NULL) {
   length(unique(vals))
 }
 
-native_lisrel_build_options <- function(lavargs, meanstructure = FALSE) {
-  opt <- with_safe_detectCores(lavaan::lavOptions())
+native_lisrel_build_options <- function(lavargs, meanstructure = FALSE,
+                                        detected = .detect_cores_cache()) {
+  lavargs <- safe_lavaan_args(lavargs, detected = detected)
+  opt <- lavaan::lavOptions()
   opt_fields <- intersect(names(lavargs), names(opt))
   opt[opt_fields] <- lavargs[opt_fields]
 

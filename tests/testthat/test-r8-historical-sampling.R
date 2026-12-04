@@ -10,6 +10,9 @@ test_that("unknown CPU detection selects safe serial lavaan options", {
   expect_error(safe_lavaan_args(args, NA_integer_, "0.6-21"),
                class = "inlavaan_unsafe_old_lavaan")
   skip_if(utils::packageVersion("lavaan") < "0.7-2")
+  light <- native_lisrel_build_options(args, detected = NA_integer_)
+  expect_identical(light$parallel, "no")
+  expect_identical(light$ncpus, 1L)
   fit <- do.call(lavaan::cfa, serial)
   expect_s4_class(fit, "lavaan")
   expect_identical(parallel::detectCores, before)

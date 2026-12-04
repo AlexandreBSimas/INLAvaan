@@ -282,3 +282,11 @@ resolve_inlavaan_cores <- function(cores, m, detected = parallel::detectCores(lo
   if (cores > 1L && os == "windows") cores <- 1L
   min(cores, m)
 }
+
+# Retain the historical internal wrapper contract for any legacy callers.
+# Modern lavaan safely resolves unknown counts to one; older affected versions
+# are refused before evaluating the expression. No namespace modification.
+with_safe_detectCores <- function(expr) {
+  safe_lavaan_args(list())
+  force(expr)
+}
