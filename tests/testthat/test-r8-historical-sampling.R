@@ -37,10 +37,9 @@ test_that("continuous fit-time Gaussian sampling and explicit grid consumer work
   expect_true(all(is.finite(coef(fit2))))
   int <- get_inlavaan_internal(fit)
   g <- matrix(int$theta_star, nrow = 1L)
-  r <- sample_params_posterior(within(int, {
-    marginal_method <- "sampling"
-    inla_integration <- list(theta_grid = g, full_grid_norm_weights = 1)
-  }), nsamp = 5L, samp_copula = TRUE)
+  int$marginal_method <- "sampling"
+  int$inla_integration <- list(theta_grid = g, full_grid_norm_weights = 1)
+  r <- sample_params_posterior(int, nsamp = 5L, samp_copula = TRUE)
   expect_equal(nrow(r$theta_samp), 5L)
   expect_equal(unname(r$theta_samp), matrix(rep(as.numeric(g), each = 5L), nrow = 5L),
                tolerance = 1e-10)
