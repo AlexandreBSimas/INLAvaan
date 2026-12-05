@@ -1,0 +1,60 @@
+location	source_blob	preceding_test_header_line	preceding_test_title	source_location_text	status
+test-centring.R:112:3	3645929b02d231d7e35569eef8513ca66f54c45c	111	The rule moves the intercepts that a far mean reaches	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:137:3	3645929b02d231d7e35569eef8513ca66f54c45c	136	The rule leaves models without the fault in raw coordinates	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:182:3	3645929b02d231d7e35569eef8513ca66f54c45c	181	centre_theta() inverts the shift in pars_to_x()	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:213:3	3645929b02d231d7e35569eef8513ca66f54c45c	212	A centred coordinate is the implied mean of its variable	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:237:3	3645929b02d231d7e35569eef8513ca66f54c45c	236	The chain rule of the shift matches differences	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:296:3	3645929b02d231d7e35569eef8513ca66f54c45c	295	The draw of its own gives the raw intercepts of pars_to_x()	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:399:3	3645929b02d231d7e35569eef8513ca66f54c45c	398	A centred fit reports the raw intercepts from its draws	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:434:3	3645929b02d231d7e35569eef8513ca66f54c45c	433	The means of centred intercepts carry little Monte Carlo error	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:449:3	3645929b02d231d7e35569eef8513ca66f54c45c	448	The quantiles of centred intercepts come from many draws	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:462:3	3645929b02d231d7e35569eef8513ca66f54c45c	461	A centred fit keeps its draw of its own with the other draws	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:505:3	3645929b02d231d7e35569eef8513ca66f54c45c	488	A centred fit needs none of the nsamp draws	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:513:3	3645929b02d231d7e35569eef8513ca66f54c45c	512	Prior draws of a centred fit hold the raw intercepts	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:531:3	3645929b02d231d7e35569eef8513ca66f54c45c	530	A centred fit with skew-normal marginals fits its draws	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:549:3	3645929b02d231d7e35569eef8513ca66f54c45c	548	Far covariates no longer inflate the implied means	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:580:3	3645929b02d231d7e35569eef8513ca66f54c45c	579	centring = FALSE keeps every intercept raw	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:617:3	3645929b02d231d7e35569eef8513ca66f54c45c	616	The saturated-means fast path is off for a centred fit	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:639:3	3645929b02d231d7e35569eef8513ca66f54c45c	638	update() warm-starts only in the same coordinates	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-centring.R:678:3	3645929b02d231d7e35569eef8513ca66f54c45c	677	The priors and tethers of a wiggle fit read the raw intercepts	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:55:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	54	The posterior mode is close to the ML estimates	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:73:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	72	Composite variances and intercepts have posterior summaries	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:112:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	111	Mean structures, higher-order factors and groups fit	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:156:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	155	Covariances with a composite are scaled by its current variance	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:185:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	184	Weights start from a rank-one moment estimate	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:236:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	235	Two-level composites fit at either level	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:285:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	284	Each composite needs a unit marker and its own indicators	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:323:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	322	Freed composite variances and intercepts stop the fit	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-composites.R:360:3	ae48a7c0cd2633490ade4697d6425f4f9d5366cd	359	Latent means absorbed by composites stop the fit	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-equality_constraints.R:75:3	7abf43c7ee071913a804182aa77dc87bf52f829d	57	Method: skewnorm	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-equality_constraints.R:101:3	7abf43c7ee071913a804182aa77dc87bf52f829d	95	Gradients are correct (Finite Difference Check)	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-equality_constraints.R:110:3	7abf43c7ee071913a804182aa77dc87bf52f829d	109	Covariances held equal have the right gradient	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-equality_constraints.R:137:3	7abf43c7ee071913a804182aa77dc87bf52f829d	136	sampling() works with equality constraints	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-equality_constraints.R:154:3	7abf43c7ee071913a804182aa77dc87bf52f829d	153	Covariances held equal across groups fit	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:76:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	75	the plan sends patterns to the shared and to the direct route	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:107:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	106	the plan gives the route rule the cases of each pattern	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:126:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	125	the fixed rows of a pattern reproduce its sum of squares	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:139:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	138	the FIML log-likelihood equals lavaan's logLik()	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:153:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	152	the FIML gradient equals lavaan's and a numerical gradient	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-fiml-kernels.R:197:3	a9970cefc0f63df9d8945aff54c88fc138d33ab9	196	a plan built before the call gives the same values	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-growth.R:53:3	e635e22e540fcf3ca6a21db0646054de10f623e2	36	Method: skewnorm	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-growth.R:63:3	e635e22e540fcf3ca6a21db0646054de10f623e2	57	Gradients are correct (Finite Difference Check)	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-mediation.R:37:3	0a35ea662adc87955cdd1c362ca8a57473bf9d4d	1	Method: skewnorm	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-mediation.R:42:3	0a35ea662adc87955cdd1c362ca8a57473bf9d4d	41	Defined parameters can use other defined parameters	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-mediation.R:94:3	0a35ea662adc87955cdd1c362ca8a57473bf9d4d	93	summary() matches defined parameters under equality constraints	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-mediation.R:123:3	0a35ea662adc87955cdd1c362ca8a57473bf9d4d	122	Defined parameters summarise the draws where they are defined	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-mediation.R:179:3	0a35ea662adc87955cdd1c362ca8a57473bf9d4d	178	standardisedsolution() warns about := undefined only when standardised	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-missing-fiml.R:79:3	e2882c8316625c6c6beb04e59fa639d91e8f13cc	78	The FIML gradient is right with several groups	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-missing-fiml.R:164:3	e2882c8316625c6c6beb04e59fa639d91e8f13cc	163	the pattern-wise FIML log-likelihood equals lavaan's	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-missing-fiml.R:188:3	e2882c8316625c6c6beb04e59fa639d91e8f13cc	187	the pattern-wise FIML gradient equals lavaan's	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-missing-fiml.R:206:3	e2882c8316625c6c6beb04e59fa639d91e8f13cc	205	the pattern-wise FIML kernels stay off without missing data	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-sampling.R:182:3	0724b4206e619a7bf10964320514fc78a03da35d	181	conditional.x fits draw the covariates jointly	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-sampling.R:259:3	0724b4206e619a7bf10964320514fc78a03da35d	258	Composite draws are the weighted sums of their indicators	skip_on_cran()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-sampling.R:315:3	0724b4206e619a7bf10964320514fc78a03da35d	314	sampling() type = 'implied' returns the within/cluster pair	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-sampling.R:377:3	0724b4206e619a7bf10964320514fc78a03da35d	376	Two-level observed draws follow the two-level moments	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:56:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	55	The closed-form log-likelihood of complete data is lavaan's	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:116:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	115	The stored log-likelihoods give the chi-squares of the draws	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:150:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	149	The DIC of score_draws() averages the deviances of the draws	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:170:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	169	Scoring the DIC in the same pass leaves the PPP as it was	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:195:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	194	The PPP leaves out a draw whose covariance is not positive definite	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
+test-score-draws.R:224:3	8d1c2f02b97e4fff3a065ca90c799e968ae061e1	223	The independence baseline is scored at once as by the general route	skip_lavaan_internals()	SOURCE_NEAREST_TEST_TITLE_NO_RUNTIME_CASE_RECEIPT
