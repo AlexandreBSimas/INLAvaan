@@ -96,3 +96,7 @@ R18-R-29	Terminal archive hash reporting	test-reporting.py	source-prepared-no-R
 
 R18-R-30	Verified corrected SEM source closure 18/18; runtime validation proposed	SEM-VALIDATION-PROPOSAL.md	source-only
 R18-R-31	Terminal reporting synthetic positive and original negative control	test-reporting.py	python-regression-pass
+
+R19-R-32	Actual retained full check 3724 pass, overlapping prior scope; CRAN warnings/skips open	R19/skip-registry.tsv	accepted-bounded-full-check
+R19-R-33	Recovered exact HS article and prepared retained postfit extraction	R19/HS-FIML-POSTFIT.md	original-reference-and-source-proposal
+R19-R-34	Isolated immutable SEM Stage A sealed runner	R19/ARTIFACT-SEALS.md	python-machinery-tested-R-runtime-open
