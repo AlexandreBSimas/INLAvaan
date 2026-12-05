@@ -90,3 +90,6 @@ R15-R-25	Derived draw identity, permutation and undefined alignment	test-r15-der
 R16-R-26	Experimental general SEM literal-prior owner/slot translation and local Laplace ABI	test-r16-native-sem.R	candidate-new
 
 R17-R-27	Experimental corrected SEM scientific draw identity and covariance policies	test-r17-native-sem-corrected.R	candidate-new
+
+R18-R-28	Accepted retained inherited compatibility 892 assertions; prior 327 targeted separate	test-deprecate.R;test-deprecation.R;test-diagnostics.R;test-multilevel.R;test-predict.R	accepted-exact-retained-candidate-only
+R18-R-29	Terminal archive hash reporting	test-reporting.py	source-prepared-no-R

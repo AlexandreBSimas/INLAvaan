@@ -106,6 +106,6 @@ def main():
         with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED) as z:
             for f in sorted(e.rglob("*")):
                 if f.is_file():z.write(f,f.relative_to(e).as_posix())
-        print(zpath,sha(zpath))
+        print(zpath,sha(zpath.read_bytes()))
     return 0 if ok else 2
 if __name__=="__main__":raise SystemExit(main())
