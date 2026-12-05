@@ -1,0 +1,99 @@
+[
+  {
+    "row": "y1~~y5",
+    "decimal_gaps": {
+      "draws": 4.884981308350689e-15,
+      "sn_params": 4.440892098500626e-15,
+      "summary": 4.6629367034256575e-15,
+      "fitted_grid": 4.884981308350689e-15,
+      "empirical_grid": 5.10702591327572e-15
+    },
+    "params_bitwise_different": 2,
+    "mode_saved_vs_stationary_abs": 9.87687709397278e-12,
+    "endpoint_decimal_gap": 3.9968028886505635e-15,
+    "density_recomputed_gap": 2.220446049250313e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "81815dc8b9e86e82e7b32f7fca678d801d5180a8c70b8509cd72c0676c6d42d6"
+  },
+  {
+    "row": "y2~~y4",
+    "decimal_gaps": {
+      "draws": 5.10702591327572e-15,
+      "sn_params": 1.3322676295501878e-15,
+      "summary": 3.552713678800501e-15,
+      "fitted_grid": 4.884981308350689e-15,
+      "empirical_grid": 4.884981308350689e-15
+    },
+    "params_bitwise_different": 3,
+    "mode_saved_vs_stationary_abs": 1.0476786549418193e-08,
+    "endpoint_decimal_gap": 4.6629367034256575e-15,
+    "density_recomputed_gap": 2.220446049250313e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "7c6a4f2d084fbdaff8a6569b115447582dc305f12e82390e6e8244dd1e165839"
+  },
+  {
+    "row": "y2~~y6",
+    "decimal_gaps": {
+      "draws": 5.329070518200751e-15,
+      "sn_params": 1.3322676295501878e-15,
+      "summary": 4.440892098500626e-15,
+      "fitted_grid": 5.329070518200751e-15,
+      "empirical_grid": 5.329070518200751e-15
+    },
+    "params_bitwise_different": 3,
+    "mode_saved_vs_stationary_abs": 7.890266218169018e-10,
+    "endpoint_decimal_gap": 4.218847493575595e-15,
+    "density_recomputed_gap": 1.1102230246251565e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "c1ef52dc7057ba1599f11966f90f2325bb13fe84b75670cf5c97c67dd80b5c42"
+  },
+  {
+    "row": "y3~~y7",
+    "decimal_gaps": {
+      "draws": 4.884981308350689e-15,
+      "sn_params": 1.9984014443252818e-15,
+      "summary": 2.886579864025407e-15,
+      "fitted_grid": 5.10702591327572e-15,
+      "empirical_grid": 4.884981308350689e-15
+    },
+    "params_bitwise_different": 2,
+    "mode_saved_vs_stationary_abs": 7.512137634169136e-09,
+    "endpoint_decimal_gap": 2.6645352591003757e-15,
+    "density_recomputed_gap": 3.3306690738754696e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "f9de8b4ae3466520a97f8ee38c5a646d4b7a0253f38f4ad0dcfa795954b51662"
+  },
+  {
+    "row": "y4~~y8",
+    "decimal_gaps": {
+      "draws": 4.884981308350689e-15,
+      "sn_params": 3.9968028886505635e-15,
+      "summary": 1.5543122344752192e-15,
+      "fitted_grid": 5.10702591327572e-15,
+      "empirical_grid": 4.884981308350689e-15
+    },
+    "params_bitwise_different": 3,
+    "mode_saved_vs_stationary_abs": 8.93044604932669e-09,
+    "endpoint_decimal_gap": 3.552713678800501e-15,
+    "density_recomputed_gap": 2.220446049250313e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "4fcd514ef280f22b5a14152fe8d29fe67e0f4d961d0dafe34bf1cd07b8280a46"
+  },
+  {
+    "row": "y6~~y8",
+    "decimal_gaps": {
+      "draws": 4.884981308350689e-15,
+      "sn_params": 2.886579864025407e-15,
+      "summary": 4.440892098500626e-15,
+      "fitted_grid": 4.884981308350689e-15,
+      "empirical_grid": 4.884981308350689e-15
+    },
+    "params_bitwise_different": 3,
+    "mode_saved_vs_stationary_abs": 1.0341652645351473e-08,
+    "endpoint_decimal_gap": 1.7763568394002505e-15,
+    "density_recomputed_gap": 2.220446049250313e-16,
+    "interval_exact": true,
+    "sample_sha256_little_endian": "fb80be2358d8572ea9d10d01a55ae94cc9ad69d407b008ab31f4dbc633406e0c"
+  }
+]
+PASS: exact restricted XDR decode, six original decimal crosswalks; no R runtime
