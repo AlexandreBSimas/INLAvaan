@@ -680,3 +680,7 @@ Stage A actual isolated immutable native SEM bridge: 27/27 assertions across 3 t
 
 ## R21 central accepted Stage A and read-only; next bounded scopes
 Central scoped runtime and exact original observed covariance recovery closed. Controlled NEW HS/FIML postfit dispatched unchanged; Stage B and mediation separately sealed for review only; exact CORE profile source reviewed, no adoption or performance claim. See research_ledger/handoffs/R21-R-return.md. No clean CRAN, production, MCMC or complete posterior claim.
+
+
+## R22 actual controlled receiving
+Central controlled HS/FIML execution closed. Independent original-data likelihood, VB plug-in, mapping, covariance and PPP checks pass; six same-sample actual installed R nonlinear density grids independently reproduced, no new R fit/sampling. Original vs NEW controlled explicitly distinct. Exact 35 prior historical cases now linked to CSV,191 already counted assertions; no new compatibility execution. PDEM/Sleep four-point descriptor likelihood pass, no native fit. New CORE R21 bridge design only, Stage B/mediation/timing HOLD. See research_ledger/handoffs/R22-R-return.md. No production, release, clean CRAN or R speedup claim.

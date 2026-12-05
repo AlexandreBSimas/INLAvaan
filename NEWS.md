@@ -1254,3 +1254,5 @@
 * R20 experimental validation: separate isolated SEM bridge build passes 27 targeted assertions; original HS/FIML read-only extraction succeeds. No production change or release claim.
 
 * R21 development: central scoped Stage A and original observed covariance extraction accepted; controlled postfit dispatched, separate actual HS replay and active-centring proposals sealed. No production or release changes.
+
+* R22 development: actual controlled HS/FIML receiving closed, original-data likelihood and same-sample nonlinear grid audit completed. Separate source-only bridge and descriptor preparation; no production changes.
