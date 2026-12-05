@@ -1246,3 +1246,5 @@
 * R17: accepted exact Linux rolling targeted scope; source-prepared retained compatibility and missing-article continuation, new experimental corrected SEM explicit-descriptor bridge. No full check or new ABI runtime acceptance.
 
 * Round 18 development: accepted retained compatibility and missing-data reference recovery; minimal runner reporting correction and source-derived post-fit contract. No new ABI runtime or release acceptance.
+
+* Round 18 follow-up: terminal-only regression passed with original failure reproduced; corrected SEM and vendor source identities verified, no native R runtime claim.
