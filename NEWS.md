@@ -1256,3 +1256,5 @@
 * R21 development: central scoped Stage A and original observed covariance extraction accepted; controlled postfit dispatched, separate actual HS replay and active-centring proposals sealed. No production or release changes.
 
 * R22 development: actual controlled HS/FIML receiving closed, original-data likelihood and same-sample nonlinear grid audit completed. Separate source-only bridge and descriptor preparation; no production changes.
+
+* R23 development: separate HS replay/mediation dispatch and immutable private artifact transport; results pending, no production change.

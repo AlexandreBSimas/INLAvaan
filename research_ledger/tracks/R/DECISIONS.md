@@ -107,3 +107,7 @@ Central scoped runtime and exact original observed covariance recovery closed. C
 
 ## R22 actual controlled receiving
 Central controlled HS/FIML execution closed. Independent original-data likelihood, VB plug-in, mapping, covariance and PPP checks pass; six same-sample actual installed R nonlinear density grids independently reproduced, no new R fit/sampling. Original vs NEW controlled explicitly distinct. Exact 35 prior historical cases now linked to CSV,191 already counted assertions; no new compatibility execution. PDEM/Sleep four-point descriptor likelihood pass, no native fit. New CORE R21 bridge design only, Stage B/mediation/timing HOLD. See research_ledger/handoffs/R22-R-return.md. No production, release, clean CRAN or R speedup claim.
+
+
+## R23 separate authorized local executions and transport
+Exact shared private registry bootstrap recovered. Stage B and mediation authorized separately, unchanged sealed sources; one-shot transport wrapper verifies exact input bytes and publishes valid success/refusal returns separately; actual outcomes pending. Missing historical reference transfer only, no original fits. Strict six fitted nonlinear REVIEW_NONPASS preserved, separate CORE R22 replay design and PDEM/Sleep flags, source-only13 prior targeted titles; no new production, timing or compatibility execution. See research_ledger/handoffs/R23-R-dispatch.md.
