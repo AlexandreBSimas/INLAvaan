@@ -607,3 +607,7 @@ Stage A isolated immutable candidate acf4e16167af22930f5c1dc557e9c2cfbe89e4eb, 1
 
 ## R20 actual receiving
 Stage A actual isolated immutable native SEM bridge: 27/27 assertions across 3 targeted cases, no failures/errors/warnings/skips. Actual original read-only HS/FIML postfit extraction succeeded, exact FIML saturated EM covariance recovered and verified. Private full-precision observed fixture available. See research_ledger/handoffs/R20-R-return.md. Central acceptance pending; Stage B, controlled samples, newer snapshot integration and timing remain HOLD. No production dispatch or clean CRAN claim.
+
+
+## R21 central accepted Stage A and read-only; next bounded scopes
+Central scoped runtime and exact original observed covariance recovery closed. Controlled NEW HS/FIML postfit dispatched unchanged; Stage B and mediation separately sealed for review only; exact CORE profile source reviewed, no adoption or performance claim. See research_ledger/handoffs/R21-R-return.md. No clean CRAN, production, MCMC or complete posterior claim.

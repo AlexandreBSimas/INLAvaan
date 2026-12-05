@@ -1,0 +1,22 @@
+candidate	blob	location	test_title	status
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:154:3	the lock of the package is well formed	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:164:3	the engine copies of the package match the lock (check 1a)	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:169:3	the README badge of the package names the release of the lock	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:175:3	the badge check passes, fails, and follows a sync	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:196:3	no object of an engine file is defined twice in R/	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:211:3	check 1a passes on good copies and fails on broken ones	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:239:3	the MD5 on LF text drops every carriage return, as tr -d '\\r'	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:251:3	check 1a in the shell passes and fails as the R check does	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:305:3	a malformed lock is refused	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:321:3	the duplicate-name check finds an engine object defined twice	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:354:3	the names check finds an engine object that masks an import	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:387:3	the duplicate-name check reads bindings in blocks and calls	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:438:3	check 1b passes on a true lock and fails on a false one	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:491:3	check 2 flags a newer release that changes a copied file	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:583:3	check 2 works on a lock that lists no file	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:609:3	check 2 cannot judge a release that the clone has not fetched	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:652:3	release mode follows the version in DESCRIPTION	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:662:3	the sync copies files from a pushed tag and writes the lock	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:724:3	the sync refuses a dirty tree, bad tags and NAMESPACE tags	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:778:3	the sync reports a name that the package still defines	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN
+7030c047ec3d565b43d306161632b85ee31ed653	c8bd07def3d41015c05901b3ff27206b8788fdc1	test-engine-lock.R:796:3	engine-check.R and engine-sync.R run from the shell	SOURCE_ONLY_RECONCILIATION_NO_NEW_RUN

@@ -1252,3 +1252,5 @@
 * R19 receiving: exact retained Linux full check completed (3724 passing, no failures, 2 test warnings, 309 skips, 3 check warnings and 1 note); successful original W1 HS output recovered. Isolated native SEM validation and post-fit extraction runners sealed for central review, not executed. No release or new native runtime claim.
 
 * R20 experimental validation: separate isolated SEM bridge build passes 27 targeted assertions; original HS/FIML read-only extraction succeeds. No production change or release claim.
+
+* R21 development: central scoped Stage A and original observed covariance extraction accepted; controlled postfit dispatched, separate actual HS replay and active-centring proposals sealed. No production or release changes.
