@@ -1,0 +1,54 @@
+name: SALVATION S0 baseline smoke
+on:
+  push:
+    branches: [salvation-s0-reference-benchmark]
+    paths: ['docs/native-audit/salvation/**','.github/workflows/salvation-s0.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+      MAKEFLAGS: '-j1'
+      S0_SMOKE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Install exact reference sources in isolated libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/salvation-s0"
+          mkdir -p "$W"/{lib-A,lib-B,receipts}
+          uname -a > "$W/receipts/host.txt"
+          lscpu >> "$W/receipts/host.txt"
+          R --version >> "$W/receipts/host.txt"
+          g++ --version >> "$W/receipts/host.txt"
+          git worktree add --detach "$W/src-B" 0cb709fd1e7afb8fa07e9977718beadd6d87a3ed
+          git clone --no-checkout https://github.com/haziqj/INLAvaan.git "$W/src-A"
+          git -C "$W/src-A" checkout --detach a3fd8ffa1c8d72ef53dafc58f5c711f840db072f
+          git -C "$W/src-A" rev-parse HEAD > "$W/receipts/source-A.txt"
+          git -C "$W/src-B" rev-parse HEAD > "$W/receipts/source-B.txt"
+          Rscript --vanilla -e 'install.packages(c("cli","lavaan","Rcpp","RcppEigen","numDeriv","ucminf","sn"),Ncpus=1L); stopifnot(all(vapply(c("cli","lavaan","Rcpp","RcppEigen"),requireNamespace,logical(1),quietly=TRUE))); print(installed.packages()[,c("Package","Version","LibPath")]); stopifnot(packageVersion("lavaan") >= "0.7-2")' > "$W/receipts/dependencies.log" 2>&1
+          R CMD INSTALL -l "$W/lib-A" "$W/src-A" > "$W/receipts/install-A.log" 2>&1
+          R CMD INSTALL -l "$W/lib-B" "$W/src-B" > "$W/receipts/install-B.log" 2>&1
+      - name: Execute first public fit benchmark
+        run: python3 docs/native-audit/salvation/run.py "$RUNNER_TEMP/salvation-s0"
+      - name: Preserve all evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salvation-s0-reference-${{ github.run_id }}
+          path: ${{ runner.temp }}/salvation-s0/receipts/
+          if-no-files-found: error
+          retention-days: 14
