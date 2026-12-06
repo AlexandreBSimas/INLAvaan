@@ -39,7 +39,7 @@ jobs:
           git -C "$W/src-A" checkout --detach a3fd8ffa1c8d72ef53dafc58f5c711f840db072f
           git -C "$W/src-A" rev-parse HEAD > "$W/receipts/source-A.txt"
           git -C "$W/src-B" rev-parse HEAD > "$W/receipts/source-B.txt"
-          Rscript --vanilla -e 'install.packages(c("cli","lavaan","Rcpp","RcppEigen","numDeriv","ucminf","sn"),Ncpus=1L); stopifnot(all(vapply(c("cli","lavaan","Rcpp","RcppEigen"),requireNamespace,logical(1),quietly=TRUE))); print(installed.packages()[,c("Package","Version","LibPath")]); stopifnot(packageVersion("lavaan") >= "0.7-2")' > "$W/receipts/dependencies.log" 2>&1
+          Rscript --vanilla -e 'install.packages(c("cli","lavaan","Rcpp","RcppEigen","numDeriv","ucminf","sn"),repos="https://packagemanager.posit.co/cran/__linux__/noble/latest",Ncpus=1L); stopifnot(all(vapply(c("cli","lavaan","Rcpp","RcppEigen"),requireNamespace,logical(1),quietly=TRUE))); print(installed.packages()[,c("Package","Version","LibPath")]); stopifnot(packageVersion("lavaan") >= "0.7-2")' > "$W/receipts/dependencies.log" 2>&1
           R CMD INSTALL -l "$W/lib-A" "$W/src-A" > "$W/receipts/install-A.log" 2>&1
           R CMD INSTALL -l "$W/lib-B" "$W/src-B" > "$W/receipts/install-B.log" 2>&1
       - name: Execute first public fit benchmark
