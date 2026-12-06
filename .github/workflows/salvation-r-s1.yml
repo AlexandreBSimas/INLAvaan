@@ -1,0 +1,37 @@
+name: SALVATION S1 bounded public R benchmark
+on:
+  push:
+    branches: [track-r-r24]
+    paths:
+      - 'research_ledger/tracks/R/S1/**'
+      - '.github/workflows/salvation-r-s1.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Install common isolated dependencies
+        shell: Rscript {0}
+        run: |
+          install.packages(c("cli","lavaan","Rcpp","RcppEigen","numDeriv","ucminf","sn"))
+          stopifnot(packageVersion("lavaan") >= "0.7-2")
+      - name: Fresh baseline and transition comparison
+        run: python3 research_ledger/tracks/R/S1/run.py --repo . --out "$RUNNER_TEMP/s1" --repetitions 2
+      - name: Preserve aggregate public-data results and failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salvation-r-s1-public-data
+          path: |
+            ${{ runner.temp }}/s1/**
+            !${{ runner.temp }}/s1/work/**
+          if-no-files-found: warn
