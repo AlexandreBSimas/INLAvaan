@@ -852,6 +852,13 @@ inlavaan <- function(
     fp_idx <- if (is.null(fastpath)) integer(0) else fastpath$idx
 
     ## ----- Prep work for approximation ---------------------------------------
+    legacy_lisrel <- NULL
+    legacy_ll <- function(x) inlav_model_loglik(
+      x, lavmodel, lavsamplestats, lavdata, lavoptions, lavcache,
+      fiml = fiml, multilevel = multilevel)
+    legacy_grad <- function(x) inlav_model_grad(
+      x, lavmodel, lavsamplestats, lavdata, lavcache,
+      fiml = fiml, multilevel = multilevel)
     joint_lp <- function(pars) {
       if (isTRUE(ceq.simple)) {
         pars_unpacked <- as.numeric(ceq.K %*% pars)
@@ -859,16 +866,8 @@ inlavaan <- function(
       } else {
         x <- pars_to_x(pars, pt, x_map)
       }
-      ll <- inlav_model_loglik(
-        x,
-        lavmodel,
-        lavsamplestats,
-        lavdata,
-        lavoptions,
-        lavcache,
-        fiml = fiml,
-        multilevel = multilevel
-      )
+      ll <- if (is.null(legacy_lisrel)) legacy_ll(x) else
+        legacy_lisrel$evaluate(x)$loglik
       pld <- 0
       if (isTRUE(add_priors)) {
         # Always take in packed version. The priors of the centred intercepts
@@ -890,15 +889,8 @@ inlavaan <- function(
         pars
       }
       x <- pars_to_x(pars_unpacked, pt, x_map)
-      gll <- inlav_model_grad(
-        x,
-        lavmodel,
-        lavsamplestats,
-        lavdata,
-        lavcache,
-        fiml = fiml,
-        multilevel = multilevel
-      )
+      gll <- if (is.null(legacy_lisrel)) legacy_grad(x) else
+        legacy_lisrel$evaluate(x)$grad
 
       # Jacobian adjustment: d/dθ log p(y|x(θ)) = d/dx log p(y|x) * dx/dθ (see
       # pars_chain_rule())
@@ -976,6 +968,19 @@ inlavaan <- function(
     # take the VB shift as every parameter does, and get the Gaussian marginal
     # at the VB mean in place of a scan.
     init <- stats::setNames(parstart, parnames)
+    if (isTRUE(getOption("inlavaan.legacy_lisrel", FALSE))) {
+      x_at <- function(theta) pars_to_x(
+        if (isTRUE(ceq.simple)) as.numeric(ceq.K %*% theta) else theta,
+        pt, x_map)
+      legacy_lisrel <- legacy_lisrel_prepare(
+        pt, lavmodel, lavsamplestats, lavdata, lavoptions, x_map,
+        cores, x_at(init), legacy_ll, legacy_grad)
+      for (direction in c(-1, 1)) {
+        probe <- init + direction * 1e-4 * pmax(1, abs(init)) *
+          sin(seq_along(init))
+        legacy_lisrel$check(x_at(probe))
+      }
+    }
     engine_check_start(joint_lp, init)
     fns <- engine_fns(joint_lp, joint_lp_grad)
     hess_mode <- engine_hess_mode(
@@ -1036,6 +1041,10 @@ inlavaan <- function(
     )
     eng <- engine_fields(core, loglik_x_adj)
     if (!is.null(path_route)) eng$engine$native_path <- path_route
+    if (!is.null(legacy_lisrel)) {
+      legacy_lisrel$check(x_at(core$mode))
+      eng$engine$legacy_lisrel <- legacy_lisrel$provenance()
+    }
     # Provenance belongs to the engine metadata, not the stable outer list.
     # Store only plain fit-time settings; no evaluator closure or pointer.
     eng$engine$target_provenance <- list(

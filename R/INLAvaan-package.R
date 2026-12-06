@@ -33,6 +33,7 @@
 
 ## usethis namespace: start
 #' @import methods
+#' @importFrom Rcpp evalCpp
 #' @importFrom cli cli_abort
 #' @importFrom cli cli_alert_warning
 #' @importFrom cli cli_progress_bar

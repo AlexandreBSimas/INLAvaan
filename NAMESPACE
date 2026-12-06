@@ -87,6 +87,7 @@ exportMethods(timing)
 exportMethods(update)
 exportMethods(vcov)
 import(methods)
+importFrom(Rcpp,evalCpp)
 importClassesFrom(lavaan,lavaan)
 importFrom(cli,
   cli_abort,

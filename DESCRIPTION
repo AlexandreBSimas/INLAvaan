@@ -34,8 +34,12 @@ Imports:
     lavaan (>= 0.7-2),
     methods,
     parallel,
+    Rcpp,
     stats,
     utils
+LinkingTo:
+    Rcpp,
+    RcppEigen
 Suggests: 
     blavaan,
     future,

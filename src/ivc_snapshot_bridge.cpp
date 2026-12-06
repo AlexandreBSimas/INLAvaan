@@ -62,5 +62,6 @@ extern "C" SEXP ivc_snapshot_path(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
 extern "C" SEXP ivc_snapshot_cfa(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
 extern "C" SEXP ivc_snapshot_sem(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
 extern "C" SEXP ivc_snapshot_sem_corrected(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
-static const R_CallMethodDef entries[]={{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{"ivc_snapshot_taylor",(DL_FUNC)&ivc_snapshot_taylor,4},{"ivc_snapshot_path",(DL_FUNC)&ivc_snapshot_path,8},{"ivc_snapshot_cfa",(DL_FUNC)&ivc_snapshot_cfa,8},{"ivc_snapshot_sem",(DL_FUNC)&ivc_snapshot_sem,10},{"ivc_snapshot_sem_corrected",(DL_FUNC)&ivc_snapshot_sem_corrected,14},{nullptr,nullptr,0}};
+extern "C" SEXP ivc_legacy_lisrel_score(SEXP,SEXP);
+static const R_CallMethodDef entries[]={{"ivc_legacy_lisrel_score",(DL_FUNC)&ivc_legacy_lisrel_score,2},{"ivc_snapshot_probe",(DL_FUNC)&ivc_snapshot_probe,6},{"ivc_snapshot_spd",(DL_FUNC)&ivc_snapshot_spd,1},{"ivc_snapshot_taylor",(DL_FUNC)&ivc_snapshot_taylor,4},{"ivc_snapshot_path",(DL_FUNC)&ivc_snapshot_path,8},{"ivc_snapshot_cfa",(DL_FUNC)&ivc_snapshot_cfa,8},{"ivc_snapshot_sem",(DL_FUNC)&ivc_snapshot_sem,10},{"ivc_snapshot_sem_corrected",(DL_FUNC)&ivc_snapshot_sem_corrected,14},{nullptr,nullptr,0}};
 extern "C" void attribute_visible R_init_INLAvaan(DllInfo*dll){R_registerRoutines(dll,nullptr,entries,nullptr,nullptr);R_useDynamicSymbols(dll,FALSE);R_forceSymbols(dll,TRUE);}
