@@ -13,8 +13,8 @@ dat <- lavaan::HolzingerSwineford1939
 mod <- "visual =~ x1+x2+x3\ntextual =~ x4+x5+x6\nspeed =~ x7+x8+x9"
 fun <- INLAvaan::acfa
 a <- list(model=mod,data=dat,meanstructure=TRUE,std.lv=TRUE,nsamp=1000L,verbose=FALSE,test="none",cores=1L)
-if(case=="multigroup") a$group <- "school"
-else if(case=="fiml") {
+if(case=="multigroup") { a$group <- "school"
+} else if(case=="fiml") {
   set.seed(60091L)
   for(j in paste0("x",1:9)) dat[sample.int(nrow(dat),20L),j] <- NA_real_
   a$data <- dat; a$missing <- "ML"
@@ -53,7 +53,7 @@ for(rep in 1:3) {
     if(route!="A") {
       backend <- if(is.null(int$native_backend)) "R" else "native"
       init <- as.character(int$init_method)[1]
-      if(backend!=if(route=="B")"native" else "R") stat <- "ROUTE_MISMATCH"
+      if(backend!=(if(route=="B")"native" else "R")) stat <- "ROUTE_MISMATCH"
     }
     # Export exact scientific output and carrier/partable metadata, not closures or raw private data.
     saveRDS(list(partable=int$partable,theta_star=int$theta_star,
