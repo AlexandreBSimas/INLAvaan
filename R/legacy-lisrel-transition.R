@@ -3,6 +3,29 @@
 # priors, optimizer, Hessian orchestration, VB, marginals and postfit stay intact.
 # This file does not implement or claim standalone CORE inference.
 
+# lavaan's singleton pattern stores scalar SY=0, not a covariance matrix.
+# Only that exact sentinel (or a valid full zero matrix) is accepted.
+legacy_lisrel_pattern <- function(rec, p) {
+  refuse <- function() stop("legacy LISREL transition refused: invalid FIML pattern",call.=FALSE)
+  mask <- rec$var.idx
+  f <- rec$freq
+  if (!is.logical(mask) || length(mask)!=p || anyNA(mask) ||
+      !any(mask) || length(f)!=1L || !is.numeric(f) || !is.finite(f) ||
+      f<1 || f!=floor(f) || f>.Machine$integer.max) refuse()
+  k <- sum(mask)
+  mu <- rec$MY
+  if (!is.numeric(mu) || length(mu)!=k || any(!is.finite(mu))) refuse()
+  sy <- rec$SY
+  if (!is.numeric(sy) || any(!is.finite(sy))) refuse()
+  if (f==1 && is.null(dim(sy)) && length(sy)==1L && sy==0) {
+    sy <- matrix(0,k,k)
+  } else if (!identical(dim(sy),c(k,k)) ||
+             (f==1 && any(sy!=0))) refuse()
+  if (max(abs(sy-t(sy))) > 1e-12 * max(1,max(abs(sy)))) refuse()
+  list(SY_values=as.numeric(sy),SY_nrow=as.integer(k),SY_ncol=as.integer(k),
+       MY=as.numeric(mu),var_idx=mask,p_obs=as.integer(k),freq=as.integer(f))
+}
+
 legacy_lisrel_extract_components <- function(
   lavmodel,
   lavsamplestats,
@@ -13,21 +36,9 @@ legacy_lisrel_extract_components <- function(
     if (!isTRUE(lavsamplestats@missing.flag)) {
       return(NULL)
     }
-    lapply(lavsamplestats@missing[[g]], function(rec) {
-      p_obs <- sum(rec$var.idx)
-      sy_dim <- dim(rec$SY)
-      sy_nrow <- if (is.null(sy_dim)) 1L else sy_dim[[1L]]
-      sy_ncol <- if (is.null(sy_dim)) 1L else sy_dim[[2L]]
-      list(
-        SY_values = as.numeric(rec$SY),
-        SY_nrow = sy_nrow,
-        SY_ncol = sy_ncol,
-        MY = as.numeric(rec$MY),
-        var_idx = as.logical(rec$var.idx),
-        p_obs = as.integer(p_obs),
-        freq = as.integer(rec$freq)
-      )
-    })
+    block <- seq_len(lavmodel@nmat[g])+sum(lavmodel@nmat[seq_len(g-1L)])
+    p <- nrow(lavmodel@GLIST[[block[names(lavmodel@GLIST)[block]=="lambda"]]])
+    lapply(lavsamplestats@missing[[g]],legacy_lisrel_pattern,p=p)
   }
 
   glist <- lavmodel@GLIST
@@ -110,7 +121,9 @@ legacy_lisrel_extract_components <- function(
 }
 
 legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
-                                  x0, reference_ll, reference_grad) {
+                                  x0, reference_ll, reference_grad,
+                                  backend = c("legacy", "shared")) {
+  backend <- match.arg(backend)
   refuse <- function(reason) {
     stop("legacy LISREL transition refused: ", reason, call. = FALSE)
   }
@@ -207,6 +220,7 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
   }
   if (!identical(sort(unique(as.integer(covered))), seq_along(x0)))
     refuse("free coordinates not covered by LISREL matrices")
+  shared_target <- if (backend == "shared") .Call(ivc_shared_lisrel_create, descriptor) else NULL
   memo <- new.env(parent = emptyenv())
   memo$x <- NULL
   memo$calls <- 0L
@@ -219,7 +233,8 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
     if (length(x) != length(x0)) refuse("changed input dimension")
     if (any(!is.finite(x))) return(list(loglik=-1e40,grad=rep(NA_real_,length(x))))
     if (identical(x, memo$x)) return(memo$result)
-    z <- .Call(ivc_legacy_lisrel_score, descriptor, x)
+    z <- if (backend == "legacy") .Call(ivc_legacy_lisrel_score, descriptor, x) else
+      .Call(ivc_shared_lisrel_eval, shared_target, x)
     memo$calls <- memo$calls + 1L
     if (length(z$loglik) != 1L || length(z$grad) != length(x) ||
         !is.finite(z$loglik)) refuse("invalid native score result")
@@ -253,7 +268,9 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
   }
   check(x0)
   provenance <- function() list(
-    backend = "repaired_integrated_rcpp_lisrel_transition",
+    backend = if (backend == "legacy") "repaired_integrated_rcpp_lisrel_transition" else "standalone_CORE_physical_lisrel_S1_R_engine",
+    shared_core_physical_evaluator = backend == "shared",
+    core_commit = if (backend == "shared") "11a7f5e7f4af780eeabae6c78ed25db489991bac" else NULL,
     foundation_commit = "0cb709fd1e7afb8fa07e9977718beadd6d87a3ed",
     shared_core_fit = FALSE, native_optimizer_replaced = FALSE,
     native_likelihood_score = TRUE, fallback_calls = 0L,

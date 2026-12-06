@@ -968,13 +968,17 @@ inlavaan <- function(
     # take the VB shift as every parameter does, and get the Gaussian marginal
     # at the VB mean in place of a scan.
     init <- stats::setNames(parstart, parnames)
-    if (isTRUE(getOption("inlavaan.legacy_lisrel", FALSE))) {
+    use_legacy <- isTRUE(getOption("inlavaan.legacy_lisrel", FALSE))
+    use_shared <- isTRUE(getOption("inlavaan.shared_lisrel", FALSE))
+    if (use_legacy && use_shared) stop("select only one LISREL evaluator")
+    if (use_legacy || use_shared) {
       x_at <- function(theta) pars_to_x(
         if (isTRUE(ceq.simple)) as.numeric(ceq.K %*% theta) else theta,
         pt, x_map)
       legacy_lisrel <- legacy_lisrel_prepare(
         pt, lavmodel, lavsamplestats, lavdata, lavoptions, x_map,
-        cores, x_at(init), legacy_ll, legacy_grad)
+        cores, x_at(init), legacy_ll, legacy_grad,
+        backend = if (use_shared) "shared" else "legacy")
       for (direction in c(-1, 1)) {
         probe <- init + direction * 1e-4 * pmax(1, abs(init)) *
           sin(seq_along(init))
