@@ -90,9 +90,11 @@ def main():
     # Run direct regression tests, including new no-meanstructure integration.
     if "current" in libs:
         env["INLAVAAN_RUN_LEGACY_TRANSITION_TESTS"]="true"
-        testcmd="library(INLAvaan); testthat::test_file("+json.dumps(str(work/"current-src/tests/testthat/test-legacy-lisrel-transition.R"))+",env=asNamespace('INLAvaan'),stop_on_failure=TRUE)"
-        env["R_LIBS"]=str(libs["current"])+os.pathsep+env.get("R_LIBS","")
+        testcmd="library(INLAvaan); testthat::test_file("+json.dumps(str(work/"current-src/tests/testthat/test-legacy-lisrel-transition.R"))+",env=new.env(parent=asNamespace('INLAvaan')),stop_on_failure=TRUE)"
+        prior_r_libs=env.get("R_LIBS","")
+        env["R_LIBS"]=str(libs["current"])+os.pathsep+prior_r_libs
         test_rc=run(["Rscript","--vanilla","-e",testcmd],root/"transition-tests.log",300)
+        env["R_LIBS"]=prior_r_libs
         print("transition regression tests",test_rc,flush=True)
     else:test_rc=1
     routes=(("rcpp","rcpp"),("historical_r","rcpp"),("upstream","upstream"),
