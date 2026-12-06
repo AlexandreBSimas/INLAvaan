@@ -118,8 +118,11 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
     refuse("explicit cores = 1 is required")
   if (!identical(lm@representation, "LISREL") || lm@estimator != "ML" ||
       ld@nlevels != 1L || length(ld@ordered) ||
-      isTRUE(lm@conditional.x) || !isTRUE(lm@meanstructure))
-    refuse("single-level continuous joint ML with explicit mean structure only")
+      isTRUE(lm@conditional.x))
+    refuse("single-level continuous joint ML only")
+  integrate_means <- marginalised_means_active(lm)
+  if (integrate_means && isTRUE(ss@missing.flag))
+    refuse("FIML without explicit means not reconciled")
   if (any(lengths(ss@x.idx) > 0L))
     refuse("fixed observed covariate density not yet reconciled")
   if (!is.null(opts$sampling.weights) && length(opts$sampling.weights))
@@ -142,10 +145,26 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
   for (g in seq_len(lm@ngroups)) {
     nm <- names(lm@GLIST)[seq.int(offsets[g]+1L, offsets[g+1L])]
     if (anyDuplicated(nm) || !all(nm %in% allowed) ||
-        !all(c("lambda","theta","psi","nu","alpha") %in% nm))
+        !all(c("lambda","theta","psi",
+               if (isTRUE(lm@meanstructure)) c("nu","alpha")) %in% nm))
       refuse("unsupported or incomplete LISREL matrices")
   }
-  descriptor <- legacy_lisrel_extract_components(lm, ss, ld, x0)
+  if (!length(x0) || any(!is.finite(x0)))
+    refuse("empty or nonfinite starting coordinates")
+  # Current upstream analytically integrates flat saturated means when no
+  # mean structure is specified. Reuse its exact rescaled sample statistics
+  # in the historical Gaussian kernel, and restore the normalizing constant.
+  # -.5*(n-1)*[p*log(2*pi)+logdet+n/(n-1)*tr] -.5*p*log(n)
+  # is exactly the profiled likelihood plus upstream's integration term.
+  integrated_constant <- 0
+  kernel_ss <- ss
+  if (integrate_means) {
+    if (any(unlist(ss@nobs) <= 1)) refuse("saturated means need n > 1")
+    kernel_ss <- marginalised_samplestats(ss)
+    integrated_constant <- -0.5 * sum(vapply(seq_len(ss@ngroups),
+      function(g) ncol(ss@cov[[g]]) * log(ss@nobs[[g]]), numeric(1)))
+  }
+  descriptor <- legacy_lisrel_extract_components(lm, kernel_ss, ld, x0)
   # Bounds are checked before passing the historical unchecked matrix-index ABI.
   covered <- integer(0)
   for (group in descriptor$groups) {
@@ -153,6 +172,7 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
       idx <- spec$free_x_idx
       pos <- spec$free_pos_idx
       if (length(idx) != length(pos) || anyNA(idx) || anyNA(pos) ||
+          anyDuplicated(pos) ||
           any(idx < 1L | idx > length(x0)) ||
           any(pos < 1L | pos > length(spec$values)) ||
           length(spec$values) != spec$nrow * spec$ncol ||
@@ -161,6 +181,16 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
       covered <- c(covered, idx)
     }
     p <- group$matrices$lambda$nrow
+    q <- group$matrices$lambda$ncol
+    shape <- function(name,nr,nc) {
+      a <- group$matrices[[name]]
+      !is.null(a) && identical(as.integer(c(a$nrow,a$ncol)),
+                               as.integer(c(nr,nc)))
+    }
+    if (p < 1L || q < 1L || !shape("theta",p,p) || !shape("psi",q,q) ||
+        (group$has_beta && !shape("beta",q,q)) ||
+        (group$has_mean && (!shape("nu",p,1L) || !shape("alpha",q,1L))))
+      refuse("invalid LISREL matrix dimensions")
     if (isTRUE(group$has_missing)) {
       for (pat in group$missing) {
         k <- sum(pat$var_idx)
@@ -171,7 +201,7 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
             pat$freq < 1L) refuse("invalid FIML pattern")
       }
     } else if (!identical(dim(group$sample_cov), c(p,p)) ||
-               length(group$sample_mean) != p ||
+               (group$has_mean && length(group$sample_mean) != p) ||
                any(!is.finite(c(group$sample_cov,group$sample_mean,group$nobs))) ||
                group$nobs <= 0) refuse("invalid sample moments")
   }
@@ -196,8 +226,10 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
     if (z$loglik <= -1e39) {
       memo$invalid <- memo$invalid + 1L
       z$grad <- rep(NA_real_,length(x))
-    } else if (any(!is.finite(z$grad))) {
-      refuse("nonfinite native score at finite likelihood")
+    } else {
+      if (any(!is.finite(z$grad)))
+        refuse("nonfinite native score at finite likelihood")
+      z$loglik <- z$loglik + integrated_constant
     }
     memo$x <- x
     memo$result <- z
@@ -229,6 +261,8 @@ legacy_lisrel_prepare <- function(pt, lm, ss, ld, opts, x_map, cores,
     reference_checks = memo$checks, max_scaled_value_gap = memo$max_value_gap,
     max_scaled_score_gap = memo$max_score_gap,
     groups = length(descriptor$groups), fiml = isTRUE(ss@missing.flag),
+    integrated_saturated_means = integrate_means,
+    integrated_loglik_constant = integrated_constant,
     optimizer = "current_R_engine", posterior = "current_R_engine_and_postfit")
   list(evaluate=evaluate, check=check, provenance=provenance)
 }
