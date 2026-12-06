@@ -91,3 +91,20 @@ speed =~ x7+x8+x9"
                  "explicit cores = 1")
   }
 })
+
+test_that("singleton FIML scalar sentinel is expanded only for one observation", {
+  p <- list(var.idx=c(TRUE,FALSE,TRUE),MY=c(1,2),SY=0,freq=1L)
+  a <- legacy_lisrel_pattern(p,3L)
+  expect_identical(a$SY_values,rep(0,4))
+  expect_identical(a$SY_nrow,2L)
+  bad <- p;bad$freq <- 2L
+  expect_error(legacy_lisrel_pattern(bad,3L),"invalid FIML pattern")
+  bad <- p;bad$SY <- 1
+  expect_error(legacy_lisrel_pattern(bad,3L),"invalid FIML pattern")
+  bad <- p;bad$var.idx <- c(TRUE,NA,TRUE)
+  expect_error(legacy_lisrel_pattern(bad,3L),"invalid FIML pattern")
+  bad <- p;bad$freq <- 1.5
+  expect_error(legacy_lisrel_pattern(bad,3L),"invalid FIML pattern")
+  bad <- p;bad$SY <- matrix(c(0,1,1,0),2)
+  expect_error(legacy_lisrel_pattern(bad,3L),"invalid FIML pattern")
+})

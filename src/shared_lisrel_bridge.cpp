@@ -5,6 +5,7 @@
 #include "shared_lisrel/include/inlavaan/lisrel_eval_s1.h"
 #include "shared_lisrel/include/inlavaan/lisrel_fit_s1.h"
 #include <vector>
+#include <algorithm>
 #include <memory>
 #include <cmath>
 using namespace Rcpp;
